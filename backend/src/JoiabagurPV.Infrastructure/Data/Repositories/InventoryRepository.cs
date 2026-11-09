@@ -81,5 +81,39 @@ public class InventoryRepository : Repository<Inventory>, IInventoryRepository
 
         return productIds.ToHashSet();
     }
+
+    /// <inheritdoc/>
+    public async Task<(List<Inventory> Items, int TotalCount)> GetActivePositiveStockPageAsync(
+        Guid pointOfSaleId,
+        int page,
+        int pageSize)
+    {
+        var query = _dbSet
+            .Include(i => i.Product)
+            .Include(i => i.PointOfSale)
+            .Where(i => i.PointOfSaleId == pointOfSaleId && i.IsActive && i.Quantity > 0);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(i => i.Product.SKU)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
+    }
+
+    /// <inheritdoc/>
+    public async Task<Inventory?> LockByProductAndPointOfSaleAsync(Guid productId, Guid pointOfSaleId)
+    {
+        await _context.Database.ExecuteSqlInterpolatedAsync(
+            $@"SELECT ""Id"" FROM ""Inventories"" WHERE ""ProductId"" = {productId} AND ""PointOfSaleId"" = {pointOfSaleId} FOR UPDATE");
+
+        return await _dbSet
+            .Include(i => i.Product)
+            .Include(i => i.PointOfSale)
+            .FirstOrDefaultAsync(i => i.ProductId == productId && i.PointOfSaleId == pointOfSaleId);
+    }
 }
 

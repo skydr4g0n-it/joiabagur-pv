@@ -131,6 +131,31 @@ Content-Type: application/json
 }
 
 ### =====================================
+### STOCK TRANSFER
+### =====================================
+
+### List transferable origin stock
+# @name getTransferSource
+GET {{baseUrl}}/inventory/transfer-source?pointOfSaleId={{posId}}&page=1&pageSize=50
+
+### Commit stock transfer
+# @name commitTransfer
+POST {{baseUrl}}/inventory/transfers
+Content-Type: application/json
+
+{
+  "originPointOfSaleId": "{{posId}}",
+  "destinationPointOfSaleId": "{{posId2}}",
+  "note": "Reabastecimiento",
+  "lines": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 2
+    }
+  ]
+}
+
+### =====================================
 ### MOVEMENT HISTORY
 ### =====================================
 

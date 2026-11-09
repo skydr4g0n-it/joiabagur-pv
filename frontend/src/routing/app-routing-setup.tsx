@@ -16,6 +16,7 @@ const InventoryPage = lazy(() => import('@/pages/inventory'));
 const InventoryAssignPage = lazy(() => import('@/pages/inventory/assign'));
 const InventoryImportPage = lazy(() => import('@/pages/inventory/import'));
 const InventoryAdjustPage = lazy(() => import('@/pages/inventory/adjust'));
+const InventoryTransferPage = lazy(() => import('@/pages/inventory/transfer'));
 const InventoryMovementsPage = lazy(() => import('@/pages/inventory/movements'));
 const InventoryCentralizedPage = lazy(() => import('@/pages/inventory/centralized'));
 const SalesPage = lazy(() => import('@/pages/sales'));
@@ -97,6 +98,7 @@ export function AppRoutingSetup() {
             <Route path={ROUTES.INVENTORY.ASSIGN} element={<InventoryAssignPage />} />
             <Route path={ROUTES.INVENTORY.IMPORT} element={<InventoryImportPage />} />
             <Route path={ROUTES.INVENTORY.ADJUST} element={<InventoryAdjustPage />} />
+            <Route path={ROUTES.INVENTORY.TRANSFER} element={<InventoryTransferPage />} />
             <Route path={ROUTES.INVENTORY.CENTRALIZED} element={<InventoryCentralizedPage />} />
             
             <Route path={ROUTES.PRODUCTS.ROOT} element={<ProductsPage />} />

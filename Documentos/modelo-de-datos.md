@@ -244,7 +244,8 @@ erDiagram
         uuid? SaleId FK "nullable, si es movimiento por venta"
         uuid? ReturnId FK "nullable, si es movimiento por devolución"
         uuid UserId FK "usuario que registra el movimiento"
-        enum MovementType "Sale, Return, Adjustment, Import"
+        enum MovementType "Sale, Return, Adjustment, Import, Transfer"
+        uuid? TransferId FK "nullable, pareja de traslado"
         int QuantityChange "positivo o negativo"
         int QuantityBefore "stock antes del movimiento"
         int QuantityAfter "stock después del movimiento"
@@ -726,7 +727,8 @@ Historial completo y trazable de todos los movimientos de inventario (ventas, de
 - `SaleId`: Referencia opcional a la venta (si el movimiento es por venta)
 - `ReturnId`: Referencia opcional a la devolución (si el movimiento es por devolución)
 - `UserId`: Usuario que registra el movimiento
-- `MovementType`: Tipo de movimiento (Sale, Return, Adjustment, Import)
+- `MovementType`: Tipo de movimiento (Sale, Return, Adjustment, Import, Transfer)
+- `TransferId`: Identificador compartido de la pareja de movimientos cuando el tipo es Transfer (nullable)
 - `QuantityChange`: Cambio en la cantidad (positivo o negativo)
 - `QuantityBefore`: Stock antes del movimiento
 - `QuantityAfter`: Stock después del movimiento

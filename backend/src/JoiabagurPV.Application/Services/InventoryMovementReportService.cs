@@ -1,5 +1,6 @@
 using JoiabagurPV.Application.DTOs.Inventory;
 using JoiabagurPV.Application.Interfaces;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 
 namespace JoiabagurPV.Application.Services;
@@ -140,7 +141,8 @@ public class InventoryMovementReportService : IInventoryMovementReportService
             Reason = p.Reason,
             MovementDate = p.MovementDate,
             SaleId = p.SaleId,
-            ReturnId = p.ReturnId
+            ReturnId = p.ReturnId,
+            TransferId = p.TransferId
         };
     }
 
@@ -213,7 +215,8 @@ public class InventoryMovementReportService : IInventoryMovementReportService
             "Usuario",
             "Motivo",
             "Venta",
-            "Devolución"
+            "Devolución",
+            "Traslado"
         };
         for (var c = 0; c < headers.Length; c++)
             ws.Cell(1, c + 1).Value = headers[c];
@@ -227,7 +230,9 @@ public class InventoryMovementReportService : IInventoryMovementReportService
             var row = i + 2;
             var item = items[i];
             ws.Cell(row, 1).Value = item.MovementDate;
-            ws.Cell(row, 2).Value = item.MovementType.ToString();
+            ws.Cell(row, 2).Value = item.MovementType == MovementType.Transfer
+                ? "Traslado"
+                : item.MovementType.ToString();
             ws.Cell(row, 3).Value = item.ProductName;
             ws.Cell(row, 4).Value = item.ProductSku;
             ws.Cell(row, 5).Value = item.PointOfSaleName;
@@ -238,6 +243,7 @@ public class InventoryMovementReportService : IInventoryMovementReportService
             ws.Cell(row, 10).Value = item.Reason;
             ws.Cell(row, 11).Value = item.SaleId?.ToString();
             ws.Cell(row, 12).Value = item.ReturnId?.ToString();
+            ws.Cell(row, 13).Value = item.TransferId?.ToString();
         }
 
         ws.Column(1).Style.DateFormat.Format = "yyyy-mm-dd hh:mm";

@@ -28,6 +28,7 @@ export const ROUTES = {
     ASSIGN: '/inventory/assign',
     IMPORT: '/inventory/import',
     ADJUST: '/inventory/adjust',
+    TRANSFER: '/inventory/transfer',
     MOVEMENTS: '/inventory/movements',
     CENTRALIZED: '/inventory/centralized',
   },

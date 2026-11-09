@@ -11,6 +11,7 @@ export enum MovementType {
   Return = 2,
   Adjustment = 3,
   Import = 4,
+  Transfer = 5,
 }
 
 /**
@@ -192,6 +193,45 @@ export interface InventoryMovement {
   userName: string;
   movementDate: string;
   createdAt: string;
+  transferId?: string | null;
+}
+
+/**
+ * Transferable origin stock row.
+ */
+export interface TransferSourceItem {
+  productId: string;
+  productSku: string;
+  productName: string;
+  quantity: number;
+}
+
+export interface PaginatedTransferSourceResult {
+  success: boolean;
+  errorMessage?: string;
+  items: TransferSourceItem[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface StockTransferLineRequest {
+  productId: string;
+  quantity: number;
+}
+
+export interface StockTransferRequest {
+  originPointOfSaleId: string;
+  destinationPointOfSaleId: string;
+  note?: string;
+  lines: StockTransferLineRequest[];
+}
+
+export interface StockTransferResult {
+  success: boolean;
+  errorMessage?: string;
+  transferId?: string;
 }
 
 /**

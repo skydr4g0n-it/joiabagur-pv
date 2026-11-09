@@ -21,6 +21,8 @@ public class InventoryService : IInventoryService
     private readonly ILogger<InventoryService> _logger;
 
     private const int MaxPageSize = 100;
+    private const int MaxTransferPageSize = 50;
+    private const int MaxReasonLength = 500;
 
     public InventoryService(
         IInventoryRepository inventoryRepository,
@@ -514,6 +516,266 @@ public class InventoryService : IInventoryService
 
     #endregion
 
+    #region Stock Transfer Operations
+
+    /// <inheritdoc/>
+    public async Task<PaginatedTransferSourceResult> GetTransferSourceAsync(
+        Guid pointOfSaleId,
+        int page = 1,
+        int pageSize = 50)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Min(Math.Max(1, pageSize), MaxTransferPageSize);
+
+        var pointOfSale = await _pointOfSaleRepository.GetByIdAsync(pointOfSaleId);
+        if (pointOfSale == null)
+        {
+            return new PaginatedTransferSourceResult
+            {
+                Success = false,
+                ErrorMessage = $"Punto de venta con ID '{pointOfSaleId}' no encontrado."
+            };
+        }
+
+        if (!pointOfSale.IsActive)
+        {
+            return new PaginatedTransferSourceResult
+            {
+                Success = false,
+                ErrorMessage = "El punto de venta no está activo"
+            };
+        }
+
+        var (inventories, totalCount) = await _inventoryRepository.GetActivePositiveStockPageAsync(
+            pointOfSaleId, page, pageSize);
+
+        return new PaginatedTransferSourceResult
+        {
+            Success = true,
+            Items = inventories.Select(i => new TransferSourceItemDto
+            {
+                ProductId = i.ProductId,
+                ProductSku = i.Product?.SKU ?? string.Empty,
+                ProductName = i.Product?.Name ?? string.Empty,
+                Quantity = i.Quantity
+            }).ToList(),
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        };
+    }
+
+    /// <inheritdoc/>
+    public async Task<StockTransferResult> TransferAsync(StockTransferRequest request, Guid userId)
+    {
+        if (request.OriginPointOfSaleId == request.DestinationPointOfSaleId)
+        {
+            return new StockTransferResult
+            {
+                Success = false,
+                ErrorMessage = "El origen y el destino deben ser distintos"
+            };
+        }
+
+        var originPos = await _pointOfSaleRepository.GetByIdAsync(request.OriginPointOfSaleId);
+        var destinationPos = await _pointOfSaleRepository.GetByIdAsync(request.DestinationPointOfSaleId);
+
+        if (originPos == null || destinationPos == null)
+        {
+            return new StockTransferResult
+            {
+                Success = false,
+                ErrorMessage = "Punto de venta de origen o destino no encontrado."
+            };
+        }
+
+        if (!originPos.IsActive || !destinationPos.IsActive)
+        {
+            return new StockTransferResult
+            {
+                Success = false,
+                ErrorMessage = "El punto de venta no está activo"
+            };
+        }
+
+        var linesToMove = request.Lines
+            .Where(l => l.Quantity > 0)
+            .OrderBy(l => l.ProductId)
+            .ToList();
+
+        if (linesToMove.Count == 0)
+        {
+            return new StockTransferResult
+            {
+                Success = false,
+                ErrorMessage = "No hay productos que trasladar"
+            };
+        }
+
+        var note = request.Note?.Trim();
+        var originReason = $"Traslado a {destinationPos.Name}";
+        var destinationReason = $"Traslado desde {originPos.Name}";
+        if (!string.IsNullOrEmpty(note))
+        {
+            originReason += $" — {note}";
+            destinationReason += $" — {note}";
+        }
+
+        if (originReason.Length > MaxReasonLength || destinationReason.Length > MaxReasonLength)
+        {
+            return new StockTransferResult
+            {
+                Success = false,
+                ErrorMessage = "El motivo supera 500 caracteres"
+            };
+        }
+
+        var transferId = Guid.NewGuid();
+        var productIds = linesToMove.Select(l => l.ProductId).ToList();
+
+        await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            var originInventories = new Dictionary<Guid, Inventory?>();
+            foreach (var productId in productIds)
+            {
+                var locked = await _inventoryRepository.LockByProductAndPointOfSaleAsync(
+                    productId, request.OriginPointOfSaleId);
+                originInventories[productId] = locked;
+            }
+
+            var destinationInventories = new Dictionary<Guid, Inventory?>();
+            foreach (var productId in productIds)
+            {
+                var locked = await _inventoryRepository.LockByProductAndPointOfSaleAsync(
+                    productId, request.DestinationPointOfSaleId);
+                destinationInventories[productId] = locked;
+            }
+
+            foreach (var line in linesToMove)
+            {
+                originInventories.TryGetValue(line.ProductId, out var originInventory);
+                var available = originInventory is { IsActive: true } ? originInventory.Quantity : 0;
+
+                if (line.Quantity > available)
+                {
+                    var sku = originInventory?.Product?.SKU;
+                    if (string.IsNullOrEmpty(sku))
+                    {
+                        var product = await _productRepository.GetByIdAsync(line.ProductId);
+                        sku = product?.SKU ?? line.ProductId.ToString();
+                    }
+
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return new StockTransferResult
+                    {
+                        Success = false,
+                        ErrorMessage =
+                            $"El stock de '{sku}' en origen ya no alcanza (disponible: {available}, solicitado: {line.Quantity})"
+                    };
+                }
+            }
+
+            foreach (var line in linesToMove)
+            {
+                var originInventory = originInventories[line.ProductId]
+                    ?? throw new InvalidOperationException("Origen de traslado inconsistente tras validación.");
+                var quantityBeforeOrigin = originInventory.Quantity;
+                var quantityAfterOrigin = quantityBeforeOrigin - line.Quantity;
+
+                originInventory.Quantity = quantityAfterOrigin;
+                originInventory.LastUpdatedAt = DateTime.UtcNow;
+                await _inventoryRepository.UpdateAsync(originInventory);
+
+                var destinationInventory = destinationInventories[line.ProductId];
+                if (destinationInventory == null)
+                {
+                    destinationInventory = new Inventory
+                    {
+                        ProductId = line.ProductId,
+                        PointOfSaleId = request.DestinationPointOfSaleId,
+                        Quantity = line.Quantity,
+                        IsActive = true,
+                        LastUpdatedAt = DateTime.UtcNow
+                    };
+                    await _inventoryRepository.AddAsync(destinationInventory);
+                    destinationInventories[line.ProductId] = destinationInventory;
+                }
+                else
+                {
+                    if (!destinationInventory.IsActive)
+                    {
+                        destinationInventory.IsActive = true;
+                    }
+
+                    destinationInventory.Quantity += line.Quantity;
+                    destinationInventory.LastUpdatedAt = DateTime.UtcNow;
+                    await _inventoryRepository.UpdateAsync(destinationInventory);
+                }
+
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            var movementTimestamp = DateTime.UtcNow;
+            foreach (var line in linesToMove)
+            {
+                var originInventory = originInventories[line.ProductId]!;
+                var destinationInventory = destinationInventories[line.ProductId]!;
+                var quantityBeforeOrigin = originInventory.Quantity + line.Quantity;
+                var quantityBeforeDest = destinationInventory.Quantity - line.Quantity;
+
+                await _movementRepository.AddAsync(new InventoryMovement
+                {
+                    InventoryId = originInventory.Id,
+                    UserId = userId,
+                    MovementType = MovementType.Transfer,
+                    TransferId = transferId,
+                    QuantityChange = -line.Quantity,
+                    QuantityBefore = quantityBeforeOrigin,
+                    QuantityAfter = originInventory.Quantity,
+                    Reason = originReason,
+                    MovementDate = movementTimestamp
+                });
+
+                await _movementRepository.AddAsync(new InventoryMovement
+                {
+                    InventoryId = destinationInventory.Id,
+                    UserId = userId,
+                    MovementType = MovementType.Transfer,
+                    TransferId = transferId,
+                    QuantityChange = line.Quantity,
+                    QuantityBefore = quantityBeforeDest,
+                    QuantityAfter = destinationInventory.Quantity,
+                    Reason = destinationReason,
+                    MovementDate = movementTimestamp
+                });
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitTransactionAsync();
+
+            _logger.LogInformation(
+                "Stock transfer {TransferId} from POS {OriginId} to POS {DestinationId}: {LineCount} products",
+                transferId, request.OriginPointOfSaleId, request.DestinationPointOfSaleId, linesToMove.Count);
+
+            return new StockTransferResult
+            {
+                Success = true,
+                TransferId = transferId
+            };
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            _logger.LogError(ex, "Error during stock transfer, transaction rolled back");
+            throw;
+        }
+    }
+
+    #endregion
+
     #region Sales Integration Operations
 
     /// <inheritdoc/>
@@ -738,7 +1000,8 @@ public class InventoryService : IInventoryService
             UserId = movement.UserId,
             UserName = movement.User?.FullName ?? string.Empty,
             MovementDate = movement.MovementDate,
-            CreatedAt = movement.CreatedAt
+            CreatedAt = movement.CreatedAt,
+            TransferId = movement.TransferId
         };
     }
 

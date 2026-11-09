@@ -91,6 +91,11 @@ public class InventoryMovementDto
     /// When this record was created.
     /// </summary>
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// Shared transfer identifier when <see cref="MovementType"/> is Transfer.
+    /// </summary>
+    public Guid? TransferId { get; set; }
 }
 
 /// <summary>

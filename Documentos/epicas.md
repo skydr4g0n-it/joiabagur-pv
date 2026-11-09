@@ -61,6 +61,7 @@ Gestiona la asignación de productos a puntos de venta y el stock de dichos prod
 - [HU-EP2-004: Realizar ajuste manual de inventario](Historias/HU-EP2-004.md)
 - [HU-EP2-005: Consultar historial de movimientos de inventario](Historias/HU-EP2-005.md)
 - [HU-EP2-006: Asignar/desasignar productos a puntos de venta](Historias/HU-EP2-006.md)
+- [HU-EP2-007: Trasladar stock entre puntos de venta](Historias/HU-EP2-007.md)
 
 ---
 
@@ -342,7 +343,7 @@ Permite gestionar los componentes que constituyen las joyas (materiales, mano de
 | Épica | Descripción Breve | User Stories Estimadas |
 |-------|-------------------|------------------------|
 | **EP1** | Gestión de Productos | 7 |
-| **EP2** | Gestión de Inventario | 6 |
+| **EP2** | Gestión de Inventario | 7 |
 | **EP3** | Registro de Ventas | 4 |
 | **EP4** | Reconocimiento de Imágenes con IA | 1 |
 | **EP5** | Gestión de Devoluciones | 3 |

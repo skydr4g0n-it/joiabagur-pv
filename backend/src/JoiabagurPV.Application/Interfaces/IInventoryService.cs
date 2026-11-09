@@ -89,6 +89,20 @@ public interface IInventoryService
 
     #endregion
 
+    #region Stock Transfer Operations
+
+    /// <summary>
+    /// Lists active origin stock with quantity greater than zero for transfers.
+    /// </summary>
+    Task<PaginatedTransferSourceResult> GetTransferSourceAsync(Guid pointOfSaleId, int page = 1, int pageSize = 50);
+
+    /// <summary>
+    /// Transfers stock between two active points of sale in one transaction.
+    /// </summary>
+    Task<StockTransferResult> TransferAsync(StockTransferRequest request, Guid userId);
+
+    #endregion
+
     #region Sales Integration Operations
 
     /// <summary>

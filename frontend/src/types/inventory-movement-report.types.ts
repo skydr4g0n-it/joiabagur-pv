@@ -40,6 +40,7 @@ export interface InventoryMovementDetailRow {
   movementDate: string;
   saleId?: string | null;
   returnId?: string | null;
+  transferId?: string | null;
 }
 
 export type InventoryMovementReportRow = InventoryMovementSummaryRow | InventoryMovementDetailRow;

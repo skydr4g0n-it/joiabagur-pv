@@ -45,5 +45,18 @@ public interface IInventoryRepository : IRepository<Inventory>
     /// <param name="pointOfSaleIds">The point of sale IDs.</param>
     /// <returns>Set of product IDs that have inventory at the given POS.</returns>
     Task<HashSet<Guid>> GetProductIdsWithInventoryAtPointsOfSaleAsync(IEnumerable<Guid> pointOfSaleIds);
+
+    /// <summary>
+    /// Gets a page of active inventory at a point of sale with quantity greater than zero, ordered by SKU.
+    /// </summary>
+    Task<(List<Inventory> Items, int TotalCount)> GetActivePositiveStockPageAsync(
+        Guid pointOfSaleId,
+        int page,
+        int pageSize);
+
+    /// <summary>
+    /// Locks the inventory row for the product and point of sale (PostgreSQL FOR UPDATE) within the current transaction.
+    /// </summary>
+    Task<Inventory?> LockByProductAndPointOfSaleAsync(Guid productId, Guid pointOfSaleId);
 }
 

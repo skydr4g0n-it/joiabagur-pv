@@ -41,6 +41,9 @@ const columnHelper = createColumnHelper<InventoryMovementReportRow>();
 const fmtNum = (v: number) => v.toLocaleString('es-ES');
 const fmtDate = (v: string) => new Date(v).toLocaleString('es-ES');
 
+const detailMovementTypeLabel = (row: InventoryMovementDetailRow) =>
+  row.movementType === 5 || row.movementTypeName === 'Transfer' ? 'Traslado' : row.movementTypeName;
+
 type SortState = { sortBy?: string; sortDirection?: string };
 
 export function InventoryMovementSummaryPage() {
@@ -215,7 +218,7 @@ export function InventoryMovementSummaryPage() {
         cell: (info) => fmtDate(info.getValue() as string),
         size: 160,
       }),
-      columnHelper.accessor((row) => (row as InventoryMovementDetailRow).movementTypeName, {
+      columnHelper.accessor((row) => detailMovementTypeLabel(row as InventoryMovementDetailRow), {
         id: 'movementTypeName',
         header: () => 'Tipo',
         cell: (info) => info.getValue(),
@@ -280,6 +283,12 @@ export function InventoryMovementSummaryPage() {
       columnHelper.accessor((row) => (row as InventoryMovementDetailRow).returnId, {
         id: 'returnId',
         header: () => 'Devolución',
+        cell: (info) => info.getValue() ? <span className="font-mono text-xs">{info.getValue() as string}</span> : '-',
+        size: 160,
+      }),
+      columnHelper.accessor((row) => (row as InventoryMovementDetailRow).transferId, {
+        id: 'transferId',
+        header: () => 'Traslado',
         cell: (info) => info.getValue() ? <span className="font-mono text-xs">{info.getValue() as string}</span> : '-',
         size: 160,
       }),
@@ -398,8 +407,8 @@ export function InventoryMovementSummaryPage() {
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription>
-          <strong>Adiciones</strong> = entradas al inventario (devoluciones, ajustes positivos, importaciones).{' '}
-          <strong>Sustracciones</strong> = salidas del inventario (ventas, ajustes negativos).{' '}
+          <strong>Adiciones</strong> = entradas al inventario (devoluciones, ajustes positivos, importaciones, traslados de entrada).{' '}
+          <strong>Sustracciones</strong> = salidas del inventario (ventas, ajustes negativos, traslados de salida).{' '}
           <strong>Diferencia</strong> = Adiciones − Sustracciones.
         </AlertDescription>
       </Alert>

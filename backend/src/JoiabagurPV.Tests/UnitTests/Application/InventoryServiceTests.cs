@@ -553,8 +553,7 @@ public class InventoryServiceTests
             m.UserId == userId
         )), Times.Once);
 
-        _unitOfWorkMock.Verify(x => x.BeginTransactionAsync(), Times.Once);
-        _unitOfWorkMock.Verify(x => x.CommitTransactionAsync(), Times.Once);
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -683,7 +682,265 @@ public class InventoryServiceTests
         // Assert
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("Error al crear el movimiento de venta");
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(), Times.Never);
+    }
+
+    #endregion
+
+    #region Stock Transfer Tests
+
+    [Fact]
+    public async Task GetTransferSource_ActiveOrigin_ReturnsOnlyPositiveQuantityPaged()
+    {
+        var pos = TestDataGenerator.CreatePointOfSale(isActive: true);
+        var product = TestDataGenerator.CreateProduct();
+        var inventory = TestDataGenerator.CreateInventory(
+            productId: product.Id,
+            pointOfSaleId: pos.Id,
+            isActive: true,
+            quantity: 4);
+        inventory.Product = product;
+        inventory.PointOfSale = pos;
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(pos.Id)).ReturnsAsync(pos);
+        _inventoryRepositoryMock
+            .Setup(x => x.GetActivePositiveStockPageAsync(pos.Id, 1, 50))
+            .ReturnsAsync(([inventory], 1));
+
+        var result = await _sut.GetTransferSourceAsync(pos.Id, 1, 50);
+
+        result.Success.Should().BeTrue();
+        result.Items.Should().ContainSingle();
+        result.Items[0].ProductId.Should().Be(product.Id);
+        result.Items[0].Quantity.Should().Be(4);
+        result.PageSize.Should().Be(50);
+    }
+
+    [Fact]
+    public async Task GetTransferSource_InactiveOrigin_ReturnsError()
+    {
+        var pos = TestDataGenerator.CreatePointOfSale(isActive: false);
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(pos.Id)).ReturnsAsync(pos);
+
+        var result = await _sut.GetTransferSourceAsync(pos.Id);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("El punto de venta no está activo");
+    }
+
+    [Fact]
+    public async Task TransferAsync_DestinationMissing_CreatesActiveInventoryAndPairedMovements()
+    {
+        var userId = Guid.NewGuid();
+        var originPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Origen");
+        var destinationPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Destino");
+        var product = TestDataGenerator.CreateProduct(sku: "SKU-TR-1");
+        var originInventory = TestDataGenerator.CreateInventory(
+            productId: product.Id,
+            pointOfSaleId: originPos.Id,
+            isActive: true,
+            quantity: 8);
+        originInventory.Product = product;
+        originInventory.PointOfSale = originPos;
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(originPos.Id)).ReturnsAsync(originPos);
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(destinationPos.Id)).ReturnsAsync(destinationPos);
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, originPos.Id))
+            .ReturnsAsync(originInventory);
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, destinationPos.Id))
+            .ReturnsAsync((Inventory?)null);
+        _inventoryRepositoryMock.Setup(x => x.AddAsync(It.IsAny<Inventory>()))
+            .ReturnsAsync((Inventory i) => i);
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = originPos.Id,
+            DestinationPointOfSaleId = destinationPos.Id,
+            Lines = { new StockTransferLineRequest { ProductId = product.Id, Quantity = 5 } }
+        };
+
+        var result = await _sut.TransferAsync(request, userId);
+
+        result.Success.Should().BeTrue();
+        result.TransferId.Should().NotBeNull();
+
+        _inventoryRepositoryMock.Verify(x => x.AddAsync(It.Is<Inventory>(i =>
+            i.ProductId == product.Id &&
+            i.PointOfSaleId == destinationPos.Id &&
+            i.IsActive)), Times.Once);
+
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.Is<InventoryMovement>(m =>
+            m.MovementType == MovementType.Transfer &&
+            m.TransferId == result.TransferId &&
+            m.QuantityChange == -5)), Times.Once);
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.Is<InventoryMovement>(m =>
+            m.MovementType == MovementType.Transfer &&
+            m.TransferId == result.TransferId &&
+            m.QuantityChange == 5)), Times.Once);
+    }
+
+    [Fact]
+    public async Task TransferAsync_DestinationInactive_ReactivatesSameRow()
+    {
+        var userId = Guid.NewGuid();
+        var originPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Origen");
+        var destinationPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Destino");
+        var product = TestDataGenerator.CreateProduct();
+        var originInventory = TestDataGenerator.CreateInventory(product.Id, originPos.Id, true, 5);
+        var destinationInventory = TestDataGenerator.CreateInventory(product.Id, destinationPos.Id, false, 0);
+        originInventory.Product = product;
+        destinationInventory.Product = product;
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(originPos.Id)).ReturnsAsync(originPos);
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(destinationPos.Id)).ReturnsAsync(destinationPos);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, originPos.Id))
+            .ReturnsAsync(originInventory);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, destinationPos.Id))
+            .ReturnsAsync(destinationInventory);
+
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = originPos.Id,
+            DestinationPointOfSaleId = destinationPos.Id,
+            Lines = { new StockTransferLineRequest { ProductId = product.Id, Quantity = 2 } }
+        }, userId);
+
+        result.Success.Should().BeTrue();
+        destinationInventory.IsActive.Should().BeTrue();
+        destinationInventory.Quantity.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task TransferAsync_DestinationAlreadyAssigned_AddsQuantity()
+    {
+        var userId = Guid.NewGuid();
+        var originPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Origen");
+        var destinationPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Destino");
+        var product = TestDataGenerator.CreateProduct();
+        var originInventory = TestDataGenerator.CreateInventory(product.Id, originPos.Id, true, 6);
+        var destinationInventory = TestDataGenerator.CreateInventory(product.Id, destinationPos.Id, true, 4);
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(originPos.Id)).ReturnsAsync(originPos);
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(destinationPos.Id)).ReturnsAsync(destinationPos);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, originPos.Id))
+            .ReturnsAsync(originInventory);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, destinationPos.Id))
+            .ReturnsAsync(destinationInventory);
+
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = originPos.Id,
+            DestinationPointOfSaleId = destinationPos.Id,
+            Lines = { new StockTransferLineRequest { ProductId = product.Id, Quantity = 2 } }
+        }, userId);
+
+        result.Success.Should().BeTrue();
+        originInventory.Quantity.Should().Be(4);
+        destinationInventory.Quantity.Should().Be(6);
+        _inventoryRepositoryMock.Verify(x => x.AddAsync(It.IsAny<Inventory>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task TransferAsync_SamePointOfSale_ReturnsError()
+    {
+        var posId = Guid.NewGuid();
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = posId,
+            DestinationPointOfSaleId = posId,
+            Lines = { new StockTransferLineRequest { ProductId = Guid.NewGuid(), Quantity = 1 } }
+        }, Guid.NewGuid());
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("El origen y el destino deben ser distintos");
+    }
+
+    [Fact]
+    public async Task TransferAsync_NothingToMove_ReturnsError()
+    {
+        var origin = Guid.NewGuid();
+        var destination = Guid.NewGuid();
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
+            .ReturnsAsync(TestDataGenerator.CreatePointOfSale(isActive: true));
+
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = origin,
+            DestinationPointOfSaleId = destination,
+            Lines =
+            {
+                new StockTransferLineRequest { ProductId = Guid.NewGuid(), Quantity = 0 }
+            }
+        }, Guid.NewGuid());
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("No hay productos que trasladar");
+    }
+
+    [Fact]
+    public async Task TransferAsync_NoteTooLong_ReturnsError()
+    {
+        var originPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "A");
+        var destinationPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "B");
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(originPos.Id)).ReturnsAsync(originPos);
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(destinationPos.Id)).ReturnsAsync(destinationPos);
+
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = originPos.Id,
+            DestinationPointOfSaleId = destinationPos.Id,
+            Note = new string('x', 500),
+            Lines = { new StockTransferLineRequest { ProductId = Guid.NewGuid(), Quantity = 1 } }
+        }, Guid.NewGuid());
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("El motivo supera 500 caracteres");
+    }
+
+    [Fact]
+    public async Task TransferAsync_OriginStockShort_RollsBackAllLines()
+    {
+        var userId = Guid.NewGuid();
+        var originPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Origen");
+        var destinationPos = TestDataGenerator.CreatePointOfSale(isActive: true, name: "Destino");
+        var product1 = TestDataGenerator.CreateProduct(sku: "OK-SKU");
+        var product2 = TestDataGenerator.CreateProduct(sku: "SHORT-SKU");
+        var origin1 = TestDataGenerator.CreateInventory(product1.Id, originPos.Id, true, 10);
+        var origin2 = TestDataGenerator.CreateInventory(product2.Id, originPos.Id, true, 2);
+        origin2.Product = product2;
+        var dest2 = TestDataGenerator.CreateInventory(product2.Id, destinationPos.Id, true, 0);
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(originPos.Id)).ReturnsAsync(originPos);
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(destinationPos.Id)).ReturnsAsync(destinationPos);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product1.Id, originPos.Id))
+            .ReturnsAsync(origin1);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product2.Id, originPos.Id))
+            .ReturnsAsync(origin2);
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product1.Id, destinationPos.Id))
+            .ReturnsAsync(TestDataGenerator.CreateInventory(product1.Id, destinationPos.Id, true, 0));
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product2.Id, destinationPos.Id))
+            .ReturnsAsync(dest2);
+
+        var result = await _sut.TransferAsync(new StockTransferRequest
+        {
+            OriginPointOfSaleId = originPos.Id,
+            DestinationPointOfSaleId = destinationPos.Id,
+            Lines =
+            {
+                new StockTransferLineRequest { ProductId = product1.Id, Quantity = 3 },
+                new StockTransferLineRequest { ProductId = product2.Id, Quantity = 5 }
+            }
+        }, userId);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("SHORT-SKU");
         _unitOfWorkMock.Verify(x => x.RollbackTransactionAsync(), Times.Once);
+        origin1.Quantity.Should().Be(10);
+        origin2.Quantity.Should().Be(2);
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.IsAny<InventoryMovement>()), Times.Never);
     }
 
     #endregion

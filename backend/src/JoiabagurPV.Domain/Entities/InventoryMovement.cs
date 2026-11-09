@@ -24,6 +24,11 @@ public class InventoryMovement : BaseEntity
     public Guid? ReturnId { get; set; }
 
     /// <summary>
+    /// Shared identifier for paired Transfer movements in one commit.
+    /// </summary>
+    public Guid? TransferId { get; set; }
+
+    /// <summary>
     /// The user who performed this movement.
     /// </summary>
     public Guid UserId { get; set; }

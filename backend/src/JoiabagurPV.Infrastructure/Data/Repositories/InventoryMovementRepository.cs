@@ -177,7 +177,8 @@ public class InventoryMovementRepository : Repository<InventoryMovement>, IInven
                 m.Reason,
                 m.MovementDate,
                 m.SaleId,
-                m.ReturnId))
+                m.ReturnId,
+                m.TransferId))
             .ToListAsync();
 
         return (items, totalCount);

@@ -411,6 +411,9 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Property<Guid?>("SaleId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone")
@@ -430,6 +433,8 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
                     b.HasIndex("SaleId")
                         .IsUnique();
+
+                    b.HasIndex("TransferId");
 
                     b.HasIndex("UserId");
 

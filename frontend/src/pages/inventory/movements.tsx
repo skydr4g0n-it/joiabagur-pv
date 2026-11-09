@@ -41,11 +41,12 @@ import { PointOfSale } from '@/types/point-of-sale.types';
 import { Product } from '@/types/product.types';
 import { ROUTES } from '@/routing/routes';
 
-const MOVEMENT_TYPE_LABELS: Record<MovementType, string> = {
+export const MOVEMENT_TYPE_LABELS: Record<MovementType, string> = {
   [MovementType.Sale]: 'Venta',
   [MovementType.Return]: 'Devolución',
   [MovementType.Adjustment]: 'Ajuste',
   [MovementType.Import]: 'Importación',
+  [MovementType.Transfer]: 'Traslado',
 };
 
 const MOVEMENT_TYPE_VARIANTS: Record<MovementType, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -53,6 +54,7 @@ const MOVEMENT_TYPE_VARIANTS: Record<MovementType, 'default' | 'secondary' | 'de
   [MovementType.Return]: 'default',
   [MovementType.Adjustment]: 'secondary',
   [MovementType.Import]: 'outline',
+  [MovementType.Transfer]: 'secondary',
 };
 
 function formatDate(dateString: string): string {

@@ -22,4 +22,5 @@ public class InventoryMovementDetailRow
     public DateTime MovementDate { get; set; }
     public Guid? SaleId { get; set; }
     public Guid? ReturnId { get; set; }
+    public Guid? TransferId { get; set; }
 }

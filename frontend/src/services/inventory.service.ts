@@ -19,6 +19,10 @@ import {
   StockImportResult,
   PaginatedMovementResult,
   MovementHistoryFilter,
+  PaginatedTransferSourceResult,
+  StockTransferRequest,
+  StockTransferResult,
+  TransferSourceItem,
 } from '@/types/inventory.types';
 
 const INVENTORY_ENDPOINTS = {
@@ -40,6 +44,10 @@ const INVENTORY_ENDPOINTS = {
   
   // Adjustment
   ADJUSTMENT: '/inventory/adjustment',
+
+  // Transfer
+  TRANSFER_SOURCE: '/inventory/transfer-source',
+  TRANSFERS: '/inventory/transfers',
   
   // Movement history
   MOVEMENTS: '/inventory/movements',
@@ -281,6 +289,45 @@ export const inventoryService = {
   adjustStock: async (request: StockAdjustmentRequest): Promise<StockAdjustmentResult> => {
     const response = await apiClient.post<StockAdjustmentResult>(
       INVENTORY_ENDPOINTS.ADJUSTMENT,
+      request
+    );
+    return response.data;
+  },
+
+  // ==================== Stock Transfer Operations ====================
+
+  getTransferSourcePage: async (
+    pointOfSaleId: string,
+    page = 1,
+    pageSize = 50
+  ): Promise<PaginatedTransferSourceResult> => {
+    const response = await apiClient.get<PaginatedTransferSourceResult>(
+      INVENTORY_ENDPOINTS.TRANSFER_SOURCE,
+      { params: { pointOfSaleId, page, pageSize } }
+    );
+    return response.data;
+  },
+
+  getAllTransferSource: async (pointOfSaleId: string): Promise<TransferSourceItem[]> => {
+    const pageSize = 50;
+    const allItems: TransferSourceItem[] = [];
+    let page = 1;
+
+    while (true) {
+      const result = await inventoryService.getTransferSourcePage(pointOfSaleId, page, pageSize);
+      allItems.push(...result.items);
+      if (allItems.length >= result.totalCount || result.items.length === 0) {
+        break;
+      }
+      page += 1;
+    }
+
+    return allItems;
+  },
+
+  transferStock: async (request: StockTransferRequest): Promise<StockTransferResult> => {
+    const response = await apiClient.post<StockTransferResult>(
+      INVENTORY_ENDPOINTS.TRANSFERS,
       request
     );
     return response.data;

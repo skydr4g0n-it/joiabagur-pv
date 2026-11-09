@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Package, FileSpreadsheet, Plus, PenLine, History, Building2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Package, FileSpreadsheet, Plus, PenLine, ArrowRightLeft, History, Building2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -129,6 +129,12 @@ export function InventoryPage() {
               <Link to={ROUTES.INVENTORY.ADJUST}>
                 <PenLine className="mr-2 h-4 w-4" />
                 Ajustar
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to={ROUTES.INVENTORY.TRANSFER}>
+                <ArrowRightLeft className="mr-2 h-4 w-4" />
+                Trasladar
               </Link>
             </Button>
             <Button variant="outline" size="sm" asChild>

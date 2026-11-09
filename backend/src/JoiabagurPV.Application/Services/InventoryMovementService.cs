@@ -86,7 +86,8 @@ public class InventoryMovementService : IInventoryMovementService
             UserId = movement.UserId,
             UserName = movement.User?.FullName ?? string.Empty,
             MovementDate = movement.MovementDate,
-            CreatedAt = movement.CreatedAt
+            CreatedAt = movement.CreatedAt,
+            TransferId = movement.TransferId
         };
     }
 

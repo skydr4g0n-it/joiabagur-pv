@@ -23,6 +23,11 @@ public enum MovementType
     /// <summary>
     /// Stock change via Excel import (addition or subtraction).
     /// </summary>
-    Import = 4
+    Import = 4,
+
+    /// <summary>
+    /// Stock moved between points of sale (paired origin/destination movements).
+    /// </summary>
+    Transfer = 5
 }
 

@@ -73,6 +73,30 @@ The system SHALL expose administrator-only `GET /api/reports/inventory-movements
 - **WHEN** an unauthenticated user requests `GET /api/reports/inventory-movements`
 - **THEN** the system returns HTTP 401 Unauthorized
 
+### Requirement: Transfer identifier on movement detail
+
+The system SHALL include `transferId` on each inventory movement detail row. `transferId` SHALL be null when the movement is not a transfer. For a transfer, both movements of the operation SHALL return the same `transferId`. Summary totals SHALL keep counting a transfer's positive `QuantityChange` as an addition and its negative `QuantityChange` as a subtraction. Detail `movementTypeName` for this type SHALL be `Transfer`.
+
+#### Scenario: Detail row exposes the shared transfer id
+
+- **GIVEN** a committed transfer wrote an origin movement and a destination movement
+- **WHEN** an administrator requests movement detail that includes those movements
+- **THEN** both rows include the same non-null `transferId`
+- **AND** each row's `movementTypeName` is `Transfer`
+
+#### Scenario: Non-transfer detail row has no transfer id
+
+- **GIVEN** a sale movement
+- **WHEN** an administrator requests movement detail that includes that movement
+- **THEN** `transferId` is null
+
+#### Scenario: Summary still nets the pair across all points of sale
+
+- **GIVEN** a transfer of 5 units is the only movement for a product in the date range
+- **AND** the request has no point-of-sale filter
+- **WHEN** an administrator requests the summary
+- **THEN** that product's additions are 5, subtractions are 5, and difference is 0
+
 ### Requirement: Inventory Movement Summary Sorting
 
 The system SHALL support server-side sorting on the summary columns so the administrator can rank products by movement volume.
@@ -126,10 +150,18 @@ The system SHALL provide a REST API endpoint at `GET /api/reports/inventory-move
 
 - **WHEN** the detail Excel file is generated
 - **THEN** it SHALL contain a single sheet named "Detalle movimientos"
-- **AND** columns in order: Fecha, Tipo, Producto, SKU, Punto de Venta, Cambio, Antes, Despues, Usuario, Motivo, Venta, Devolucion
+- **AND** columns in order: Fecha, Tipo, Producto, SKU, Punto de Venta, Cambio, Antes, Despues, Usuario, Motivo, Venta, Devolucion, Traslado
 - **AND** headers are formatted in bold
 - **AND** numeric columns use appropriate number formatting
 - **AND** columns are auto-fitted to content width
+
+#### Scenario: Transfer type label in detail Excel
+
+- **GIVEN** a detail row is a transfer movement
+- **WHEN** the detail Excel file is generated
+- **THEN** the Tipo cell is "Traslado"
+- **AND** the Traslado cell is that movement's transfer id
+- **AND** a non-transfer row keeps the existing enum name in Tipo and leaves Traslado empty
 
 #### Scenario: Export respects current summary sort order
 
@@ -205,14 +237,15 @@ The system SHALL provide a frontend page at `/reports/inventory-movement-summary
 #### Scenario: Detail results table
 
 - **WHEN** detail report results are displayed
-- **THEN** a table shows columns: Fecha, Tipo, Producto, SKU, Punto de Venta, Cambio, Antes, Despues, Usuario, Motivo, Venta, Devolucion
+- **THEN** a table shows columns: Fecha, Tipo, Producto, SKU, Punto de Venta, Cambio, Antes, Despues, Usuario, Motivo, Venta, Devolucion, Traslado
+- **AND** a transfer row shows Tipo "Traslado" and its transfer id in Traslado
 - **AND** detail columns are not interactive sort controls
 - **AND** pagination controls allow navigating between pages
 
 #### Scenario: Help legend explains terminology
 
 - **WHEN** the inventory movement summary page is displayed
-- **THEN** a visible text or tooltip explains: "Adiciones = entradas al inventario (devoluciones, ajustes positivos, importaciones). Sustracciones = salidas del inventario (ventas, ajustes negativos). Diferencia = Adiciones - Sustracciones."
+- **THEN** a visible text or tooltip explains: "Adiciones = entradas al inventario (devoluciones, ajustes positivos, importaciones, traslados de entrada). Sustracciones = salidas del inventario (ventas, ajustes negativos, traslados de salida). Diferencia = Adiciones - Sustracciones."
 
 #### Scenario: Export button triggers selected model download
 

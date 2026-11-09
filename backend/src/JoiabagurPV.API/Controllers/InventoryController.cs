@@ -24,6 +24,7 @@ public class InventoryController : ControllerBase
     private readonly IValidator<BulkAssignProductsRequest> _bulkAssignValidator;
     private readonly IValidator<UnassignProductRequest> _unassignValidator;
     private readonly IValidator<StockAdjustmentRequest> _adjustmentValidator;
+    private readonly IValidator<StockTransferRequest> _transferValidator;
     private readonly ILogger<InventoryController> _logger;
 
     public InventoryController(
@@ -35,6 +36,7 @@ public class InventoryController : ControllerBase
         IValidator<BulkAssignProductsRequest> bulkAssignValidator,
         IValidator<UnassignProductRequest> unassignValidator,
         IValidator<StockAdjustmentRequest> adjustmentValidator,
+        IValidator<StockTransferRequest> transferValidator,
         ILogger<InventoryController> logger)
     {
         _inventoryService = inventoryService;
@@ -45,6 +47,7 @@ public class InventoryController : ControllerBase
         _bulkAssignValidator = bulkAssignValidator;
         _unassignValidator = unassignValidator;
         _adjustmentValidator = adjustmentValidator;
+        _transferValidator = transferValidator;
         _logger = logger;
     }
 
@@ -535,6 +538,67 @@ public class InventoryController : ControllerBase
         }
 
         var result = await _inventoryService.AdjustStockAsync(request, userId.Value);
+
+        if (!result.Success)
+        {
+            return BadRequest(new { error = result.ErrorMessage });
+        }
+
+        return Ok(result);
+    }
+
+    #endregion
+
+    #region Stock Transfer Endpoints
+
+    /// <summary>
+    /// Lists transferable stock at an origin point of sale (active rows with quantity &gt; 0).
+    /// </summary>
+    [HttpGet("transfer-source")]
+    [Authorize(Roles = "Administrator")]
+    [ProducesResponseType(typeof(PaginatedTransferSourceResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetTransferSource(
+        [FromQuery] Guid pointOfSaleId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
+    {
+        var result = await _inventoryService.GetTransferSourceAsync(pointOfSaleId, page, pageSize);
+
+        if (!result.Success)
+        {
+            return BadRequest(new { error = result.ErrorMessage });
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Commits a stock transfer between two points of sale.
+    /// </summary>
+    [HttpPost("transfers")]
+    [Authorize(Roles = "Administrator")]
+    [ProducesResponseType(typeof(StockTransferResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> TransferStock([FromBody] StockTransferRequest request)
+    {
+        var validationResult = await _transferValidator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(new { errors = validationResult.Errors.Select(e => e.ErrorMessage) });
+        }
+
+        var userId = _currentUserService.UserId;
+        if (!userId.HasValue)
+        {
+            return Unauthorized(new { error = "Usuario no autenticado." });
+        }
+
+        var result = await _inventoryService.TransferAsync(request, userId.Value);
 
         if (!result.Success)
         {

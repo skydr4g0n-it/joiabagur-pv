@@ -888,6 +888,335 @@ public class InventoryIntegrationTests : IAsyncLifetime
     }
 
     #endregion
+
+    #region Stock Transfer
+
+    [Fact]
+    public async Task TransferSource_Operator_ReturnsForbidden()
+    {
+        var response = await _operatorClient!.GetAsync(
+            $"/api/inventory/transfer-source?pointOfSaleId={_testPos1.Id}&page=1&pageSize=50");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task TransferSource_ActiveOrigin_ReturnsOnlyPositiveQuantity()
+    {
+        using var mother = new TestDataMother(_factory.Services);
+        await mother.Inventory()
+            .WithProduct(_testProduct2.Id)
+            .WithPointOfSale(_testPos1.Id)
+            .WithQuantity(0)
+            .CreateAsync();
+
+        var response = await _adminClient!.GetAsync(
+            $"/api/inventory/transfer-source?pointOfSaleId={_testPos1.Id}&page=1&pageSize=50");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await response.Content.ReadFromJsonAsync<PaginatedTransferSourceResult>();
+        result.Should().NotBeNull();
+        result!.Items.Should().ContainSingle(i => i.ProductId == _testProduct1.Id && i.Quantity == 10);
+        result.Items.Should().NotContain(i => i.ProductId == _testProduct2.Id);
+        result.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task TransferSource_InactiveOrigin_ReturnsBadRequest()
+    {
+        using var mother = new TestDataMother(_factory.Services);
+        var inactivePos = await mother.PointOfSale()
+            .WithCode("INACT-TS")
+            .WithName("Inactive transfer origin")
+            .Inactive()
+            .CreateAsync();
+
+        var response = await _adminClient!.GetAsync(
+            $"/api/inventory/transfer-source?pointOfSaleId={inactivePos.Id}&page=1&pageSize=50");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("El punto de venta no está activo");
+    }
+
+    [Fact]
+    public async Task Transfer_Operator_ReturnsForbidden()
+    {
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 1 } }
+        };
+
+        var response = await _operatorClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Transfer_Administrator_MovesStock()
+    {
+        await _adminClient!.PostAsJsonAsync("/api/inventory/assign", new AssignProductRequest
+        {
+            ProductId = _testProduct2.Id,
+            PointOfSaleId = _testPos2.Id
+        });
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 3 } }
+        };
+
+        var response = await _adminClient.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await response.Content.ReadFromJsonAsync<StockTransferResult>();
+        result!.Success.Should().BeTrue();
+        result.TransferId.Should().NotBeNull();
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var movements = await context.InventoryMovements
+            .Where(m => m.TransferId == result.TransferId)
+            .ToListAsync();
+
+        movements.Should().HaveCount(2);
+        movements.Should().OnlyContain(m => m.MovementType == MovementType.Transfer);
+        movements.Select(m => m.QuantityChange).Should().BeEquivalentTo(new[] { -3, 3 });
+    }
+
+    [Fact]
+    public async Task Transfer_SamePointOfSale_ReturnsBadRequest()
+    {
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos1.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 1 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Transfer_OriginStockShort_ReturnsBadRequestAndLeavesStock()
+    {
+        var beforeResponse = await _adminClient!.GetAsync($"/api/inventory?pointOfSaleId={_testPos1.Id}");
+        var before = await beforeResponse.Content.ReadFromJsonAsync<PaginatedInventoryResult>();
+        var beforeQty = before!.Items.First(i => i.ProductId == _testProduct1.Id).Quantity;
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = beforeQty + 50 } }
+        };
+
+        var response = await _adminClient.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var afterResponse = await _adminClient.GetAsync($"/api/inventory?pointOfSaleId={_testPos1.Id}");
+        var after = await afterResponse.Content.ReadFromJsonAsync<PaginatedInventoryResult>();
+        var afterQty = after!.Items.First(i => i.ProductId == _testProduct1.Id).Quantity;
+        afterQty.Should().Be(beforeQty);
+    }
+
+    [Fact]
+    public async Task Transfer_NothingToMove_ReturnsBadRequest()
+    {
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 0 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("No hay productos que trasladar");
+    }
+
+    [Fact]
+    public async Task Transfer_InactiveDestination_ReturnsBadRequest()
+    {
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var pos2 = await context.PointOfSales.FindAsync(_testPos2.Id);
+            pos2!.IsActive = false;
+            await context.SaveChangesAsync();
+        }
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 1 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("El punto de venta no está activo");
+    }
+
+    [Fact]
+    public async Task Transfer_CreatesDestinationInventory_WhenUnassigned()
+    {
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 4 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var origin = await context.Inventories.AsNoTracking()
+            .FirstAsync(i => i.ProductId == _testProduct1.Id && i.PointOfSaleId == _testPos1.Id);
+        origin.Quantity.Should().Be(6);
+
+        var destination = await context.Inventories.AsNoTracking()
+            .FirstAsync(i => i.ProductId == _testProduct1.Id && i.PointOfSaleId == _testPos2.Id);
+        destination.IsActive.Should().BeTrue();
+        destination.Quantity.Should().Be(4);
+    }
+
+    [Fact]
+    public async Task Transfer_ReactivatesInactiveDestinationRow()
+    {
+        using var mother = new TestDataMother(_factory.Services);
+        var inactiveDest = await mother.Inventory()
+            .WithProduct(_testProduct1.Id)
+            .WithPointOfSale(_testPos2.Id)
+            .WithQuantity(0)
+            .Inactive()
+            .CreateAsync();
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 2 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var rows = await context.Inventories.AsNoTracking()
+            .Where(i => i.ProductId == _testProduct1.Id && i.PointOfSaleId == _testPos2.Id)
+            .ToListAsync();
+
+        rows.Should().ContainSingle();
+        rows[0].Id.Should().Be(inactiveDest.Id);
+        rows[0].IsActive.Should().BeTrue();
+        rows[0].Quantity.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Transfer_IgnoresZeroQuantityLines()
+    {
+        using var mother = new TestDataMother(_factory.Services);
+        await mother.Inventory()
+            .WithProduct(_testProduct2.Id)
+            .WithPointOfSale(_testPos1.Id)
+            .WithQuantity(8)
+            .CreateAsync();
+
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Lines =
+            {
+                new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 3 },
+                new StockTransferLineRequest { ProductId = _testProduct2.Id, Quantity = 0 }
+            }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var product2Origin = await context.Inventories.AsNoTracking()
+            .FirstAsync(i => i.ProductId == _testProduct2.Id && i.PointOfSaleId == _testPos1.Id);
+        product2Origin.Quantity.Should().Be(8);
+
+        var product2InventoryIds = await context.Inventories
+            .Where(i => i.ProductId == _testProduct2.Id)
+            .Select(i => i.Id)
+            .ToListAsync();
+        var movementCount = await context.InventoryMovements
+            .CountAsync(m => m.MovementType == MovementType.Transfer
+                && product2InventoryIds.Contains(m.InventoryId));
+        movementCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Transfer_WithNote_AppendsToMovementReason()
+    {
+        const string note = "Urgente para escaparate";
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Note = note,
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 1 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await response.Content.ReadFromJsonAsync<StockTransferResult>();
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var reasons = await context.InventoryMovements
+            .Where(m => m.TransferId == result!.TransferId)
+            .Select(m => m.Reason)
+            .ToListAsync();
+
+        reasons.Should().HaveCount(2);
+        reasons.Should().OnlyContain(r => r != null && r.EndsWith($" — {note}"));
+        reasons.Should().Contain(r => r!.Contains(_testPos2.Name));
+        reasons.Should().Contain(r => r!.Contains(_testPos1.Name));
+    }
+
+    [Fact]
+    public async Task Transfer_NoteTooLong_ReturnsBadRequest()
+    {
+        var request = new StockTransferRequest
+        {
+            OriginPointOfSaleId = _testPos1.Id,
+            DestinationPointOfSaleId = _testPos2.Id,
+            Note = new string('x', 480),
+            Lines = { new StockTransferLineRequest { ProductId = _testProduct1.Id, Quantity = 1 } }
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/inventory/transfers", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("El motivo supera 500 caracteres");
+    }
+
+    #endregion
 }
 
 /// <summary>

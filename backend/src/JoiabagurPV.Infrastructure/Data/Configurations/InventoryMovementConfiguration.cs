@@ -22,6 +22,8 @@ public class InventoryMovementConfiguration : IEntityTypeConfiguration<Inventory
 
         builder.Property(m => m.ReturnId);
 
+        builder.Property(m => m.TransferId);
+
         builder.Property(m => m.UserId)
             .IsRequired();
 
@@ -58,6 +60,8 @@ public class InventoryMovementConfiguration : IEntityTypeConfiguration<Inventory
 
         // Composite index for filtered queries
         builder.HasIndex(m => new { m.InventoryId, m.MovementDate });
+
+        builder.HasIndex(m => m.TransferId);
 
         // Relationships
         builder.HasOne(m => m.Inventory)

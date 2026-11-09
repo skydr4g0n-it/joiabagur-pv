@@ -34,7 +34,8 @@ public record MovementDetailProjection(
     string? Reason,
     DateTime MovementDate,
     Guid? SaleId,
-    Guid? ReturnId);
+    Guid? ReturnId,
+    Guid? TransferId);
 
 /// <summary>
 /// Repository interface for InventoryMovement entities.
