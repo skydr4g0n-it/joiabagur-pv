@@ -19,6 +19,15 @@ Los métodos individuales (1 y 2) comparten el mismo flujo de validación y conf
 ### Acceso
 - Navegue a **Ventas** → **Nueva Venta** o directamente a `/sales/new`
 
+### Punto de venta en el desplegable
+
+| Rol | Puntos de venta visibles |
+|-----|--------------------------|
+| **Administrador** | Activos (`isActive`) con **Disponible para venta de administrador** activado (`allowAdminSale`) |
+| **Operador** | Puntos de venta activos asignados al operador (sin filtrar por `allowAdminSale`) |
+
+Si un administrador intenta registrar una venta en un punto de venta inactivo o no disponible para administrador, la API devuelve un error de validación. Los operadores solo reciben ese error cuando el punto de venta está inactivo.
+
 ### Flujo de Trabajo
 
 1. **Seleccionar Producto**

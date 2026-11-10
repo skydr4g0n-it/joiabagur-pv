@@ -143,6 +143,16 @@ public class SalesService : ISalesService
                 };
             }
 
+            var saleEligibilityError = PointOfSaleSaleEligibility.ValidateForSale(pointOfSale, isAdmin);
+            if (saleEligibilityError != null)
+            {
+                return new CreateSaleResult
+                {
+                    Success = false,
+                    ErrorMessage = saleEligibilityError
+                };
+            }
+
             // Reject manual price when POS disallows overrides
             if (request.Price.HasValue && !pointOfSale.AllowManualPriceEdit)
             {
@@ -493,6 +503,12 @@ public class SalesService : ISalesService
             if (pointOfSale == null)
             {
                 return new CreateBulkSalesResult { Success = false, ErrorMessage = $"Punto de venta con ID {request.PointOfSaleId} no encontrado." };
+            }
+
+            var bulkEligibilityError = PointOfSaleSaleEligibility.ValidateForSale(pointOfSale, isAdmin);
+            if (bulkEligibilityError != null)
+            {
+                return new CreateBulkSalesResult { Success = false, ErrorMessage = bulkEligibilityError };
             }
 
             try

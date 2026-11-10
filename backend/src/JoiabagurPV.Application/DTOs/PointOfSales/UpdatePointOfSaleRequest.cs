@@ -34,4 +34,9 @@ public class UpdatePointOfSaleRequest
     /// Whether operators can manually edit sale prices at this point of sale.
     /// </summary>
     public bool AllowManualPriceEdit { get; set; }
+
+    /// <summary>
+    /// Whether an administrator may register sales at this point of sale.
+    /// </summary>
+    public bool AllowAdminSale { get; set; } = true;
 }

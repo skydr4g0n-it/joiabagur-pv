@@ -47,6 +47,7 @@ const pointOfSaleSchema = z.object({
   email: z.string().email('Email inválido').optional().or(z.literal('')),
   isActive: z.boolean(),
   allowManualPriceEdit: z.boolean(),
+  allowAdminSale: z.boolean(),
 });
 
 type PointOfSaleFormData = z.infer<typeof pointOfSaleSchema>;
@@ -75,6 +76,7 @@ export function PointOfSaleFormDialog({
       email: '',
       isActive: true,
       allowManualPriceEdit: false,
+      allowAdminSale: true,
     },
   });
 
@@ -89,6 +91,7 @@ export function PointOfSaleFormDialog({
         email: pointOfSale.email || '',
         isActive: pointOfSale.isActive,
         allowManualPriceEdit: pointOfSale.allowManualPriceEdit,
+        allowAdminSale: pointOfSale.allowAdminSale,
       });
     } else {
       form.reset({
@@ -99,6 +102,7 @@ export function PointOfSaleFormDialog({
         email: '',
         isActive: true,
         allowManualPriceEdit: false,
+        allowAdminSale: true,
       });
     }
   }, [pointOfSale, form]);
@@ -116,6 +120,7 @@ export function PointOfSaleFormDialog({
           email: data.email || undefined,
           isActive: data.isActive,
           allowManualPriceEdit: data.allowManualPriceEdit,
+          allowAdminSale: data.allowAdminSale,
         });
         toast.success('Punto de venta actualizado correctamente');
       } else {
@@ -127,6 +132,7 @@ export function PointOfSaleFormDialog({
           phone: data.phone || undefined,
           email: data.email || undefined,
           allowManualPriceEdit: data.allowManualPriceEdit,
+          allowAdminSale: data.allowAdminSale,
         });
         toast.success('Punto de venta creado correctamente');
       }
@@ -280,6 +286,28 @@ export function PointOfSaleFormDialog({
                 )}
               />
             )}
+
+            <FormField
+              control={form.control}
+              name="allowAdminSale"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <FormLabel>Disponible para venta de administrador</FormLabel>
+                    <FormDescription>
+                      Cuando está desactivado, los administradores no verán este punto de venta al registrar ventas o emitir tarjetas regalo
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isSubmitting}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
 
             {/* AllowManualPriceEdit Field */}
             <FormField

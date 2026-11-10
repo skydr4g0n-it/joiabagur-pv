@@ -42,6 +42,12 @@ public class PointOfSale : BaseEntity
     public bool AllowManualPriceEdit { get; set; } = false;
 
     /// <summary>
+    /// Whether an administrator may register sales or issue gift cards at this point of sale.
+    /// Operators are not restricted by this flag. Defaults to true.
+    /// </summary>
+    public bool AllowAdminSale { get; set; } = true;
+
+    /// <summary>
     /// Navigation property for operator assignments.
     /// </summary>
     public ICollection<UserPointOfSale> OperatorAssignments { get; set; } = new List<UserPointOfSale>();

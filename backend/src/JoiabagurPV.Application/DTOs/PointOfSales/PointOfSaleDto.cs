@@ -46,6 +46,11 @@ public class PointOfSaleDto
     public bool AllowManualPriceEdit { get; set; }
 
     /// <summary>
+    /// Whether an administrator may register sales at this point of sale.
+    /// </summary>
+    public bool AllowAdminSale { get; set; }
+
+    /// <summary>
     /// When the point of sale was created.
     /// </summary>
     public DateTime CreatedAt { get; set; }

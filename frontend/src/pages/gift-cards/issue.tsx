@@ -31,6 +31,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 
 import { useAuth } from '@/providers/auth-provider';
+import { filterPointsOfSaleForSaleRegistration } from '@/lib/point-of-sale-sale-filter';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
 import { paymentMethodService } from '@/services/payment-method.service';
 import { giftCardService } from '@/services/gift-card.service';
@@ -65,7 +66,8 @@ const issueSchema = z.object({
 type IssueFormValues = z.infer<typeof issueSchema>;
 
 export function GiftCardIssuePage() {
-  useAuth();
+  const { user } = useAuth();
+  const isAdministrator = user?.role === 'Administrator';
   const [pointsOfSale, setPointsOfSale] = useState<PointOfSale[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [loadingPos, setLoadingPos] = useState(true);
@@ -101,13 +103,13 @@ export function GiftCardIssuePage() {
     const load = async () => {
       try {
         const pos = await pointOfSaleService.getPointsOfSale();
-        const activePos = pos.filter((p) => p.isActive);
-        setPointsOfSale(activePos);
-        if (activePos.length > 0) {
-          const methods = await loadPaymentMethodsForPos(activePos[0].id);
+        const visiblePos = filterPointsOfSaleForSaleRegistration(pos, isAdministrator);
+        setPointsOfSale(visiblePos);
+        if (visiblePos.length > 0) {
+          const methods = await loadPaymentMethodsForPos(visiblePos[0].id);
           form.reset({
             ...form.getValues(),
-            pointOfSaleId: activePos[0].id,
+            pointOfSaleId: visiblePos[0].id,
             paymentMethodId: methods[0]?.id ?? '',
           });
         }
@@ -118,7 +120,7 @@ export function GiftCardIssuePage() {
       }
     };
     load();
-  }, [form]);
+  }, [form, isAdministrator]);
 
   useEffect(() => {
     const loadMethods = async () => {

@@ -45,6 +45,10 @@ public class PointOfSaleConfiguration : IEntityTypeConfiguration<PointOfSale>
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(pos => pos.AllowAdminSale)
+            .IsRequired()
+            .HasDefaultValue(true);
+
         builder.HasIndex(pos => pos.IsActive);
 
         // Relationships

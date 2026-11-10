@@ -222,6 +222,48 @@ public class PointOfSaleServiceTests
     }
 
     [Fact]
+    public async Task Create_OmitsAllowAdminSale_DefaultsTrue()
+    {
+        var request = new CreatePointOfSaleRequest
+        {
+            Name = "Admin Sale Default",
+            Code = "ASD-001"
+        };
+
+        _pointOfSaleRepositoryMock.Setup(x => x.CodeExistsAsync(request.Code, null))
+            .ReturnsAsync(false);
+
+        var result = await _sut.CreateAsync(request);
+
+        result.AllowAdminSale.Should().BeTrue();
+        _pointOfSaleRepositoryMock.Verify(x => x.AddAsync(It.Is<PointOfSale>(p => p.AllowAdminSale)), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_AllowAdminSaleFalse_KeepsIsActive()
+    {
+        var pointOfSale = TestDataGenerator.CreatePointOfSale(isActive: true);
+        pointOfSale.AllowAdminSale = true;
+        var request = new UpdatePointOfSaleRequest
+        {
+            Name = pointOfSale.Name,
+            IsActive = true,
+            AllowManualPriceEdit = false,
+            AllowAdminSale = false
+        };
+
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(pointOfSale.Id))
+            .ReturnsAsync(pointOfSale);
+
+        var result = await _sut.UpdateAsync(pointOfSale.Id, request);
+
+        result.IsActive.Should().BeTrue();
+        result.AllowAdminSale.Should().BeFalse();
+        pointOfSale.IsActive.Should().BeTrue();
+        pointOfSale.AllowAdminSale.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task CreateAsync_ShouldConvertCodeToUpperCase()
     {
         // Arrange

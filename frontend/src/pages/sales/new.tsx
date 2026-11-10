@@ -31,7 +31,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
+import { useAuth } from '@/providers/auth-provider';
 import { useCart } from '@/providers/cart-provider';
+import { filterPointsOfSaleForSaleRegistration } from '@/lib/point-of-sale-sale-filter';
 import { getImageUrl } from '@/lib/image-url';
 import { formatCurrency } from '@/lib/format-currency';
 import { computeGiftCardCoverageTotal } from '@/lib/gift-card-allocation';
@@ -60,6 +62,8 @@ interface LocationState {
 export function ManualSalesPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
+  const isAdministrator = user?.role === 'Administrator';
   const { addLine, lineCount } = useCart();
   
   // Get pre-selected product from image recognition
@@ -100,9 +104,10 @@ export function ManualSalesPage() {
     const loadData = async () => {
       try {
         const posData = await pointOfSaleService.getPointsOfSale();
-        setPointsOfSale(posData);
-        if (posData.length > 0) {
-          setSelectedPosId(posData[0].id);
+        const visiblePos = filterPointsOfSaleForSaleRegistration(posData, isAdministrator);
+        setPointsOfSale(visiblePos);
+        if (visiblePos.length > 0) {
+          setSelectedPosId(visiblePos[0].id);
         }
         
         // If a productId was passed from image recognition, pre-select that product
@@ -133,7 +138,7 @@ export function ManualSalesPage() {
       }
     };
     loadData();
-  }, [locationState?.productId]);
+  }, [locationState?.productId, isAdministrator]);
 
   // Load payment methods when POS changes
   useEffect(() => {

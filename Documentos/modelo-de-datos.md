@@ -77,6 +77,7 @@ erDiagram
         string? Email
         bool IsActive
         bool AllowManualPriceEdit "default false"
+        bool AllowAdminSale "default true"
         datetime CreatedAt
         datetime UpdatedAt
     }
@@ -375,6 +376,7 @@ Representa los diferentes puntos de venta donde se realizan las transacciones (t
 - `Code`: Código único para identificación rápida
 - `IsActive`: Flag para habilitar/deshabilitar puntos de venta
 - `AllowManualPriceEdit`: Indica si los operadores pueden modificar el precio de venta al registrar transacciones en este punto de venta (default `false`, solo configurable por administradores)
+- `AllowAdminSale`: Indica si un administrador puede registrar ventas o emitir tarjetas regalo en este punto de venta (default `true`, solo configurable por administradores). Es independiente de `IsActive`: desactivar el punto de venta no cambia este flag ni al revés
 
 **Consideraciones Fase 2:**
 - Campos `Address`, `Phone`, `Email` preparados para reportes y contactos

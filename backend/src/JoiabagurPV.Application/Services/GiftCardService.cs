@@ -88,6 +88,10 @@ public class GiftCardService : IGiftCardService
         if (pos == null)
             return new IssueGiftCardResult { Success = false, ErrorMessage = "Punto de venta no encontrado." };
 
+        var issueEligibilityError = PointOfSaleSaleEligibility.ValidateForSale(pos, isAdmin);
+        if (issueEligibilityError != null)
+            return new IssueGiftCardResult { Success = false, ErrorMessage = issueEligibilityError };
+
         try
         {
             await _paymentMethodValidationService.ValidatePaymentMethodAsync(request.PaymentMethodId, request.PointOfSaleId);

@@ -189,6 +189,18 @@ export function PointsOfSalePage() {
           skeleton: <Skeleton className="h-4 w-24" />,
         },
       }),
+      columnHelper.accessor('allowAdminSale', {
+        header: () => 'Venta admin',
+        cell: (info) => (
+          <Badge variant={info.getValue() ? 'secondary' : 'outline'}>
+            {info.getValue() ? 'Sí' : 'No'}
+          </Badge>
+        ),
+        size: 110,
+        meta: {
+          skeleton: <Skeleton className="h-5 w-12" />,
+        },
+      }),
       columnHelper.accessor('isActive', {
         header: () => 'Estado',
         cell: (info) => (

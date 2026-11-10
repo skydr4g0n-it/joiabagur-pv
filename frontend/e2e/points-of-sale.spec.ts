@@ -34,6 +34,8 @@ const mockPointsOfSale = [
     phone: '+34 600 123 456',
     email: 'centro@test.com',
     isActive: true,
+    allowManualPriceEdit: false,
+    allowAdminSale: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
   },
@@ -45,6 +47,8 @@ const mockPointsOfSale = [
     phone: '+34 600 789 012',
     email: 'plaza@test.com',
     isActive: true,
+    allowManualPriceEdit: false,
+    allowAdminSale: false,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
   },
@@ -56,6 +60,8 @@ const mockPointsOfSale = [
     phone: null,
     email: null,
     isActive: false,
+    allowManualPriceEdit: false,
+    allowAdminSale: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
   },
@@ -89,6 +95,14 @@ test.describe('Point of Sale Management', () => {
       await expect(
         page.getByText('Gestión de puntos de venta y ubicaciones del negocio')
       ).toBeVisible();
+    });
+
+    test('should display Venta admin column values', async ({ page }) => {
+      await page.goto('/points-of-sale');
+
+      await expect(page.getByRole('columnheader', { name: 'Venta admin' })).toBeVisible();
+      await expect(page.getByText('Hotel Plaza')).toBeVisible();
+      await expect(page.getByText('No', { exact: true })).toBeVisible();
     });
 
     test('should display all points of sale in the table', async ({ page }) => {

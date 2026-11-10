@@ -77,7 +77,8 @@ public class PointOfSaleService : IPointOfSaleService
             Phone = request.Phone,
             Email = request.Email,
             IsActive = true,
-            AllowManualPriceEdit = request.AllowManualPriceEdit
+            AllowManualPriceEdit = request.AllowManualPriceEdit,
+            AllowAdminSale = request.AllowAdminSale
         };
 
         await _pointOfSaleRepository.AddAsync(pointOfSale);
@@ -116,6 +117,7 @@ public class PointOfSaleService : IPointOfSaleService
         pointOfSale.Email = request.Email;
         pointOfSale.IsActive = request.IsActive;
         pointOfSale.AllowManualPriceEdit = request.AllowManualPriceEdit;
+        pointOfSale.AllowAdminSale = request.AllowAdminSale;
 
         await _pointOfSaleRepository.UpdateAsync(pointOfSale);
         await _unitOfWork.SaveChangesAsync();
@@ -173,6 +175,7 @@ public class PointOfSaleService : IPointOfSaleService
             Email = pointOfSale.Email,
             IsActive = pointOfSale.IsActive,
             AllowManualPriceEdit = pointOfSale.AllowManualPriceEdit,
+            AllowAdminSale = pointOfSale.AllowAdminSale,
             CreatedAt = pointOfSale.CreatedAt,
             UpdatedAt = pointOfSale.UpdatedAt
         };

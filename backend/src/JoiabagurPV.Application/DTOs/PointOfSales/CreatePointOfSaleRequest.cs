@@ -35,4 +35,9 @@ public class CreatePointOfSaleRequest
     /// Defaults to false.
     /// </summary>
     public bool AllowManualPriceEdit { get; set; } = false;
+
+    /// <summary>
+    /// Whether an administrator may register sales at this point of sale. Defaults to true.
+    /// </summary>
+    public bool AllowAdminSale { get; set; } = true;
 }

@@ -621,6 +621,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<bool>("AllowAdminSale")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("AllowManualPriceEdit")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

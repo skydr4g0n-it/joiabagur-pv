@@ -35,6 +35,14 @@ vi.mock('@/services/payment-method.service', () => ({
   },
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({
+    user: { role: 'Administrator' },
+    isAuthenticated: true,
+    isLoading: false,
+  }),
+}));
+
 // Mock toast
 vi.mock('sonner', () => ({
   toast: {
@@ -54,6 +62,7 @@ describe('PointsOfSalePage', () => {
       email: 'centro@test.com',
       isActive: true,
       allowManualPriceEdit: false,
+      allowAdminSale: true,
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z',
     },
@@ -66,6 +75,7 @@ describe('PointsOfSalePage', () => {
       email: 'plaza@test.com',
       isActive: true,
       allowManualPriceEdit: true,
+      allowAdminSale: false,
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z',
     },
@@ -78,6 +88,7 @@ describe('PointsOfSalePage', () => {
       email: null,
       isActive: false,
       allowManualPriceEdit: false,
+      allowAdminSale: true,
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z',
     },
@@ -197,7 +208,49 @@ describe('PointsOfSalePage', () => {
     });
   });
 
+  describe('Admin sale column', () => {
+    it('should show Venta admin when the flag is off', async () => {
+      render(<PointsOfSalePage />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Hotel Plaza')).toBeInTheDocument();
+        expect(screen.getByText('No')).toBeInTheDocument();
+      });
+    });
+  });
+
   describe('Create Point of Sale', () => {
+    it('should submit allowAdminSale on create', async () => {
+      const user = userEvent.setup();
+      vi.mocked(pointOfSaleService.createPointOfSale).mockResolvedValueOnce({
+        ...mockPointsOfSale[0],
+        id: '99',
+        code: 'NEW-001',
+        name: 'Nuevo POS',
+      });
+
+      render(<PointsOfSalePage />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Tienda Centro')).toBeInTheDocument();
+      });
+
+      await user.click(screen.getByRole('button', { name: /nuevo punto de venta/i }));
+      await user.type(screen.getByLabelText(/^nombre/i), 'Nuevo POS');
+      await user.type(screen.getByLabelText(/^código/i), 'NEW-001');
+      const adminSaleSwitch = screen.getByRole('switch', {
+        name: /disponible para venta de administrador/i,
+      });
+      await user.click(adminSaleSwitch);
+      await user.click(screen.getByRole('button', { name: /^crear$/i }));
+
+      await waitFor(() => {
+        expect(pointOfSaleService.createPointOfSale).toHaveBeenCalledWith(
+          expect.objectContaining({ allowAdminSale: false }),
+        );
+      });
+    });
+
     it('should open create dialog when clicking new button', async () => {
       const user = userEvent.setup();
 

@@ -29,11 +29,12 @@ vi.mock('@/providers/cart-provider', () => ({
   }),
 }));
 
-// Mock auth context
+let mockAuthRole: 'Operator' | 'Administrator' = 'Operator';
+
 vi.mock('@/providers/auth-provider', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   useAuth: () => ({
-    user: { id: 'user-1', username: 'testuser', role: 'Operator' },
+    user: { id: 'user-1', username: 'testuser', role: mockAuthRole },
     isAuthenticated: true,
     isLoading: false,
   }),
@@ -57,8 +58,30 @@ const mockProducts = [
 ];
 
 const mockPointsOfSale = [
-  { id: 'pos-1', name: 'Test POS 1', code: 'POS1', allowManualPriceEdit: false },
-  { id: 'pos-2', name: 'Test POS 2', code: 'POS2', allowManualPriceEdit: true },
+  {
+    id: 'pos-1',
+    name: 'Test POS 1',
+    code: 'POS1',
+    isActive: true,
+    allowManualPriceEdit: false,
+    allowAdminSale: true,
+  },
+  {
+    id: 'pos-2',
+    name: 'Test POS 2',
+    code: 'POS2',
+    isActive: true,
+    allowManualPriceEdit: true,
+    allowAdminSale: false,
+  },
+  {
+    id: 'pos-3',
+    name: 'Inactive POS',
+    code: 'POS3',
+    isActive: false,
+    allowManualPriceEdit: false,
+    allowAdminSale: true,
+  },
 ];
 
 const mockPaymentMethods = [
@@ -93,6 +116,7 @@ function renderWithProviders(component: React.ReactElement) {
 describe('ManualSalesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuthRole = 'Operator';
     
     // Setup default mocks
     vi.mocked(posService.pointOfSaleService.getPointsOfSale).mockResolvedValue(mockPointsOfSale);
@@ -116,6 +140,34 @@ describe('ManualSalesPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Test POS 1')).toBeInTheDocument();
     });
+  });
+
+  it('should hide inactive and admin-disabled points of sale when the user is an administrator', async () => {
+    const user = userEvent.setup();
+    mockAuthRole = 'Administrator';
+    renderWithProviders(<ManualSalesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Test POS 1')).toBeInTheDocument();
+    });
+    await user.click(screen.getAllByRole('combobox')[0]);
+    expect(screen.getByRole('option', { name: 'Test POS 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Test POS 2' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Inactive POS' })).not.toBeInTheDocument();
+  });
+
+  it('should show an assigned active point of sale when AllowAdminSale is false and the user is an operator', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ManualSalesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Test POS 1')).toBeInTheDocument();
+    });
+    await user.click(screen.getAllByRole('combobox')[0]);
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Test POS 2' })).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('option', { name: 'Inactive POS' })).not.toBeInTheDocument();
   });
 
   it('should allow searching for products', async () => {

@@ -233,9 +233,10 @@ Permite crear, editar y gestionar los puntos de venta del sistema, incluyendo as
 - Activación/desactivación de puntos de venta
 - Visualización de puntos de venta disponibles según rol
 - Configuración de política de edición manual de precio por punto de venta
+- Configuración de disponibilidad para venta del administrador (`AllowAdminSale`)
 
 **Entidades del modelo de datos relacionadas:**
-- `PointOfSale` (información del punto de venta, incluye `AllowManualPriceEdit`)
+- `PointOfSale` (información del punto de venta, incluye `AllowManualPriceEdit` y `AllowAdminSale`)
 - `UserPointOfSale` (asignación de operadores)
 - `PointOfSalePaymentMethod` (asignación de métodos de pago)
 
@@ -245,6 +246,7 @@ Permite crear, editar y gestionar los puntos de venta del sistema, incluyendo as
 - [HU-EP8-003: Activar/desactivar punto de venta](Historias/HU-EP8-003.md)
 - [HU-EP8-004: Visualizar puntos de venta disponibles](Historias/HU-EP8-004.md)
 - [HU-EP8-005: Configurar edición manual de precio por punto de venta](Historias/HU-EP8-005.md)
+- [HU-EP8-006: Configurar disponibilidad de punto de venta para venta del administrador](Historias/HU-EP8-006.md)
 
 ---
 
@@ -349,7 +351,7 @@ Permite gestionar los componentes que constituyen las joyas (materiales, mano de
 | **EP5** | Gestión de Devoluciones | 3 |
 | **EP6** | Gestión de Métodos de Pago | 3 |
 | **EP7** | Autenticación y Gestión de Usuarios | 6 |
-| **EP8** | Gestión de Puntos de Venta | 5 |
+| **EP8** | Gestión de Puntos de Venta | 6 |
 | **EP9** | Consultas y Reportes | 4 |
 | **EP10** | Gestión de Componentes de Joyas | 8 |
 | **TOTAL** | | **47** |

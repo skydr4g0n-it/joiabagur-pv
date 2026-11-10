@@ -18,6 +18,53 @@ async function setupAuthenticatedSession(page: import('@playwright/test').Page) 
   });
 }
 
+test.describe('Gift card issuance POS filter (administrator)', () => {
+  test('should hide admin-disabled points of sale in issuance dropdown', async ({ page }) => {
+    await setupAuthenticatedSession(page);
+
+    await page.route('**/api/point-of-sales**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: [
+          {
+            id: 'pos-1',
+            name: 'Visible Admin POS',
+            code: 'V1',
+            isActive: true,
+            allowAdminSale: true,
+          },
+          {
+            id: 'pos-2',
+            name: 'Hidden Admin POS',
+            code: 'H1',
+            isActive: true,
+            allowAdminSale: false,
+          },
+        ],
+      });
+    });
+    await page.route('**/api/point-of-sales/pos-1/payment-methods**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: [
+          {
+            id: 'pospm-1',
+            isActive: true,
+            paymentMethod: { id: 'pm-1', code: 'CASH', name: 'Cash', isActive: true },
+          },
+        ],
+      });
+    });
+
+    await page.goto('/gift-cards/issue');
+    const posSelect = page.getByRole('combobox').first();
+    await expect(posSelect).toBeVisible();
+    await posSelect.click();
+    await expect(page.getByRole('option', { name: 'Visible Admin POS' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Hidden Admin POS' })).toHaveCount(0);
+  });
+});
+
 test.describe('Gift cards checkout', () => {
   test('issues a 100 EUR card and sells a 150 EUR product with 50 EUR still due', async ({
     page,
@@ -73,7 +120,16 @@ test.describe('Gift cards checkout', () => {
     await page.route('**/api/point-of-sales**', async (route) => {
       await route.fulfill({
         status: 200,
-        json: [{ id: 'pos-1', name: 'POS', code: 'POS1', allowManualPriceEdit: false }],
+        json: [
+          {
+            id: 'pos-1',
+            name: 'POS',
+            code: 'POS1',
+            isActive: true,
+            allowManualPriceEdit: false,
+            allowAdminSale: true,
+          },
+        ],
       });
     });
     await page.route('**/api/point-of-sales/pos-1/payment-methods**', async (route) => {
