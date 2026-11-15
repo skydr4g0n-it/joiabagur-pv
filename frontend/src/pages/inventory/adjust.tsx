@@ -1,10 +1,9 @@
 /**
- * Stock Adjustment Page
- * Allows administrators to adjust stock quantities
+ * Batch stock adjustment by point of sale (administrator).
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, PenLine, Loader2, Minus, Plus, Search, Check, ChevronsUpDown } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Loader2, PenLine } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -16,24 +15,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,7 +36,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { inventoryService } from '@/services/inventory.service';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
@@ -53,152 +45,159 @@ import { Inventory } from '@/types/inventory.types';
 import { ROUTES } from '@/routing/routes';
 
 export function InventoryAdjustPage() {
+  const navigate = useNavigate();
   const [pointsOfSale, setPointsOfSale] = useState<PointOfSale[]>([]);
-  const [selectedPosId, setSelectedPosId] = useState<string>('');
-  const [selectedInventory, setSelectedInventory] = useState<Inventory | null>(null);
-  const [quantityChange, setQuantityChange] = useState<number>(0);
-  const [reason, setReason] = useState<string>('');
-  const [loading, setLoading] = useState(true);
-  const [adjusting, setAdjusting] = useState(false);
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-  
-  // Product search/autocomplete state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<Inventory[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [comboboxOpen, setComboboxOpen] = useState(false);
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [selectedPosId, setSelectedPosId] = useState('');
+  const [stockItems, setStockItems] = useState<Inventory[]>([]);
+  const [deltas, setDeltas] = useState<Record<string, number>>({});
+  const [filter, setFilter] = useState('');
+  const [reason, setReason] = useState('');
+  const [loadingPos, setLoadingPos] = useState(true);
+  const [loadingStock, setLoadingStock] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
-  // Load initial data
   useEffect(() => {
-    const loadData = async () => {
+    const load = async () => {
       try {
         const pos = await pointOfSaleService.getPointsOfSale(false);
         setPointsOfSale(pos);
-        if (pos.length > 0) {
-          setSelectedPosId(pos[0].id);
-        }
-      } catch (error) {
+      } catch {
         toast.error('Error al cargar los puntos de venta');
-        console.error(error);
       } finally {
-        setLoading(false);
+        setLoadingPos(false);
       }
     };
-    loadData();
+    load();
   }, []);
 
-  // Reset product selection when POS changes
-  useEffect(() => {
-    setSelectedInventory(null);
-    setSearchQuery('');
-    setSearchResults([]);
-    setQuantityChange(0);
-    setReason('');
+  const loadStock = useCallback(async () => {
+    if (!selectedPosId) return;
+    setLoadingStock(true);
+    setStockItems([]);
+    setDeltas({});
+    try {
+      const result = await inventoryService.getAllStock(selectedPosId, 50);
+      setStockItems(result.items);
+      const initial: Record<string, number> = {};
+      result.items.forEach((item) => {
+        initial[item.productId] = 0;
+      });
+      setDeltas(initial);
+    } catch {
+      toast.error('Error al cargar el stock del punto de venta');
+    } finally {
+      setLoadingStock(false);
+    }
   }, [selectedPosId]);
 
-  // Search inventory with debounce
   useEffect(() => {
-    if (!selectedPosId || !searchQuery || searchQuery.length < 2) {
-      setSearchResults([]);
-      return;
+    if (selectedPosId) {
+      setFilter('');
+      setReason('');
+      loadStock();
+    } else {
+      setStockItems([]);
+      setDeltas({});
+      setFilter('');
+      setReason('');
     }
+  }, [selectedPosId, loadStock]);
 
-    // Clear previous timeout
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
+  const filteredItems = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return stockItems;
+    return stockItems.filter(
+      (item) =>
+        item.productName.toLowerCase().includes(q) ||
+        item.productSku.toLowerCase().includes(q)
+    );
+  }, [stockItems, filter]);
 
-    // Set new timeout for debounced search
-    searchTimeoutRef.current = setTimeout(async () => {
-      setSearchLoading(true);
-      try {
-        const results = await inventoryService.searchInventory(selectedPosId, searchQuery);
-        setSearchResults(results);
-      } catch (error) {
-        console.error('Error searching inventory:', error);
-        toast.error('Error al buscar productos');
-        setSearchResults([]);
-      } finally {
-        setSearchLoading(false);
-      }
-    }, 300);
+  const linesToSubmit = useMemo(
+    () =>
+      stockItems
+        .filter((item) => (deltas[item.productId] ?? 0) !== 0)
+        .map((item) => ({
+          productId: item.productId,
+          quantityChange: deltas[item.productId] ?? 0,
+        })),
+    [stockItems, deltas]
+  );
 
-    // Cleanup timeout on unmount or when dependencies change
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, [searchQuery, selectedPosId]);
+  const summary = useMemo(() => {
+    const productCount = linesToSubmit.length;
+    const deltaSum = linesToSubmit.reduce((sum, line) => sum + line.quantityChange, 0);
+    return { productCount, deltaSum };
+  }, [linesToSubmit]);
 
-  const handleProductSelect = (inventory: Inventory) => {
-    setSelectedInventory(inventory);
-    setSearchQuery(`${inventory.productSku} - ${inventory.productName}`);
-    setComboboxOpen(false);
-    setQuantityChange(0);
-    setReason('');
+  const hasNegativeResult = useMemo(
+    () =>
+      stockItems.some((item) => {
+        const delta = deltas[item.productId] ?? 0;
+        return item.quantity + delta < 0;
+      }),
+    [stockItems, deltas]
+  );
+
+  const tableReady = !loadingStock && Boolean(selectedPosId);
+
+  const setDelta = (productId: string, value: number) => {
+    const parsed = Number.isFinite(value) ? Math.trunc(value) : 0;
+    setDeltas((prev) => ({ ...prev, [productId]: parsed }));
+  };
+
+  const clearAllDeltas = () => {
+    const next: Record<string, number> = {};
+    stockItems.forEach((item) => {
+      next[item.productId] = 0;
+    });
+    setDeltas(next);
+  };
+
+  const trimmedReason = reason.trim();
+
+  const canOpenConfirm =
+    tableReady &&
+    linesToSubmit.length > 0 &&
+    trimmedReason.length > 0 &&
+    trimmedReason.length <= 500 &&
+    !hasNegativeResult;
+
+  const handleOpenConfirm = () => {
+    if (!canOpenConfirm) return;
+    setShowConfirm(true);
   };
 
   const handleConfirmAdjustment = async () => {
-    if (!selectedInventory) return;
-
-    setAdjusting(true);
+    if (!selectedPosId || linesToSubmit.length === 0) return;
+    setSubmitting(true);
     try {
-      const result = await inventoryService.adjustStock({
-        productId: selectedInventory.productId,
+      const result = await inventoryService.adjustStockBatch({
         pointOfSaleId: selectedPosId,
-        quantityChange,
-        reason: reason.trim(),
+        reason: trimmedReason,
+        lines: linesToSubmit,
       });
-
-      if (result.success) {
-        toast.success(
-          `Stock ajustado: ${result.quantityBefore} → ${result.quantityAfter}`
-        );
-        
-        // Update the selected inventory with the new quantity
-        setSelectedInventory({
-          ...selectedInventory,
-          quantity: result.quantityAfter,
-        });
-        
-        // Reset form
-        setQuantityChange(0);
-        setReason('');
-      } else {
-        toast.error(result.errorMessage || 'Error al ajustar el stock');
+      if (!result.success) {
+        toast.error(result.errorMessage ?? 'No se pudo aplicar el ajuste');
+        await loadStock();
+        return;
       }
+      toast.success('Ajuste aplicado correctamente');
+      setShowConfirm(false);
+      navigate(ROUTES.INVENTORY.STOCK);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
-      toast.error(`Error al ajustar: ${errorMessage}`);
-      console.error(error);
+      const message =
+        (error as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+        'Error al aplicar el ajuste';
+      toast.error(message);
+      await loadStock();
     } finally {
-      setAdjusting(false);
-      setShowConfirmDialog(false);
+      setSubmitting(false);
     }
   };
 
-  const handleAdjustment = () => {
-    if (!selectedInventory || quantityChange === 0 || !reason.trim()) {
-      toast.error('Complete todos los campos requeridos');
-      return;
-    }
-
-    const newQuantity = selectedInventory.quantity + quantityChange;
-    if (newQuantity < 0) {
-      toast.error(`El ajuste resultaría en stock negativo (${newQuantity})`);
-      return;
-    }
-
-    setShowConfirmDialog(true);
-  };
-
-  const newQuantity = selectedInventory
-    ? selectedInventory.quantity + quantityChange
-    : 0;
-
-  if (loading) {
+  if (loadingPos) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
@@ -209,260 +208,165 @@ export function InventoryAdjustPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" asChild>
-          <Link to={ROUTES.INVENTORY.ROOT}>
-            <ArrowLeft className="h-4 w-4" />
+        <Button variant="ghost" size="sm" asChild>
+          <Link to={ROUTES.INVENTORY.STOCK}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Volver al stock
           </Link>
         </Button>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Ajustar Stock</h1>
           <p className="text-muted-foreground">
-            Ajuste manual de cantidades de stock
+            Corrija cantidades de todos los productos asignados en un punto de venta
           </p>
         </div>
       </div>
 
-      {/* Adjustment Form */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <PenLine className="h-5 w-5" />
-            Ajuste de Stock
+            Punto de venta
           </CardTitle>
-          <CardDescription>
-            Seleccione un producto y especifique el ajuste
-          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Point of Sale Selector */}
-          <div className="flex flex-col space-y-2">
-            <Label htmlFor="pos-select">Punto de Venta</Label>
-            <Select value={selectedPosId} onValueChange={setSelectedPosId}>
-              <SelectTrigger id="pos-select" className="w-full max-w-sm">
-                <SelectValue placeholder="Seleccionar punto de venta" />
-              </SelectTrigger>
-              <SelectContent>
-                {pointsOfSale.map((pos) => (
-                  <SelectItem key={pos.id} value={pos.id}>
-                    {pos.name} ({pos.code})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Product Selector - Autocomplete */}
-          <div className="flex flex-col space-y-2">
-            <Label htmlFor="product-select">Producto</Label>
-            <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  id="product-select"
-                  variant="outline"
-                  role="combobox"
-                  aria-expanded={comboboxOpen}
-                  className="w-full max-w-sm justify-between"
-                  disabled={!selectedPosId}
-                >
-                  {selectedInventory ? (
-                    <span className="truncate">
-                      {selectedInventory.productSku} - {selectedInventory.productName} (Stock: {selectedInventory.quantity})
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Buscar producto por nombre o SKU...</span>
-                  )}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[400px] p-0" align="start">
-                <Command shouldFilter={false}>
-                  <CommandInput
-                    placeholder="Buscar por nombre o SKU..."
-                    value={searchQuery}
-                    onValueChange={setSearchQuery}
-                  />
-                  <CommandList>
-                    {searchLoading ? (
-                      <div className="flex items-center justify-center p-4">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span className="ml-2 text-sm text-muted-foreground">Buscando...</span>
-                      </div>
-                    ) : searchQuery.length < 2 ? (
-                      <CommandEmpty>
-                        Escriba al menos 2 caracteres para buscar
-                      </CommandEmpty>
-                    ) : searchResults.length === 0 ? (
-                      <CommandEmpty>
-                        No se encontraron productos
-                      </CommandEmpty>
-                    ) : (
-                      <CommandGroup>
-                        {searchResults.map((item) => (
-                          <CommandItem
-                            key={item.productId}
-                            value={item.productId}
-                            onSelect={() => handleProductSelect(item)}
-                          >
-                            <Check
-                              className={cn(
-                                'mr-2 h-4 w-4',
-                                selectedInventory?.productId === item.productId
-                                  ? 'opacity-100'
-                                  : 'opacity-0'
-                              )}
-                            />
-                            <div className="flex flex-col">
-                              <span className="font-medium">
-                                {item.productSku} - {item.productName}
-                              </span>
-                              <span className="text-sm text-muted-foreground">
-                                Stock actual: {item.quantity}
-                              </span>
-                            </div>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    )}
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          {selectedInventory && (
-            <>
-              {/* Current Stock Display */}
-              <div className="rounded-lg border bg-muted/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">{selectedInventory.productName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      SKU: {selectedInventory.productSku}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Stock actual</p>
-                    <p className="text-2xl font-bold">{selectedInventory.quantity}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quantity Change */}
-              <div className="space-y-2">
-                <Label>Cambio de cantidad</Label>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setQuantityChange((q) => q - 1)}
-                  >
-                    <Minus className="h-4 w-4" />
-                  </Button>
-                  <Input
-                    type="number"
-                    value={quantityChange}
-                    onChange={(e) => setQuantityChange(parseInt(e.target.value) || 0)}
-                    className="w-24 text-center"
-                  />
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setQuantityChange((q) => q + 1)}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Use valores positivos para aumentar, negativos para disminuir
-                </p>
-              </div>
-
-              {/* New Quantity Preview */}
-              <div className="flex items-center gap-4">
-                <span className="text-muted-foreground">Nuevo stock:</span>
-                <Badge
-                  variant={newQuantity < 0 ? 'destructive' : 'default'}
-                  className="text-lg"
-                >
-                  {newQuantity}
-                </Badge>
-                {newQuantity < 0 && (
-                  <span className="text-sm text-destructive">
-                    No se permite stock negativo
-                  </span>
-                )}
-              </div>
-
-              {/* Reason */}
-              <div className="space-y-2">
-                <Label>Motivo del ajuste *</Label>
-                <Textarea
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Describa el motivo del ajuste (máximo 500 caracteres)"
-                  maxLength={500}
-                  rows={3}
-                />
-                <p className="text-sm text-muted-foreground">
-                  {reason.length}/500 caracteres
-                </p>
-              </div>
-
-              {/* Submit Button */}
-              <Button
-                onClick={handleAdjustment}
-                disabled={
-                  quantityChange === 0 ||
-                  !reason.trim() ||
-                  newQuantity < 0 ||
-                  adjusting
-                }
-              >
-                {adjusting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Ajustando...
-                  </>
-                ) : (
-                  <>
-                    <PenLine className="mr-2 h-4 w-4" />
-                    Aplicar Ajuste
-                  </>
-                )}
-              </Button>
-            </>
-          )}
+        <CardContent>
+          <Label className="sr-only">Punto de venta</Label>
+          <Select value={selectedPosId} onValueChange={setSelectedPosId}>
+            <SelectTrigger className="max-w-sm">
+              <SelectValue placeholder="Seleccione un punto de venta" />
+            </SelectTrigger>
+            <SelectContent>
+              {pointsOfSale.map((pos) => (
+                <SelectItem key={pos.id} value={pos.id}>
+                  {pos.name} ({pos.code})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </CardContent>
       </Card>
 
-      {/* Confirmation Dialog */}
-      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+      {selectedPosId && (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Motivo del ajuste</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Motivo compartido para todas las líneas (máximo 500 caracteres)"
+                maxLength={500}
+                rows={3}
+                disabled={!tableReady}
+              />
+              <p className="text-sm text-muted-foreground">{reason.length}/500 caracteres</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Productos asignados</CardTitle>
+              <CardDescription>
+                {loadingStock
+                  ? 'Cargando todo el stock del punto de venta...'
+                  : `${stockItems.length} productos cargados`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  placeholder="Filtrar por nombre o SKU"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  disabled={!tableReady}
+                  className="max-w-sm"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={clearAllDeltas}
+                  disabled={!tableReady}
+                >
+                  Poner a cero
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleOpenConfirm}
+                  disabled={!canOpenConfirm || submitting}
+                >
+                  Aplicar ajuste
+                </Button>
+              </div>
+
+              {loadingStock ? (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Cargando páginas del stock...
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>SKU</TableHead>
+                      <TableHead>Producto</TableHead>
+                      <TableHead>Stock actual</TableHead>
+                      <TableHead className="w-32">Delta</TableHead>
+                      <TableHead>Resultado</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredItems.map((item) => {
+                      const delta = deltas[item.productId] ?? 0;
+                      const resultQty = item.quantity + delta;
+                      return (
+                        <TableRow key={item.productId}>
+                          <TableCell className="font-mono text-sm">{item.productSku}</TableCell>
+                          <TableCell>{item.productName}</TableCell>
+                          <TableCell>{item.quantity}</TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={delta}
+                              onChange={(e) => setDelta(item.productId, Number(e.target.value))}
+                            />
+                          </TableCell>
+                          <TableCell className={resultQty < 0 ? 'text-destructive' : ''}>
+                            {resultQty}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Ajuste</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar ajuste</AlertDialogTitle>
             <AlertDialogDescription asChild>
-              <div className="space-y-2">
+              <div className="space-y-2 text-sm">
                 <p>
-                  ¿Está seguro de que desea ajustar el stock de{' '}
-                  <strong>{selectedInventory?.productName}</strong>?
+                  Productos con delta distinto de 0: <strong>{summary.productCount}</strong>
                 </p>
                 <p>
-                  Stock actual: <strong>{selectedInventory?.quantity}</strong> →
-                  Nuevo stock: <strong>{newQuantity}</strong>
+                  Suma de los deltas: <strong>{summary.deltaSum > 0 ? '+' : ''}{summary.deltaSum}</strong>
                 </p>
-                <p>
-                  Cambio: <strong>{quantityChange > 0 ? '+' : ''}{quantityChange}</strong>
-                </p>
-                <p>Motivo: {reason}</p>
+                <p>Motivo: {trimmedReason}</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmAdjustment}>
-              Confirmar
+            <AlertDialogCancel disabled={submitting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmAdjustment} disabled={submitting}>
+              {submitting ? 'Aplicando...' : 'Confirmar'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -472,4 +376,3 @@ export function InventoryAdjustPage() {
 }
 
 export default InventoryAdjustPage;
-

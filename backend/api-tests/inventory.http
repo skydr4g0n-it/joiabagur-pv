@@ -130,6 +130,22 @@ Content-Type: application/json
   "reason": "This should fail"
 }
 
+### Batch adjust stock (all-or-nothing)
+# @name adjustStockBatch
+POST {{baseUrl}}/inventory/adjustments
+Content-Type: application/json
+
+{
+  "pointOfSaleId": "{{posId}}",
+  "reason": "Conteo de inventario",
+  "lines": [
+    {
+      "productId": "{{productId}}",
+      "quantityChange": 2
+    }
+  ]
+}
+
 ### =====================================
 ### STOCK TRANSFER
 ### =====================================

@@ -452,6 +452,121 @@ public class InventoryServiceTests
         result.ErrorMessage.Should().Contain("no está asignado");
     }
 
+    [Fact]
+    public async Task AdjustBatch_TwoLines_UpdatesBothAndWritesMovements()
+    {
+        var userId = Guid.NewGuid();
+        var pos = TestDataGenerator.CreatePointOfSale();
+        var productA = TestDataGenerator.CreateProduct();
+        var productB = TestDataGenerator.CreateProduct();
+        var inventoryA = TestDataGenerator.CreateInventory(productA.Id, pos.Id, true, 10);
+        var inventoryB = TestDataGenerator.CreateInventory(productB.Id, pos.Id, true, 4);
+        inventoryA.Product = productA;
+        inventoryB.Product = productB;
+
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productA.Id, pos.Id))
+            .ReturnsAsync(inventoryA);
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productB.Id, pos.Id))
+            .ReturnsAsync(inventoryB);
+        _inventoryRepositoryMock.Setup(x => x.UpdateAsync(It.IsAny<Inventory>()))
+            .ReturnsAsync((Inventory i) => i);
+        _movementRepositoryMock.Setup(x => x.AddAsync(It.IsAny<InventoryMovement>()))
+            .ReturnsAsync((InventoryMovement m) => m);
+
+        var request = new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = pos.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest { ProductId = productA.Id, QuantityChange = 5 },
+                new BatchStockAdjustmentLineRequest { ProductId = productB.Id, QuantityChange = -1 }
+            }
+        };
+
+        var result = await _sut.AdjustBatchAsync(request, userId);
+
+        result.Success.Should().BeTrue();
+        result.Lines.Should().HaveCount(2);
+        inventoryA.Quantity.Should().Be(15);
+        inventoryB.Quantity.Should().Be(3);
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.Is<InventoryMovement>(m =>
+            m.MovementType == MovementType.Adjustment && m.Reason == "Conteo")), Times.Exactly(2));
+        _unitOfWorkMock.Verify(x => x.CommitTransactionAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task AdjustBatch_OneLineNegative_RollsBackAll()
+    {
+        var userId = Guid.NewGuid();
+        var pos = TestDataGenerator.CreatePointOfSale();
+        var productA = TestDataGenerator.CreateProduct();
+        var productB = TestDataGenerator.CreateProduct();
+        var inventoryA = TestDataGenerator.CreateInventory(productA.Id, pos.Id, true, 10);
+        var inventoryB = TestDataGenerator.CreateInventory(productB.Id, pos.Id, true, 2);
+
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productA.Id, pos.Id))
+            .ReturnsAsync(inventoryA);
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productB.Id, pos.Id))
+            .ReturnsAsync(inventoryB);
+
+        var result = await _sut.AdjustBatchAsync(new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = pos.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest { ProductId = productA.Id, QuantityChange = 1 },
+                new BatchStockAdjustmentLineRequest { ProductId = productB.Id, QuantityChange = -5 }
+            }
+        }, userId);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("El stock no puede ser negativo");
+        _unitOfWorkMock.Verify(x => x.RollbackTransactionAsync(), Times.Once);
+        inventoryA.Quantity.Should().Be(10);
+        inventoryB.Quantity.Should().Be(2);
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.IsAny<InventoryMovement>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AdjustBatch_OneProductNotAssigned_RollsBackAll()
+    {
+        var userId = Guid.NewGuid();
+        var pos = TestDataGenerator.CreatePointOfSale();
+        var productA = TestDataGenerator.CreateProduct();
+        var productB = TestDataGenerator.CreateProduct();
+        var inventoryA = TestDataGenerator.CreateInventory(productA.Id, pos.Id, true, 10);
+
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productA.Id, pos.Id))
+            .ReturnsAsync(inventoryA);
+        _inventoryRepositoryMock
+            .Setup(x => x.LockByProductAndPointOfSaleAsync(productB.Id, pos.Id))
+            .ReturnsAsync((Inventory?)null);
+
+        var result = await _sut.AdjustBatchAsync(new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = pos.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest { ProductId = productA.Id, QuantityChange = 1 },
+                new BatchStockAdjustmentLineRequest { ProductId = productB.Id, QuantityChange = 1 }
+            }
+        }, userId);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be("El producto no está asignado a este punto de venta");
+        _unitOfWorkMock.Verify(x => x.RollbackTransactionAsync(), Times.Once);
+        inventoryA.Quantity.Should().Be(10);
+        _movementRepositoryMock.Verify(x => x.AddAsync(It.IsAny<InventoryMovement>()), Times.Never);
+    }
+
     #endregion
 
     #region Stock Query Tests

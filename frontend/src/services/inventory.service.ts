@@ -16,6 +16,8 @@ import {
   BulkAssignmentResult,
   StockAdjustmentRequest,
   StockAdjustmentResult,
+  BatchStockAdjustmentRequest,
+  BatchStockAdjustmentResult,
   StockImportResult,
   PaginatedMovementResult,
   MovementHistoryFilter,
@@ -44,6 +46,7 @@ const INVENTORY_ENDPOINTS = {
   
   // Adjustment
   ADJUSTMENT: '/inventory/adjustment',
+  ADJUSTMENTS: '/inventory/adjustments',
 
   // Transfer
   TRANSFER_SOURCE: '/inventory/transfer-source',
@@ -289,6 +292,16 @@ export const inventoryService = {
   adjustStock: async (request: StockAdjustmentRequest): Promise<StockAdjustmentResult> => {
     const response = await apiClient.post<StockAdjustmentResult>(
       INVENTORY_ENDPOINTS.ADJUSTMENT,
+      request
+    );
+    return response.data;
+  },
+
+  adjustStockBatch: async (
+    request: BatchStockAdjustmentRequest
+  ): Promise<BatchStockAdjustmentResult> => {
+    const response = await apiClient.post<BatchStockAdjustmentResult>(
+      INVENTORY_ENDPOINTS.ADJUSTMENTS,
       request
     );
     return response.data;

@@ -514,6 +514,106 @@ public class InventoryService : IInventoryService
         }
     }
 
+    /// <inheritdoc/>
+    public async Task<BatchStockAdjustmentResult> AdjustBatchAsync(
+        BatchStockAdjustmentRequest request,
+        Guid userId)
+    {
+        var reason = request.Reason.Trim();
+        var lines = request.Lines
+            .OrderBy(l => l.ProductId)
+            .ToList();
+
+        await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            var lockedRows = new Dictionary<Guid, Inventory?>();
+            foreach (var line in lines)
+            {
+                var locked = await _inventoryRepository.LockByProductAndPointOfSaleAsync(
+                    line.ProductId,
+                    request.PointOfSaleId);
+                lockedRows[line.ProductId] = locked;
+            }
+
+            foreach (var line in lines)
+            {
+                if (!lockedRows.TryGetValue(line.ProductId, out var inventory)
+                    || inventory is not { IsActive: true })
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return new BatchStockAdjustmentResult
+                    {
+                        Success = false,
+                        ErrorMessage = "El producto no está asignado a este punto de venta"
+                    };
+                }
+
+                var quantityAfter = inventory.Quantity + line.QuantityChange;
+                if (quantityAfter < 0)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return new BatchStockAdjustmentResult
+                    {
+                        Success = false,
+                        ErrorMessage = "El stock no puede ser negativo"
+                    };
+                }
+            }
+
+            var appliedLines = new List<BatchStockAdjustmentLineResult>();
+
+            foreach (var line in lines)
+            {
+                var inventory = lockedRows[line.ProductId]!;
+                var quantityBefore = inventory.Quantity;
+                var quantityAfter = quantityBefore + line.QuantityChange;
+
+                inventory.Quantity = quantityAfter;
+                inventory.LastUpdatedAt = DateTime.UtcNow;
+                await _inventoryRepository.UpdateAsync(inventory);
+
+                var movement = new InventoryMovement
+                {
+                    InventoryId = inventory.Id,
+                    UserId = userId,
+                    MovementType = MovementType.Adjustment,
+                    QuantityChange = line.QuantityChange,
+                    QuantityBefore = quantityBefore,
+                    QuantityAfter = quantityAfter,
+                    Reason = reason,
+                    MovementDate = DateTime.UtcNow
+                };
+
+                await _movementRepository.AddAsync(movement);
+
+                appliedLines.Add(new BatchStockAdjustmentLineResult
+                {
+                    ProductId = line.ProductId,
+                    QuantityBefore = quantityBefore,
+                    QuantityAfter = quantityAfter,
+                    QuantityChange = line.QuantityChange
+                });
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitTransactionAsync();
+
+            return new BatchStockAdjustmentResult
+            {
+                Success = true,
+                Lines = appliedLines
+            };
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            _logger.LogError(ex, "Error during batch stock adjustment, transaction rolled back");
+            throw;
+        }
+    }
+
     #endregion
 
     #region Stock Transfer Operations

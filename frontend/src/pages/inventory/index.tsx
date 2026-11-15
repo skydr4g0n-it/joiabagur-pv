@@ -53,9 +53,6 @@ export function InventoryPage() {
       try {
         const pos = await pointOfSaleService.getPointsOfSale(false); // Only active
         setPointsOfSale(pos);
-        if (pos.length > 0) {
-          setSelectedPosId(pos[0].id);
-        }
       } catch (error) {
         toast.error('Error al cargar los puntos de venta');
         console.error(error);
@@ -86,9 +83,12 @@ export function InventoryPage() {
     loadStock();
   }, [loadStock]);
 
-  // Reset to page 1 when POS changes
+  // Reset to page 1 when POS changes; clear stock when none selected
   useEffect(() => {
     setCurrentPage(1);
+    if (!selectedPosId) {
+      setInventoryResult(null);
+    }
   }, [selectedPosId]);
 
   if (loading) {
@@ -195,7 +195,14 @@ export function InventoryPage() {
           )}
         </CardHeader>
         <CardContent>
-          {stockLoading ? (
+          {!selectedPosId ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <Package className="mb-4 h-12 w-12 text-muted-foreground" />
+              <p className="text-muted-foreground">
+                Seleccione un punto de venta para ver el stock
+              </p>
+            </div>
+          ) : stockLoading ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />

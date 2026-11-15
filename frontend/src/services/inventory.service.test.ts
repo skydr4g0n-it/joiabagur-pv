@@ -10,6 +10,7 @@ vi.mock('./api.service', () => ({
 }));
 
 const mockedGet = vi.mocked(apiClient.get);
+const mockedPost = vi.mocked(apiClient.post);
 
 describe('inventoryService transfer helpers', () => {
   beforeEach(() => {
@@ -49,5 +50,39 @@ describe('inventoryService transfer helpers', () => {
     expect(mockedGet).toHaveBeenNthCalledWith(2, '/inventory/transfer-source', {
       params: { pointOfSaleId: 'pos-1', page: 2, pageSize: 50 },
     });
+  });
+});
+
+describe('inventoryService batch adjustment', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should post the batch adjustment to /inventory/adjustments', async () => {
+    mockedPost.mockResolvedValue({
+      data: {
+        success: true,
+        lines: [
+          {
+            productId: 'p1',
+            quantityBefore: 10,
+            quantityAfter: 12,
+            quantityChange: 2,
+          },
+        ],
+      },
+    });
+
+    const request = {
+      pointOfSaleId: 'pos-1',
+      reason: 'Conteo',
+      lines: [{ productId: 'p1', quantityChange: 2 }],
+    };
+
+    const result = await inventoryService.adjustStockBatch(request);
+
+    expect(mockedPost).toHaveBeenCalledWith('/inventory/adjustments', request);
+    expect(result.success).toBe(true);
+    expect(result.lines).toHaveLength(1);
   });
 });

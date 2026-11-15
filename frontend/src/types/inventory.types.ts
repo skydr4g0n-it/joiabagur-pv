@@ -149,6 +149,30 @@ export interface StockAdjustmentResult {
   errorMessage?: string;
 }
 
+export interface BatchStockAdjustmentLineRequest {
+  productId: string;
+  quantityChange: number;
+}
+
+export interface BatchStockAdjustmentRequest {
+  pointOfSaleId: string;
+  reason: string;
+  lines: BatchStockAdjustmentLineRequest[];
+}
+
+export interface BatchStockAdjustmentLineResult {
+  productId: string;
+  quantityBefore: number;
+  quantityAfter: number;
+  quantityChange: number;
+}
+
+export interface BatchStockAdjustmentResult {
+  success: boolean;
+  errorMessage?: string;
+  lines: BatchStockAdjustmentLineResult[];
+}
+
 /**
  * Stock import result
  */

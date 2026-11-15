@@ -363,6 +363,116 @@ public class InventoryIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AdjustBatch_Operator_ReturnsForbidden()
+    {
+        var request = new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = _testPos1.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest
+                {
+                    ProductId = _testProduct1.Id,
+                    QuantityChange = 1
+                }
+            }
+        };
+
+        var response = await _operatorClient!.PostAsJsonAsync("/api/inventory/adjustments", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task AdjustBatch_Administrator_AppliesBothLines()
+    {
+        await _adminClient!.PostAsJsonAsync("/api/inventory/assign", new AssignProductRequest
+        {
+            ProductId = _testProduct2.Id,
+            PointOfSaleId = _testPos1.Id
+        });
+
+        await _adminClient.PostAsJsonAsync("/api/inventory/adjustment", new StockAdjustmentRequest
+        {
+            ProductId = _testProduct2.Id,
+            PointOfSaleId = _testPos1.Id,
+            QuantityChange = 4,
+            Reason = "Stock inicial"
+        });
+
+        var request = new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = _testPos1.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest { ProductId = _testProduct1.Id, QuantityChange = 5 },
+                new BatchStockAdjustmentLineRequest { ProductId = _testProduct2.Id, QuantityChange = -1 }
+            }
+        };
+
+        var response = await _adminClient.PostAsJsonAsync("/api/inventory/adjustments", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await response.Content.ReadFromJsonAsync<BatchStockAdjustmentResult>();
+        result!.Success.Should().BeTrue();
+        result.Lines.Should().HaveCount(2);
+
+        using var scope = _factory.Services.CreateScope();
+        var inventoryRepo = scope.ServiceProvider.GetRequiredService<IInventoryRepository>();
+        var inv1 = await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct1.Id, _testPos1.Id);
+        var inv2 = await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct2.Id, _testPos1.Id);
+        inv1!.Quantity.Should().Be(15);
+        inv2!.Quantity.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task AdjustBatch_NegativeLine_ReturnsBadRequestAndLeavesStock()
+    {
+        await _adminClient!.PostAsJsonAsync("/api/inventory/assign", new AssignProductRequest
+        {
+            ProductId = _testProduct2.Id,
+            PointOfSaleId = _testPos1.Id
+        });
+
+        await _adminClient.PostAsJsonAsync("/api/inventory/adjustment", new StockAdjustmentRequest
+        {
+            ProductId = _testProduct2.Id,
+            PointOfSaleId = _testPos1.Id,
+            QuantityChange = 2,
+            Reason = "Stock inicial"
+        });
+
+        using var scope = _factory.Services.CreateScope();
+        var inventoryRepo = scope.ServiceProvider.GetRequiredService<IInventoryRepository>();
+        var before1 = (await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct1.Id, _testPos1.Id))!.Quantity;
+        var before2 = (await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct2.Id, _testPos1.Id))!.Quantity;
+
+        var request = new BatchStockAdjustmentRequest
+        {
+            PointOfSaleId = _testPos1.Id,
+            Reason = "Conteo",
+            Lines =
+            {
+                new BatchStockAdjustmentLineRequest { ProductId = _testProduct1.Id, QuantityChange = 1 },
+                new BatchStockAdjustmentLineRequest { ProductId = _testProduct2.Id, QuantityChange = -5 }
+            }
+        };
+
+        var response = await _adminClient.PostAsJsonAsync("/api/inventory/adjustments", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("El stock no puede ser negativo");
+
+        var after1 = (await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct1.Id, _testPos1.Id))!.Quantity;
+        var after2 = (await inventoryRepo.FindByProductAndPointOfSaleAsync(_testProduct2.Id, _testPos1.Id))!.Quantity;
+        after1.Should().Be(before1);
+        after2.Should().Be(before2);
+    }
+
+    [Fact]
     public async Task Operator_ViewStock_ForUnassignedPOS_ShouldReturnEmpty()
     {
         // Act - Operator viewing stock for POS they're not assigned to

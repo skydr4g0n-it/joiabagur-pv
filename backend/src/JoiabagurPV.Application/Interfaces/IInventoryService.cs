@@ -87,6 +87,11 @@ public interface IInventoryService
     /// <returns>The adjustment result.</returns>
     Task<StockAdjustmentResult> AdjustStockAsync(StockAdjustmentRequest request, Guid userId);
 
+    /// <summary>
+    /// Applies a batch stock adjustment at one point of sale in one transaction.
+    /// </summary>
+    Task<BatchStockAdjustmentResult> AdjustBatchAsync(BatchStockAdjustmentRequest request, Guid userId);
+
     #endregion
 
     #region Stock Transfer Operations
