@@ -53,9 +53,47 @@ variable "s3_presigned_url_expiration_minutes" {
 }
 
 variable "ec2_instance_type" {
-  description = "EC2 instance type (t3.micro is free-tier eligible for the first 12 months)"
+  description = <<-EOT
+    EC2 instance type (t3.micro is free-tier eligible for the first 12 months).
+    Use t3.small when jpv-api and jpv-ai run together if you see memory pressure on jpv-ai (~512m).
+  EOT
   type        = string
   default     = "t3.micro"
+}
+
+variable "ai_gateway_enabled" {
+  description = "When true, jpv-deploy.sh starts jpv-api + jpv-ai on network jpv-net"
+  type        = string
+  default     = "false"
+
+  validation {
+    condition     = contains(["true", "false"], var.ai_gateway_enabled)
+    error_message = "ai_gateway_enabled must be \"true\" or \"false\"."
+  }
+}
+
+variable "ai_stub_mode" {
+  description = "STUB_MODE for jpv-ai (true until Grok credentials are on the instance)"
+  type        = string
+  default     = "true"
+
+  validation {
+    condition     = contains(["true", "false"], var.ai_stub_mode)
+    error_message = "ai_stub_mode must be \"true\" or \"false\"."
+  }
+}
+
+variable "catalog_enrichment_llm_model" {
+  description = "CATALOGENRICHMENT_LLM_MODEL on jpv-ai"
+  type        = string
+  default     = "xai/grok-4.7"
+}
+
+variable "catalog_enrichment_llm_api_key" {
+  description = "Provider API key for catalog enrichment; leave empty until Grok is enabled"
+  type        = string
+  sensitive   = true
+  default     = ""
 }
 
 variable "db_instance_class" {

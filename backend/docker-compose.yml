@@ -29,6 +29,23 @@ services:
     networks:
       - jpv-network
 
+  jpv-ai:
+    profiles:
+      - ai-legacy
+    build:
+      context: ../ai-service
+      dockerfile: Dockerfile
+    container_name: jpv-ai
+    environment:
+      APP_ENV: development
+      SERVICE_VERSION: 0.1.0-dev
+      JWT_SECRET: YourSuperSecretKeyThatIsAtLeast32CharactersLong!
+      STUB_MODE: "true"
+    ports:
+      - "8001:8000"
+    networks:
+      - jpv-network
+
 volumes:
   postgres_data:
 

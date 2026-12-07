@@ -72,10 +72,13 @@ export const componentService = {
     return response.data;
   },
 
-  searchComponents: async (query: string): Promise<ProductComponent[]> => {
+  searchComponents: async (
+    query: string,
+    kind?: number,
+  ): Promise<ProductComponent[]> => {
     const response = await apiClient.get<ProductComponent[]>(
       COMPONENT_ENDPOINTS.SEARCH,
-      { params: { query } }
+      { params: { query, kind } }
     );
     return response.data;
   },

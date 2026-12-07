@@ -47,6 +47,9 @@ npm run build
 # Run all tests
 npm run test
 
+# Catalog enrichment + profile review only (OpenSpec integrate-catalog-enrichment-minimal)
+npx vitest run src/pages/products/__tests__/catalog-enrich.test.tsx src/pages/admin/__tests__/profile-review.test.tsx src/routing/__tests__/profile-review-route.test.tsx
+
 # Run tests in watch mode
 npm run test:watch
 
@@ -56,6 +59,8 @@ npm run test:coverage
 # Run tests with UI
 npm run test:ui
 ```
+
+Scoped catalog AI checks (expected counts, backend and ai-service): [`openspec/changes/integrate-catalog-enrichment-minimal/qa.md`](../openspec/changes/integrate-catalog-enrichment-minimal/qa.md#automated-checks-tasks-101--enrichment-scope).
 
 ### E2E Tests (Playwright)
 

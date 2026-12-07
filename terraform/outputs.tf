@@ -13,6 +13,11 @@ output "ecr_repository_url" {
   value       = aws_ecr_repository.api.repository_url
 }
 
+output "ecr_ai_repository_url" {
+  description = "ECR URI for jpv-ai catalog enrichment image"
+  value       = aws_ecr_repository.ai.repository_url
+}
+
 output "github_actions_role_arn" {
   description = "IAM Role ARN — set as DEPLOY_ROLE_ARN in GitHub Actions (replaces AWS_ACCESS_KEY_ID/SECRET)"
   value       = aws_iam_role.github_actions.arn

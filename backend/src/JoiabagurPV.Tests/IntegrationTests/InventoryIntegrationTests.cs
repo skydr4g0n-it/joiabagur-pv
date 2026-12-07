@@ -1,4 +1,5 @@
 using FluentAssertions;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Application.DTOs.Auth;
 using JoiabagurPV.Application.DTOs.Inventory;
 using JoiabagurPV.Application.DTOs.Products;
@@ -101,26 +102,8 @@ public class InventoryIntegrationTests : IAsyncLifetime
             .CreateAsync();
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2 && cookieParts[0] == "access_token")
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"access_token={cookieParts[1]}");
-            }
-        }
-
-        return authClient;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 
     #region 16.1 Verify integration with access-control (operator product filtering)
 
@@ -818,6 +801,20 @@ public class InventoryIntegrationTests : IAsyncLifetime
 
         var saleId = Guid.NewGuid();
         var userId = context.Users.First(u => u.Username == "admin").Id;
+        var paymentMethod = await context.PaymentMethods.FirstAsync(pm => pm.IsActive);
+
+        context.Sales.Add(new Sale
+        {
+            Id = saleId,
+            ProductId = _testProduct1.Id,
+            PointOfSaleId = _testPos1.Id,
+            UserId = userId,
+            PaymentMethodId = paymentMethod.Id,
+            Price = _testProduct1.Price,
+            Quantity = 3,
+            SaleDate = DateTime.UtcNow,
+        });
+        await context.SaveChangesAsync();
 
         // Verify initial quantity
         var initialInventory = await context.Inventories

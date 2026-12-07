@@ -23,11 +23,13 @@ Esta guía describe la **arquitectura actual**: una instancia **EC2** con **ngin
 ## 1. Arquitectura
 
 ```
-Internet → HTTPS → EC2 (nginx :443 / :80) → localhost:8080 (Docker: API + wwwroot SPA)
+Internet → HTTPS → EC2 (nginx :443 / :80) → jpv-api:8080 (API + wwwroot SPA)
                     ├── RDS PostgreSQL (solo desde VPC / SG EC2)
                     ├── S3 bucket prod-jpv-files (fotos, modelos ML)
-                    ├── ECR jpv-backend (imágenes)
-                    └── SSM /jpv/prod/* (cadena BD, JWT, bucket S3, etc.)
+                    ├── ECR jpv-backend (imagen bundlada sha-* en CI)
+                    └── SSM /jpv/prod/* (BD, JWT, etc.)
+
+`jpv-ai` (legado LLM) no se despliega en producción. Desarrollo local opcional: `docker compose --profile ai-legacy up jpv-ai`.
 ```
 
 | Componente | Rol |
@@ -35,7 +37,8 @@ Internet → HTTPS → EC2 (nginx :443 / :80) → localhost:8080 (Docker: API + 
 | **EC2** | nginx + Docker; único punto de entrada HTTP(S) para app y `/api/*` |
 | **RDS** | PostgreSQL (p. ej. `db.t3.micro`), sin acceso público por defecto |
 | **S3 `prod-jpv-files`** | Objetos de negocio (no frontend estático) |
-| **ECR** | Imagen construida con `Dockerfile.bundled` (repo + frontend build) |
+| **ECR** | `jpv-backend` (`Dockerfile.bundled`) |
+| **Clasificación de catálogo** | Reglas en la API (.NET); `CatalogClassification:Enabled=true`, `AiGateway:Enabled=false` |
 | **SSM** | Sustituye Secrets Manager para parámetros de aplicación |
 | **GitHub OIDC** | Rol IAM sin access keys de larga duración en GitHub |
 
@@ -61,7 +64,7 @@ Outputs útiles:
 - `ec2_instance_id` → secret `EC2_INSTANCE_ID` en GitHub
 - `rds_endpoint` → migraciones / restore (túnel SSM o acceso temporal restringido)
 - `github_actions_role_arn` → secret `DEPLOY_ROLE_ARN`
-- `ecr_repository_url` → referencia para pull en la instancia
+- `ecr_repository_url` / `ecr_ai_repository_url` → referencia para pull en la instancia
 
 **Acceso temporal al RDS desde tu IP** (solo migración): variables opcionales `rds_publicly_accessible` y `rds_migration_ingress_cidrs` en `terraform.tfvars` (o regla manual en consola); **revocar** tras importar datos.
 
@@ -126,7 +129,32 @@ En la EC2: certificados Let’s Encrypt, nginx en **443** haciendo `proxy_pass` 
 
 El contenedor obtiene configuración desde **SSM** (ruta `/jpv/prod/...`), generada por Terraform: cadena de conexión, JWT, `Aws__S3__BucketName` (`prod-jpv-files`), CORS, etc.
 
+### Parámetros de catalog enrichment (slice B)
+
+| Parámetro SSM | Uso |
+|---------------|-----|
+| `AiGateway__Enabled` | `false` → deploy legado solo `jpv-api`; `true` → `jpv-api` + `jpv-ai` en `jpv-net` |
+| `AiGateway__BaseUrl` | `http://jpv-ai:8000` en producción |
+| `AiGateway__JwtSecret` | Debe coincidir con `JWT_SECRET` del contenedor `jpv-ai` |
+| `AI__STUB_MODE` | `true` mientras no haya clave Grok |
+| `CATALOGENRICHMENT_LLM_MODEL` | p. ej. `xai/grok-4.7` |
+| `CATALOGENRICHMENT_LLM_API_KEY` | SecureString; crear manualmente en consola si no está en `terraform.tfvars` |
+| `Ecr__AiRepository` | URI documental del repositorio ECR `jpv-ai` |
+
+**Tamaño de instancia:** con `AiGateway__Enabled=true`, dos contenedores compiten por RAM en `t3.micro`. Si `jpv-ai` se reinicia por OOM, pasar `ec2_instance_type = "t3.small"` en Terraform y aplicar.
+
 Tras cambiar parámetros en SSM, suele hacer falta **reiniciar** el contenedor (nuevo deploy o `docker restart` en la instancia).
+
+### Parche único de `jpv-deploy.sh` en EC2 ya en marcha
+
+Terraform ignora cambios en `user_data` (`lifecycle.ignore_changes`). Si la instancia se creó **antes** del script dual-contenedor, copia el script actual desde `terraform/templates/user_data.sh` (sección `jpv-deploy.sh`) a `/usr/local/bin/jpv-deploy.sh` vía SSM Session Manager y valida:
+
+```bash
+chmod +x /usr/local/bin/jpv-deploy.sh
+head -n 8 /usr/local/bin/jpv-deploy.sh   # debe mencionar jpv-ai
+```
+
+Luego ejecuta un deploy de Actions para usar la nueva firma con cuatro argumentos.
 
 ---
 

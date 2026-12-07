@@ -1,5 +1,6 @@
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.Interfaces;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -78,9 +79,11 @@ public class ProductComponentsController : ControllerBase
     /// Searches active components by description for autocomplete.
     /// </summary>
     [HttpGet("search")]
-    public async Task<IActionResult> SearchComponents([FromQuery] string query)
+    public async Task<IActionResult> SearchComponents(
+        [FromQuery] string query,
+        [FromQuery] ProductComponentKind? kind = null)
     {
-        var results = await _componentService.SearchAsync(query);
+        var results = await _componentService.SearchAsync(query, kind: kind);
         return Ok(results);
     }
 

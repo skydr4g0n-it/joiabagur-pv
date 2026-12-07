@@ -158,6 +158,26 @@ public class ApplicationDbContext : DbContext
     public DbSet<GiftCardExchangeOperation> GiftCardExchangeOperations { get; set; }
 
     /// <summary>
+    /// Gets or sets the ProductAiProfiles DbSet.
+    /// </summary>
+    public DbSet<ProductAiProfile> ProductAiProfiles { get; set; }
+
+    /// <summary>Gets or sets the JewelryPieceTypes DbSet.</summary>
+    public DbSet<JewelryPieceType> JewelryPieceTypes { get; set; }
+
+    /// <summary>Gets or sets the JewelryPieceTypeSynonyms DbSet.</summary>
+    public DbSet<JewelryPieceTypeSynonym> JewelryPieceTypeSynonyms { get; set; }
+
+    /// <summary>Gets or sets the CatalogVocabularyTerms DbSet.</summary>
+    public DbSet<CatalogVocabularyTerm> CatalogVocabularyTerms { get; set; }
+
+    /// <summary>Gets or sets the CatalogVocabularySynonyms DbSet.</summary>
+    public DbSet<CatalogVocabularySynonym> CatalogVocabularySynonyms { get; set; }
+
+    /// <summary>Gets or sets the ProductCatalogClassifications DbSet.</summary>
+    public DbSet<ProductCatalogClassification> ProductCatalogClassifications { get; set; }
+
+    /// <summary>
     /// Configures the model that was discovered by convention from the entity types
     /// exposed in Microsoft.EntityFrameworkCore.DbSet`1 properties on your derived context.
     /// </summary>

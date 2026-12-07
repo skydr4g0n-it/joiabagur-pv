@@ -69,7 +69,7 @@ export function ComponentAssignmentSection({
     if (!productId) return;
     try {
       const data = await componentService.getProductComponents(productId);
-      setAssignments(data);
+      setAssignments(data ?? []);
     } catch (error) {
       console.error('Failed to load assignments:', error);
     }

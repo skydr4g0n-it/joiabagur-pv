@@ -28,9 +28,17 @@ public class Product : BaseEntity
     public decimal Price { get; set; }
 
     /// <summary>
+    /// Accepted jewelry piece type after classification review; null when not yet classified.
+    /// </summary>
+    public Guid? JewelryPieceTypeId { get; set; }
+
+    /// <summary>
     /// Optional foreign key to the collection this product belongs to.
     /// </summary>
     public Guid? CollectionId { get; set; }
+
+    /// <summary>Navigation property for the accepted piece type.</summary>
+    public JewelryPieceType? JewelryPieceType { get; set; }
 
     /// <summary>
     /// Navigation property for the associated collection.

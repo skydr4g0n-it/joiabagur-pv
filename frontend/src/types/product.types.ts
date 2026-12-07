@@ -17,6 +17,9 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   photos: ProductPhoto[];
+  jewelryPieceTypeId?: string | null;
+  jewelryPieceTypeDisplayName?: string | null;
+  catalogClassificationReviewStatus?: string | null;
 }
 
 /**
@@ -109,6 +112,11 @@ export interface ProductListItem {
   isActive: boolean;
   availableQuantity: number;
   createdAt: string;
+  /** AI profile review status from ProductAiProfile, when present. */
+  aiProfileReviewStatus?: string | null;
+  jewelryPieceTypeId?: string | null;
+  jewelryPieceTypeDisplayName?: string | null;
+  catalogClassificationReviewStatus?: string | null;
 }
 
 /**
@@ -133,5 +141,6 @@ export interface CatalogQueryParams {
   sortBy?: 'name' | 'createdAt' | 'price';
   sortDirection?: 'asc' | 'desc';
   includeInactive?: boolean;
+  classificationFilter?: 'pending' | 'unclassified' | 'sinclasificar';
 }
 

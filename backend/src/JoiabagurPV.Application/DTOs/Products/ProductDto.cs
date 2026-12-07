@@ -16,6 +16,15 @@ public class ProductDto
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public List<ProductPhotoDto> Photos { get; set; } = new();
+
+    /// <summary>Accepted jewelry piece type identifier; null when the product has not been classified via accept.</summary>
+    public Guid? JewelryPieceTypeId { get; set; }
+
+    /// <summary>Display label for <see cref="JewelryPieceTypeId"/>; null when unclassified.</summary>
+    public string? JewelryPieceTypeDisplayName { get; set; }
+
+    /// <summary>Rule-based classification draft review status; null when no draft exists.</summary>
+    public string? CatalogClassificationReviewStatus { get; set; }
 }
 
 /// <summary>

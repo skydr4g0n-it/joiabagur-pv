@@ -17,6 +17,7 @@ import {
   FileSpreadsheet,
   X,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -31,8 +32,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { aiProfileReviewBadgeLabel, aiProfileReviewBadgeVariant } from '@/lib/ai-profile-review-labels';
+import {
+  catalogClassificationBadgeLabel,
+  catalogClassificationBadgeVariant,
+} from '@/lib/catalog-classification-labels';
 
 import { useAuth } from '@/providers/auth-provider';
 import { productService } from '@/services/product.service';
@@ -40,6 +47,7 @@ import { ProductListItem, PaginatedResult, CatalogQueryParams } from '@/types/pr
 import { ROUTES } from '@/routing/routes';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { getImageUrl } from '@/lib/image-url';
+import { catalogClassificationService } from '@/services/catalog-classification.service';
 
 const PAGE_SIZE = 50;
 
@@ -49,17 +57,46 @@ type SortDirection = 'asc' | 'desc';
 interface ProductCardProps {
   product: ProductListItem;
   isAdmin: boolean;
+  selectionMode: boolean;
+  selected: boolean;
+  onToggleSelect: (productId: string) => void;
 }
 
 /**
  * Product Card Component
  */
-function ProductCard({ product, isAdmin }: ProductCardProps) {
+function ProductCard({
+  product,
+  isAdmin,
+  selectionMode,
+  selected,
+  onToggleSelect,
+}: ProductCardProps) {
   const photoUrl = getImageUrl(product.primaryPhotoUrl);
+  const reviewLabel =
+    catalogClassificationBadgeLabel(product.catalogClassificationReviewStatus) ??
+    aiProfileReviewBadgeLabel(product.aiProfileReviewStatus);
+  const reviewVariant = product.catalogClassificationReviewStatus
+    ? catalogClassificationBadgeVariant(product.catalogClassificationReviewStatus)
+    : aiProfileReviewBadgeVariant(product.aiProfileReviewStatus);
 
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md">
+    <Card
+      className={cn(
+        'group overflow-hidden transition-shadow hover:shadow-md',
+        selected && 'ring-2 ring-primary',
+      )}
+    >
       <div className="relative aspect-square bg-muted">
+        {isAdmin && selectionMode && (
+          <div className="absolute left-2 top-2 z-10 flex items-center gap-1 rounded-md bg-background/90 p-1 shadow-sm">
+            <Checkbox
+              checked={selected}
+              onCheckedChange={() => onToggleSelect(product.id)}
+              aria-label={`Seleccionar ${product.name}`}
+            />
+          </div>
+        )}
         {photoUrl ? (
           <img
             src={photoUrl}
@@ -90,6 +127,15 @@ function ProductCard({ product, isAdmin }: ProductCardProps) {
             className="absolute right-2 top-2 bg-muted/90"
           >
             Inactivo
+          </Badge>
+        )}
+
+        {isAdmin && reviewLabel && (
+          <Badge
+            variant={reviewVariant}
+            className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate text-xs"
+          >
+            {reviewLabel}
           </Badge>
         )}
       </div>
@@ -153,12 +199,18 @@ export function ProductCatalogPage() {
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [analyzing, setAnalyzing] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
 
   // Query parameters
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const sortBy = (searchParams.get('sortBy') as SortField) || 'name';
   const sortDirection = (searchParams.get('sortDir') as SortDirection) || 'asc';
   const includeInactive = searchParams.get('inactive') === 'true';
+  const classificationFilter =
+    (searchParams.get('classificationFilter') as CatalogQueryParams['classificationFilter']) ||
+    undefined;
 
   // Update URL params
   const updateParams = useCallback((updates: Record<string, string | null>) => {
@@ -183,6 +235,7 @@ export function ProductCatalogPage() {
         sortBy,
         sortDirection,
         includeInactive,
+        classificationFilter,
       };
       const result = await productService.getCatalog(params);
       setCatalogResult(result);
@@ -192,7 +245,7 @@ export function ProductCatalogPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, sortBy, sortDirection, includeInactive]);
+  }, [currentPage, sortBy, sortDirection, includeInactive, classificationFilter]);
 
   // Search products (debounced)
   const performSearch = useDebouncedCallback(async (query: string) => {
@@ -260,6 +313,100 @@ export function ProductCatalogPage() {
 
   const isSearchMode = searchResults !== null;
 
+  const toggleProductSelection = useCallback((productId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      return next;
+    });
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  }, []);
+
+  const handleSelectAllFiltered = useCallback(async () => {
+    try {
+      if (isSearchMode) {
+        const results = searchResults ?? [];
+        const capped = results.slice(0, 5000).map((item) => item.id);
+        setSelectedIds(new Set(capped));
+        if (results.length > 5000) {
+          toast.info('El filtro tiene más de 5000 productos; se seleccionaron los primeros 5000.');
+        }
+        return;
+      }
+
+      const ids: string[] = [];
+      let page = 1;
+      let total = Number.POSITIVE_INFINITY;
+
+      while (ids.length < 5000 && ids.length < total) {
+        const result = await productService.getCatalog({
+          page,
+          pageSize: PAGE_SIZE,
+          sortBy,
+          sortDirection,
+          includeInactive,
+          classificationFilter,
+        });
+        total = result.totalCount;
+        ids.push(...result.items.map((item) => item.id));
+        if (result.items.length < PAGE_SIZE) {
+          break;
+        }
+        page += 1;
+      }
+
+      const capped = ids.slice(0, 5000);
+      setSelectedIds(new Set(capped));
+      if (total > 5000) {
+        toast.info('El filtro tiene más de 5000 productos; se seleccionaron los primeros 5000.');
+      }
+    } catch {
+      toast.error('No se pudieron seleccionar los productos filtrados.');
+    }
+  }, [
+    sortBy,
+    sortDirection,
+    includeInactive,
+    classificationFilter,
+    isSearchMode,
+    searchResults,
+  ]);
+
+  const handleAnalyzeSelected = useCallback(async () => {
+    const ids = [...selectedIds];
+    if (ids.length === 0) {
+      return;
+    }
+
+    setAnalyzing(true);
+    try {
+      const result = await catalogClassificationService.analyzeBatch({ productIds: ids });
+      toast.success(
+        `Analizados: ${result.analyzed} · Sin cambios: ${result.skippedUnchanged} · ` +
+          `Omitidos (concurrencia): ${result.skippedConcurrent} · Fallidos: ${result.failed}`,
+      );
+      clearSelection();
+      if (!isSearchMode) {
+        await loadCatalog();
+      }
+    } catch (error) {
+      const message =
+        (error as { message?: string })?.message ?? 'No se pudo analizar la clasificación.';
+      toast.error(message);
+      console.error(error);
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [selectedIds, clearSelection, isSearchMode, loadCatalog]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -277,6 +424,35 @@ export function ProductCatalogPage() {
 
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
+            <Button
+              variant={selectionMode ? 'secondary' : 'outline'}
+              size="sm"
+              onClick={() => {
+                if (selectionMode) {
+                  clearSelection();
+                } else {
+                  setSelectionMode(true);
+                }
+              }}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              {selectionMode ? 'Cancelar selección' : 'Clasificación automática'}
+            </Button>
+            {selectionMode && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={analyzing}
+                onClick={() => void handleSelectAllFiltered()}
+              >
+                Seleccionar todos los filtrados
+              </Button>
+            )}
+            {selectionMode && selectedIds.size > 0 && (
+              <Button size="sm" disabled={analyzing} onClick={handleAnalyzeSelected}>
+                Empezar clasificación ({selectedIds.size})
+              </Button>
+            )}
             <Button variant="outline" size="sm" asChild>
               <Link to={ROUTES.PRODUCTS.IMPORT}>
                 <FileSpreadsheet className="mr-2 h-4 w-4" />
@@ -352,16 +528,36 @@ export function ProductCatalogPage() {
             </Button>
 
             {isAdmin && (
-              <Button
-                variant={includeInactive ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => updateParams({ 
-                  inactive: includeInactive ? null : 'true',
-                  page: '1'
-                })}
-              >
-                {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
-              </Button>
+              <>
+                <Select
+                  value={classificationFilter ?? 'all'}
+                  onValueChange={(value) =>
+                    updateParams({
+                      classificationFilter: value === 'all' ? null : value,
+                      page: '1',
+                    })
+                  }
+                >
+                  <SelectTrigger className="w-52">
+                    <SelectValue placeholder="Clasificación" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas las clasificaciones</SelectItem>
+                    <SelectItem value="pending">Pendientes de revisión</SelectItem>
+                    <SelectItem value="unclassified">Sin clasificar</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  variant={includeInactive ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => updateParams({
+                    inactive: includeInactive ? null : 'true',
+                    page: '1',
+                  })}
+                >
+                  {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
+                </Button>
+              </>
             )}
           </>
         )}
@@ -432,6 +628,9 @@ export function ProductCatalogPage() {
               key={product.id}
               product={product}
               isAdmin={isAdmin}
+              selectionMode={selectionMode}
+              selected={selectedIds.has(product.id)}
+              onToggleSelect={toggleProductSelection}
             />
           ))}
         </div>

@@ -643,7 +643,7 @@ public class InventoryServiceTests
         inventory.Product = product;
         inventory.PointOfSale = pos;
 
-        _inventoryRepositoryMock.Setup(x => x.FindByProductAndPointOfSaleAsync(product.Id, pos.Id))
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, pos.Id))
             .ReturnsAsync(inventory);
         _inventoryRepositoryMock.Setup(x => x.UpdateAsync(It.IsAny<Inventory>()))
             .ReturnsAsync((Inventory i) => i);
@@ -687,7 +687,7 @@ public class InventoryServiceTests
         inventory.Product = product;
         inventory.PointOfSale = pos;
 
-        _inventoryRepositoryMock.Setup(x => x.FindByProductAndPointOfSaleAsync(product.Id, pos.Id))
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, pos.Id))
             .ReturnsAsync(inventory);
 
         // Act
@@ -713,7 +713,7 @@ public class InventoryServiceTests
         var productId = Guid.NewGuid();
         var posId = Guid.NewGuid();
 
-        _inventoryRepositoryMock.Setup(x => x.FindByProductAndPointOfSaleAsync(productId, posId))
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(productId, posId))
             .ReturnsAsync((Inventory?)null);
 
         // Act
@@ -740,7 +740,7 @@ public class InventoryServiceTests
         inventory.Product = product;
         inventory.PointOfSale = pos;
 
-        _inventoryRepositoryMock.Setup(x => x.FindByProductAndPointOfSaleAsync(product.Id, pos.Id))
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, pos.Id))
             .ReturnsAsync(inventory);
 
         // Act
@@ -786,7 +786,7 @@ public class InventoryServiceTests
         inventory.Product = product;
         inventory.PointOfSale = pos;
 
-        _inventoryRepositoryMock.Setup(x => x.FindByProductAndPointOfSaleAsync(product.Id, pos.Id))
+        _inventoryRepositoryMock.Setup(x => x.LockByProductAndPointOfSaleAsync(product.Id, pos.Id))
             .ReturnsAsync(inventory);
         _inventoryRepositoryMock.Setup(x => x.UpdateAsync(It.IsAny<Inventory>()))
             .ThrowsAsync(new Exception("Database error"));

@@ -896,8 +896,7 @@ public class InventoryService : IInventoryService
             };
         }
 
-        // Find inventory
-        var inventory = await _inventoryRepository.FindByProductAndPointOfSaleAsync(productId, pointOfSaleId);
+        var inventory = await _inventoryRepository.LockByProductAndPointOfSaleAsync(productId, pointOfSaleId);
 
         if (inventory == null || !inventory.IsActive)
         {

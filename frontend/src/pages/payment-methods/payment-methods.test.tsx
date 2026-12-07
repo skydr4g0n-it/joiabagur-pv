@@ -85,7 +85,7 @@ describe('PaymentMethodsPage', () => {
       render(<PaymentMethodsPage />);
 
       expect(screen.getByText('Mostrar inactivos')).toBeInTheDocument();
-      expect(screen.getByRole('switch', { name: /show-inactive/i })).toBeInTheDocument();
+      expect(screen.getByRole('switch', { name: /mostrar inactivos/i })).toBeInTheDocument();
     });
   });
 
@@ -119,7 +119,7 @@ describe('PaymentMethodsPage', () => {
       });
 
       // Toggle show inactive
-      const toggle = screen.getByRole('switch', { name: /show-inactive/i });
+      const toggle = screen.getByRole('switch', { name: /mostrar inactivos/i });
       await user.click(toggle);
 
       // Should now show inactive payment methods

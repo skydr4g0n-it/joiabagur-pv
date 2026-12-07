@@ -23,6 +23,8 @@ public class ProductServiceTests
     private readonly Mock<IInventoryRepository> _inventoryRepositoryMock;
     private readonly Mock<IUserPointOfSaleService> _userPointOfSaleServiceMock;
     private readonly Mock<IFileStorageService> _fileStorageServiceMock;
+    private readonly Mock<IRepository<ProductAiProfile>> _aiProfilesMock;
+    private readonly Mock<IRepository<ProductCatalogClassification>> _catalogClassificationsMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<ILogger<ProductService>> _loggerMock;
     private readonly ProductService _sut;
@@ -34,6 +36,10 @@ public class ProductServiceTests
         _inventoryRepositoryMock = new Mock<IInventoryRepository>();
         _userPointOfSaleServiceMock = new Mock<IUserPointOfSaleService>();
         _fileStorageServiceMock = new Mock<IFileStorageService>();
+        _aiProfilesMock = new Mock<IRepository<ProductAiProfile>>();
+        _aiProfilesMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductAiProfile>().AsQueryable());
+        _catalogClassificationsMock = new Mock<IRepository<ProductCatalogClassification>>();
+        _catalogClassificationsMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductCatalogClassification>().AsQueryable());
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _loggerMock = new Mock<ILogger<ProductService>>();
 
@@ -43,6 +49,8 @@ public class ProductServiceTests
             _inventoryRepositoryMock.Object,
             _userPointOfSaleServiceMock.Object,
             _fileStorageServiceMock.Object,
+            _aiProfilesMock.Object,
+            _catalogClassificationsMock.Object,
             _unitOfWorkMock.Object,
             _loggerMock.Object);
     }

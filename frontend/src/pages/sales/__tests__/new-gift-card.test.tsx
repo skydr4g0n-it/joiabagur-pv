@@ -56,7 +56,14 @@ describe('ManualSalesPage gift cards', () => {
     const inventoryService = await import('@/services/inventory.service');
 
     vi.mocked(posService.pointOfSaleService.getPointsOfSale).mockResolvedValue([
-      { id: 'pos-1', name: 'Test POS 1', code: 'POS1', allowManualPriceEdit: false } as never,
+      {
+        id: 'pos-1',
+        name: 'Test POS 1',
+        code: 'POS1',
+        isActive: true,
+        allowManualPriceEdit: false,
+        allowAdminSale: false,
+      } as never,
     ]);
     vi.mocked(paymentService.paymentMethodService.getPointOfSalePaymentMethods).mockResolvedValue([
       {
@@ -133,6 +140,7 @@ describe('ManualSalesPage gift cards', () => {
 
   it('should show remaining cash due when a 100 EUR card covers a 150 EUR product', async () => {
     const user = userEvent.setup();
+    const productService = await import('@/services/product.service');
     const { giftCardService } = await import('@/services/gift-card.service');
     vi.mocked(giftCardService.getByCode).mockResolvedValue({
       id: 'gc-1',
@@ -146,6 +154,9 @@ describe('ManualSalesPage gift cards', () => {
     renderPage();
     const searchInput = await screen.findByPlaceholderText(/buscar producto/i);
     await user.type(searchInput, 'SKU-001');
+    await waitFor(() => {
+      expect(vi.mocked(productService.productService.searchProducts)).toHaveBeenCalled();
+    });
     await user.click(await screen.findByText('Test Product 1'));
     await waitFor(() => {
       expect(screen.getByText(/10 unidades/i)).toBeInTheDocument();

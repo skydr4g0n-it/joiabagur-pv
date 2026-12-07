@@ -86,7 +86,7 @@ public class StockValidationService : IStockValidationService
             (int)(availableQuantity * LowStockThresholdPercentage),
             MinimumLowStockThreshold);
 
-        var isLowStock = remainingAfterSale <= lowStockThreshold && remainingAfterSale > 0;
+        var isLowStock = remainingAfterSale <= lowStockThreshold;
 
         var result = new StockValidationResult
         {

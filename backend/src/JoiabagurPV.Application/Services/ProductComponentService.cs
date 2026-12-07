@@ -2,6 +2,7 @@ using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.Products;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 
@@ -75,9 +76,34 @@ public class ProductComponentService : IProductComponentService
         if (description.Length > 35)
             throw new ArgumentException("La descripción no puede superar 35 caracteres.");
 
-        // Validate uniqueness
-        if (await _componentRepository.DescriptionExistsAsync(description))
-            throw new ArgumentException("La descripción ya existe.");
+        var existing = await _componentRepository.FindByDescriptionAsync(description);
+        if (existing is not null)
+        {
+            if (existing.IsActive)
+            {
+                throw new ArgumentException("La descripción ya existe.");
+            }
+
+            if (request.CostPrice.HasValue && request.CostPrice.Value < 0)
+                throw new ArgumentException("El precio de coste debe ser >= 0.");
+            if (request.SalePrice.HasValue && request.SalePrice.Value < 0)
+                throw new ArgumentException("El precio de venta debe ser >= 0.");
+
+            existing.IsActive = true;
+            existing.Kind = request.Kind;
+            existing.CostPrice = request.CostPrice;
+            existing.SalePrice = request.SalePrice;
+
+            await _componentRepository.UpdateAsync(existing);
+            await _unitOfWork.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Reactivated component {ComponentId} with description '{Description}'",
+                existing.Id,
+                description);
+
+            return MapToDto(existing);
+        }
 
         // Validate prices
         if (request.CostPrice.HasValue && request.CostPrice.Value < 0)
@@ -90,6 +116,7 @@ public class ProductComponentService : IProductComponentService
             Description = description,
             CostPrice = request.CostPrice,
             SalePrice = request.SalePrice,
+            Kind = request.Kind,
             IsActive = true
         };
 
@@ -128,6 +155,7 @@ public class ProductComponentService : IProductComponentService
         component.Description = description;
         component.CostPrice = request.CostPrice;
         component.SalePrice = request.SalePrice;
+        component.Kind = request.Kind;
         component.IsActive = request.IsActive;
 
         await _componentRepository.UpdateAsync(component);
@@ -139,12 +167,15 @@ public class ProductComponentService : IProductComponentService
     }
 
     /// <inheritdoc/>
-    public async Task<List<ComponentResponseDto>> SearchAsync(string query, int maxResults = 20)
+    public async Task<List<ComponentResponseDto>> SearchAsync(
+        string query,
+        int maxResults = 20,
+        ProductComponentKind? kind = null)
     {
         if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
             return new List<ComponentResponseDto>();
 
-        var components = await _componentRepository.SearchActiveAsync(query.Trim(), maxResults);
+        var components = await _componentRepository.SearchActiveAsync(query.Trim(), maxResults, kind);
         return components.Select(MapToDto).ToList();
     }
 
@@ -157,6 +188,7 @@ public class ProductComponentService : IProductComponentService
             CostPrice = component.CostPrice,
             SalePrice = component.SalePrice,
             IsActive = component.IsActive,
+            Kind = component.Kind,
             CreatedAt = component.CreatedAt,
             UpdatedAt = component.UpdatedAt
         };

@@ -31,6 +31,7 @@ erDiagram
     Product ||--o{ InventoryMovement : "movimiento"
     Product ||--o{ Return : "devuelto"
     Product }o--|| Collection : "pertenece a"
+    Product ||--o| ProductAiProfile : "metadatos IA (0..1)"
     
     Collection ||--o{ Product : "contiene"
     
@@ -431,6 +432,42 @@ Catálogo centralizado de productos de la joyería.
 
 ---
 
+### ProductAiProfile (Metadatos IA del catálogo)
+
+Un perfil por producto con los atributos estructurados propuestos por el pipeline de enriquecimiento (tipo de pieza, materiales, talla, etiquetas) y su estado de revisión humana.
+
+**Cardinalidad:** 0..1 por `Product` (índice único en `ProductId`).
+
+**Campos clave (esquema `public`, migración `AddProductAiProfile`):**
+- `ProductId` (FK, único)
+- Valores en vigor: `PieceType`, `MaterialsJson`, `StoneType`, `SizeLabel`, `ColorTagsJson`, `StyleTagsJson`, `OccasionTagsJson`
+- Calidad y trazabilidad: `AiConfidence`, `FieldConfidenceJson`, `FieldSourceJson`, `ProposedProfileJson`, `GeneratedByModel`, `PromptVersion`, `SourceHash`
+- Revisión: `ReviewStatus` (`Pending` | `Approved` | `Rejected`), `ReviewOrigin` (`AutoBulk` | `Human`), `ReviewedByUserId`, `ReviewedAt`
+
+**Reglas:**
+- El hash `SourceHash` evita re-llamadas al modelo cuando el producto no ha cambiado (salvo `Force` en enrich-batch).
+- El catálogo expone `AiProfileReviewStatus` en listados para badges en la UI de administración.
+
+---
+
+### Clasificación de catálogo (reglas, reemplazo operativo del enrich LLM)
+
+**Entidades principales (migración `AddCatalogRuleClassification`):**
+
+| Entidad | Rol |
+|---------|-----|
+| `JewelryPieceType` | Tipo de pieza sembrado (código, nombre para mostrar) |
+| `CatalogVocabularyTerm` / `CatalogVocabularySynonym` | Vocabulario cerrado (material, piedra, cadena, hilo) |
+| `ProductCatalogClassification` | Borrador 1:1 por producto hasta aceptación |
+| `Product.JewelryPieceTypeId` | Tipo aceptado en el producto |
+| `ProductComponent.Kind` | `Material`, `Piedra`, `Cadena`, `Hilo`, `Otros` |
+| Borrador IDs | `MaterialsJson`, `StonesJson`, `ChainComponentIdsJson`, `ThreadComponentIdsJson` almacenan arrays JSON de `ProductComponent.Id` |
+| Tipos seleccionables en revisión | anillo, pendientes, colgante, pulsera, tobillera, cadena, gemelos, llavero (collar migrado a colgante; broche, diadema, cinturón solo lectura legacy) |
+
+El catálogo expone `CatalogClassificationReviewStatus`, `JewelryPieceTypeId` y filtro `classificationFilter` (`pending`, `unclassified`).
+
+---
+
 ### ProductPhoto (Fotos de Productos)
 
 Fotos de referencia de productos para el reconocimiento de imágenes. Múltiples fotos por producto para mejorar la precisión del modelo de IA.
@@ -771,6 +808,7 @@ Tabla maestra de componentes (materiales, mano de obra, etc.) que pueden asignar
 - `CostPrice`: Precio de coste por defecto (opcional, precisión 18,4)
 - `SalePrice`: Precio de venta por defecto (opcional, precisión 18,4)
 - `IsActive`: Componentes inactivos no pueden asignarse a nuevos productos pero los ya asignados mantienen su asignación
+- `Kind`: `Material` (1), `Piedra` (2), `Cadena` (3), `Hilo` (4), `Otros` (5). Obligatorio en el maestro y en create/edit de la UI.
 
 ---
 

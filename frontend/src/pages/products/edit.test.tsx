@@ -9,6 +9,15 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ProductEditPage } from './edit';
 import { productService } from '@/services/product.service';
+import { catalogClassificationService } from '@/services/catalog-classification.service';
+
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({
+    user: { id: 'user-1', username: 'admin', role: 'Administrator' },
+    isAuthenticated: true,
+    isLoading: false,
+  }),
+}));
 import { Product, Collection } from '@/types/product.types';
 
 // Mock the product service
@@ -22,6 +31,12 @@ vi.mock('@/services/product.service', () => ({
     getProduct: vi.fn(),
     updateProduct: vi.fn(),
     getCollections: vi.fn(),
+  },
+}));
+
+vi.mock('@/services/catalog-classification.service', () => ({
+  catalogClassificationService: {
+    analyzeProduct: vi.fn(),
   },
 }));
 
@@ -639,6 +654,29 @@ describe('ProductEditPage', () => {
       // Assert
       await waitFor(() => {
         expect(screen.getByTestId('product-photo-upload')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Catalog classification analyze', () => {
+    it('should analyze single product when admin clicks analyze on edit', async () => {
+      const user = userEvent.setup();
+      vi.mocked(catalogClassificationService.analyzeProduct).mockResolvedValue({
+        requested: 1,
+        analyzed: 1,
+        skippedUnchanged: 0,
+        skippedConcurrent: 0,
+        failed: 0,
+        products: [],
+      });
+
+      renderPage();
+
+      const analyzeButton = await screen.findByRole('button', { name: /analizar clasificación/i });
+      await user.click(analyzeButton);
+
+      await waitFor(() => {
+        expect(catalogClassificationService.analyzeProduct).toHaveBeenCalledWith('prod-123');
       });
     });
   });

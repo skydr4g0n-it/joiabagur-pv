@@ -41,6 +41,8 @@ const ProductMarginsPage = lazy(() => import('@/pages/reports/product-margins'))
 const ProductsWithoutComponentsPage = lazy(() => import('@/pages/reports/products-without-components'));
 const SalesReportPage = lazy(() => import('@/pages/reports/sales'));
 const InventoryMovementSummaryPage = lazy(() => import('@/pages/reports/inventory-movement-summary'));
+const ProfileReviewPage = lazy(() => import('@/pages/admin/profile-review'));
+const ClassificationReviewPage = lazy(() => import('@/pages/products/classification-review'));
 
 /**
  * Loading fallback component for lazy-loaded pages
@@ -115,6 +117,8 @@ export function AppRoutingSetup() {
             <Route path={ROUTES.REPORTS.PRODUCT_MARGINS} element={<ProductMarginsPage />} />
             <Route path={ROUTES.REPORTS.PRODUCTS_WITHOUT_COMPONENTS} element={<ProductsWithoutComponentsPage />} />
             <Route path={ROUTES.REPORTS.INVENTORY_MOVEMENT_SUMMARY} element={<InventoryMovementSummaryPage />} />
+            <Route path={ROUTES.PRODUCTS.CLASSIFICATION_REVIEW} element={<ClassificationReviewPage />} />
+            <Route path={ROUTES.PROFILE_REVIEW} element={<ProfileReviewPage />} />
           </Route>
         </Route>
 

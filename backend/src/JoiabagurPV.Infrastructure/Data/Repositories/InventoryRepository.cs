@@ -110,10 +110,17 @@ public class InventoryRepository : Repository<Inventory>, IInventoryRepository
         await _context.Database.ExecuteSqlInterpolatedAsync(
             $@"SELECT ""Id"" FROM ""Inventories"" WHERE ""ProductId"" = {productId} AND ""PointOfSaleId"" = {pointOfSaleId} FOR UPDATE");
 
-        return await _dbSet
+        var inventory = await _dbSet
             .Include(i => i.Product)
             .Include(i => i.PointOfSale)
             .FirstOrDefaultAsync(i => i.ProductId == productId && i.PointOfSaleId == pointOfSaleId);
+
+        if (inventory != null)
+        {
+            await _context.Entry(inventory).ReloadAsync();
+        }
+
+        return inventory;
     }
 }
 

@@ -27,7 +27,7 @@ function renderWithProviders(component: React.ReactElement) {
 describe('SalesPage', () => {
   it('should show "Escanear Código" tile', () => {
     renderWithProviders(<SalesPage />);
-    expect(screen.getByText('Escanear Código')).toBeInTheDocument();
+    expect(screen.getAllByText('Escanear Código').length).toBeGreaterThan(0);
   });
 
   it('should show "Registro Manual" tile', () => {

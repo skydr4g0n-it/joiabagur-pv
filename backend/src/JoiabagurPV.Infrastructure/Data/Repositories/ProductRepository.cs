@@ -44,6 +44,7 @@ public class ProductRepository : Repository<Product>, IProductRepository
         return await _context.Products
             .Include(p => p.Photos.OrderBy(pp => pp.DisplayOrder))
             .Include(p => p.Collection)
+            .Include(p => p.JewelryPieceType)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
 
@@ -69,6 +70,7 @@ public class ProductRepository : Repository<Product>, IProductRepository
         var query = _context.Products
             .Include(p => p.Photos)
             .Include(p => p.Collection)
+            .Include(p => p.JewelryPieceType)
             .Where(p => p.SystemProductKind == null)
             .AsQueryable();
 

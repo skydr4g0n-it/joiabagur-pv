@@ -7,6 +7,7 @@ using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Infrastructure.Data;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Tests.TestHelpers.Mothers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -330,18 +331,6 @@ public class SalesServiceGiftCardTests : IAsyncLifetime
         card.SpendableBalance.Should().Be(0m);
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var client = _factory.CreateClient();
-        var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest
-        {
-            Username = username,
-            Password = password
-        });
-        loginResponse.EnsureSuccessStatusCode();
-        var login = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>();
-        client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", login!.AccessToken);
-        return client;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 }

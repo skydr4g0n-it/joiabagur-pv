@@ -59,3 +59,57 @@ resource "aws_ssm_parameter" "cors_origin" {
   type        = "String"
   value       = "https://${var.domain_name}"
 }
+
+# ─── Catalog AI (slice B) ─────────────────────────────────────────────────────
+# jpv-deploy.sh and jpv-ai read these when AiGateway__Enabled=true.
+# Manual follow-up: set CATALOGENRICHMENT_LLM_API_KEY in the console before disabling STUB_MODE.
+
+resource "aws_ssm_parameter" "ai_gateway_enabled" {
+  name        = "/jpv/prod/AiGateway__Enabled"
+  description = "Feature flag for outbound catalog enrichment (string true|false)"
+  type        = "String"
+  value       = var.ai_gateway_enabled
+}
+
+resource "aws_ssm_parameter" "ai_gateway_base_url" {
+  name        = "/jpv/prod/AiGateway__BaseUrl"
+  description = "Internal jpv-ai URL on Docker network jpv-net"
+  type        = "String"
+  value       = "http://jpv-ai:8000"
+}
+
+resource "aws_ssm_parameter" "ai_gateway_jwt_secret" {
+  name        = "/jpv/prod/AiGateway__JwtSecret"
+  description = "HS256 secret shared with jpv-ai JWT_SECRET"
+  type        = "SecureString"
+  value       = var.jwt_secret_key
+}
+
+resource "aws_ssm_parameter" "ai_stub_mode" {
+  name        = "/jpv/prod/AI__STUB_MODE"
+  description = "STUB_MODE on jpv-ai container"
+  type        = "String"
+  value       = var.ai_stub_mode
+}
+
+resource "aws_ssm_parameter" "catalog_enrichment_llm_model" {
+  name  = "/jpv/prod/CATALOGENRICHMENT_LLM_MODEL"
+  type  = "String"
+  value = var.catalog_enrichment_llm_model
+}
+
+resource "aws_ssm_parameter" "catalog_enrichment_llm_api_key" {
+  count = var.catalog_enrichment_llm_api_key != "" ? 1 : 0
+
+  name        = "/jpv/prod/CATALOGENRICHMENT_LLM_API_KEY"
+  description = "LiteLLM provider key for catalog enrichment"
+  type        = "SecureString"
+  value       = var.catalog_enrichment_llm_api_key
+}
+
+resource "aws_ssm_parameter" "ecr_ai_repository" {
+  name        = "/jpv/prod/Ecr__AiRepository"
+  description = "Optional reference URI for jpv-ai (documentation / tooling)"
+  type        = "String"
+  value       = aws_ecr_repository.ai.repository_url
+}

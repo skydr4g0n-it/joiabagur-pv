@@ -91,5 +91,11 @@ public class CatalogQueryParameters
     /// Whether to include inactive products. Defaults to false.
     /// </summary>
     public bool IncludeInactive { get; set; } = false;
+
+    /// <summary>
+    /// Optional rule-based catalog classification filter.
+    /// Values: "pending" (draft awaiting review), "unclassified" or "sinclasificar" (no accepted piece type on product).
+    /// </summary>
+    public string? ClassificationFilter { get; set; }
 }
 

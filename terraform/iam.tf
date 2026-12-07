@@ -62,7 +62,10 @@ resource "aws_iam_role_policy" "github_actions" {
           "ecr:PutImage",
           "ecr:DescribeRepositories"
         ]
-        Resource = aws_ecr_repository.api.arn
+        Resource = [
+          aws_ecr_repository.api.arn,
+          aws_ecr_repository.ai.arn,
+        ]
       },
       {
         Sid    = "SSMDeploy"

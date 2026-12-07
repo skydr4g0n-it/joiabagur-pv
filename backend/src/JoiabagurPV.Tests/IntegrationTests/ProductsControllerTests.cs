@@ -1,8 +1,10 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Auth;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Application.DTOs.Products;
 using JoiabagurPV.Application.DTOs.Users;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,26 +55,8 @@ public class ProductsControllerTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2 && cookieParts[0] == "access_token")
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"access_token={cookieParts[1]}");
-            }
-        }
-
-        return authClient;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 
     private async Task<Collection> CreateCollectionAsync(string name)
     {
@@ -92,6 +76,22 @@ public class ProductsControllerTests : IAsyncLifetime
         await context.SaveChangesAsync();
         
         return collection;
+    }
+
+    private async Task<ProductDto> CreateProductAsync(string sku, string name, Guid? collectionId = null)
+    {
+        var createRequest = new CreateProductRequest
+        {
+            SKU = sku,
+            Name = name,
+            Price = 50m,
+            CollectionId = collectionId,
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/products", createRequest);
+        response.EnsureSuccessStatusCode();
+        var product = await response.Content.ReadFromJsonAsync<ProductDto>();
+        return product!;
     }
 
     #region Create Product - Success Tests
@@ -1394,6 +1394,117 @@ public class ProductsControllerTests : IAsyncLifetime
             0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
             0x42, 0x60, 0x82
         };
+    }
+
+    [Fact]
+    public async Task GetCatalog_AsAdmin_ExposesAiProfileReviewStatusOnListItems()
+    {
+        var createRequest = new CreateProductRequest
+        {
+            SKU = "SKU-AI-BADGE",
+            Name = "Producto con perfil IA",
+            Price = 99.99m,
+            CollectionId = (await CreateCollectionAsync("Colección IA")).Id
+        };
+
+        var createResponse = await _adminClient!.PostAsJsonAsync("/api/products", createRequest);
+        createResponse.EnsureSuccessStatusCode();
+        var created = await createResponse.Content.ReadFromJsonAsync<ProductDto>();
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.ProductAiProfiles.Add(new ProductAiProfile
+            {
+                ProductId = created!.Id,
+                MaterialsJson = "[]",
+                ColorTagsJson = "[]",
+                StyleTagsJson = "[]",
+                OccasionTagsJson = "[]",
+                FieldConfidenceJson = "{}",
+                FieldSourceJson = "{}",
+                ProposedProfileJson = "{}",
+                SourceHash = new string('b', 64),
+                ReviewStatus = ProfileReviewStatus.Pending,
+                ReviewOrigin = ProfileReviewOrigin.AutoBulk
+            });
+            await context.SaveChangesAsync();
+        }
+
+        var listResponse = await _adminClient.GetAsync("/api/products?page=1&pageSize=50");
+        listResponse.EnsureSuccessStatusCode();
+
+        var catalog = await listResponse.Content.ReadFromJsonAsync<PaginatedResultDto<ProductListDto>>();
+        var row = catalog!.Items.FirstOrDefault(item => item.Id == created.Id);
+
+        row.Should().NotBeNull();
+        row!.AiProfileReviewStatus.Should().Be("Pending");
+    }
+
+    [Fact]
+    public async Task GetCatalog_ClassificationFilterPending_ReturnsOnlyProductsWithPendingDraft()
+    {
+        var collection = await CreateCollectionAsync("Clasificación pendiente");
+        var pendingProduct = await CreateProductAsync("SKU-CC-PENDING", "Producto pendiente", collection.Id);
+        var otherProduct = await CreateProductAsync("SKU-CC-OTHER", "Producto sin borrador", collection.Id);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.ProductCatalogClassifications.Add(
+                CatalogClassificationDraftFactory.Create(
+                    pendingProduct.Id,
+                    new string('c', 64),
+                    ProfileReviewStatus.Pending));
+            await context.SaveChangesAsync();
+        }
+
+        var response = await _adminClient!.GetAsync("/api/products?classificationFilter=pending&pageSize=100");
+        response.EnsureSuccessStatusCode();
+
+        var catalog = await response.Content.ReadFromJsonAsync<PaginatedResultDto<ProductListDto>>();
+        catalog!.Items.Should().Contain(item => item.Id == pendingProduct.Id);
+        catalog.Items.Should().NotContain(item => item.Id == otherProduct.Id);
+        catalog.Items.Single(item => item.Id == pendingProduct.Id).CatalogClassificationReviewStatus
+            .Should().Be("Pending");
+    }
+
+    [Fact]
+    public async Task GetCatalog_ClassificationFilterUnclassified_ReturnsProductsWithoutAcceptedPieceType()
+    {
+        var collection = await CreateCollectionAsync("Sin clasificar");
+        var unclassified = await CreateProductAsync("SKU-CC-UNC", "Sin tipo joya", collection.Id);
+
+        var pieceTypeId = Guid.NewGuid();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.JewelryPieceTypes.Add(new JewelryPieceType
+            {
+                Id = pieceTypeId,
+                Code = "anillo",
+                DisplayName = "Anillo",
+                SortOrder = 1,
+            });
+            await context.SaveChangesAsync();
+        }
+
+        var classified = await CreateProductAsync("SKU-CC-CLASS", "Con tipo joya", collection.Id);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var stored = await context.Products.SingleAsync(p => p.Id == classified.Id);
+            stored.JewelryPieceTypeId = pieceTypeId;
+            await context.SaveChangesAsync();
+        }
+
+        var response = await _adminClient!.GetAsync("/api/products?classificationFilter=unclassified&pageSize=100");
+        response.EnsureSuccessStatusCode();
+
+        var catalog = await response.Content.ReadFromJsonAsync<PaginatedResultDto<ProductListDto>>();
+        catalog!.Items.Should().Contain(item => item.Id == unclassified.Id && item.JewelryPieceTypeId == null);
+        catalog.Items.Should().NotContain(item => item.SKU == "SKU-CC-CLASS");
     }
 
     #endregion

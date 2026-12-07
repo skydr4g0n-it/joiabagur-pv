@@ -1,5 +1,6 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Auth;
+using JoiabagurPV.Tests.TestHelpers;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -27,6 +28,13 @@ public class RateLimitingTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
+    private HttpClient CreateRateLimitPartitionClient()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-RateLimit-Test-Partition", Guid.NewGuid().ToString());
+        return client;
+    }
+
     #region Login Rate Limiting Tests
 
     [Fact]
@@ -39,10 +47,12 @@ public class RateLimitingTests : IAsyncLifetime
             Password = "Admin123!"
         };
 
+        var testClient = CreateRateLimitPartitionClient();
+
         // Act - Make a few requests within the limit
         for (int i = 0; i < 3; i++)
         {
-            var response = await _client.PostAsJsonAsync("/api/auth/login", request);
+            var response = await testClient.PostAsJsonAsync("/api/auth/login", request);
 
             // Assert - Should succeed
             response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -59,10 +69,9 @@ public class RateLimitingTests : IAsyncLifetime
             Password = "wrongpassword"
         };
 
-        // Create a fresh client for this test to avoid IP-based rate limit state from other tests
-        var testClient = _factory.CreateClient();
+        var testClient = CreateRateLimitPartitionClient();
 
-        // Act - Make more requests than allowed (limit is 30 per 10 minutes per IP)
+        // Act - Make more requests than allowed (limit is 30 per 10 minutes per partition)
         var responses = new List<HttpResponseMessage>();
         for (int i = 0; i < 35; i++)
         {
@@ -90,8 +99,7 @@ public class RateLimitingTests : IAsyncLifetime
             Password = "wrongpassword"
         };
 
-        // Create a fresh client for this test
-        var testClient = _factory.CreateClient();
+        var testClient = CreateRateLimitPartitionClient();
 
         // Act - Mix of successful and failed logins (total must exceed 30 to trigger rate limit)
         for (int i = 0; i < 15; i++)
@@ -120,21 +128,7 @@ public class RateLimitingTests : IAsyncLifetime
     [Fact]
     public async Task AuthMe_ShouldNotBeRateLimited()
     {
-        // Arrange - Login first
-        var loginRequest = new LoginRequest { Username = "admin", Password = "Admin123!" };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2 && cookieParts[0] == "access_token")
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"access_token={cookieParts[1]}");
-            }
-        }
+        var authClient = await IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, "admin", "Admin123!");
 
         // Act - Make many requests
         var responses = new List<HttpResponseMessage>();
@@ -198,8 +192,7 @@ public class RateLimitingTests : IAsyncLifetime
             Password = "wrongpassword"
         };
 
-        // Create a fresh client
-        var testClient = _factory.CreateClient();
+        var testClient = CreateRateLimitPartitionClient();
 
         // Act - Exhaust rate limit (30 per 10 minutes)
         HttpResponseMessage? rateLimitedResponse = null;
@@ -224,9 +217,3 @@ public class RateLimitingTests : IAsyncLifetime
 
     #endregion
 }
-
-
-
-
-
-

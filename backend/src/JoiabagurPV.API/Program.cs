@@ -18,7 +18,9 @@ builder.Host.UseSerilog((context, configuration) =>
 
 // Add layers
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddApplication();
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddProfileReview(builder.Configuration);
+builder.Services.AddAiGateway(builder.Configuration);
 
 // Add API services
 builder.Services.AddApiServices(builder.Configuration);

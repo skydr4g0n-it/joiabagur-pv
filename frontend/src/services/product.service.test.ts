@@ -64,23 +64,41 @@ describe('productService', () => {
 
   describe('getProducts', () => {
     it('should fetch all products', async () => {
-      vi.mocked(apiClient.get).mockResolvedValue({ data: mockProducts });
+      vi.mocked(apiClient.get)
+        .mockResolvedValueOnce({
+          data: {
+            items: mockProducts.map(({ id, sku, name, price, isActive }) => ({
+              id,
+              sku,
+              name,
+              price,
+              isActive,
+            })),
+            totalCount: mockProducts.length,
+            page: 1,
+            pageSize: 100,
+          },
+        })
+        .mockResolvedValueOnce({ data: mockProducts[0] })
+        .mockResolvedValueOnce({ data: mockProducts[1] });
 
       const result = await productService.getProducts();
 
       expect(apiClient.get).toHaveBeenCalledWith('/products', {
-        params: { includeInactive: true },
+        params: { includeInactive: true, page: 1, pageSize: 100 },
       });
       expect(result).toEqual(mockProducts);
     });
 
     it('should fetch only active products when includeInactive is false', async () => {
-      vi.mocked(apiClient.get).mockResolvedValue({ data: mockProducts });
+      vi.mocked(apiClient.get).mockResolvedValue({
+        data: { items: [], totalCount: 0, page: 1, pageSize: 100 },
+      });
 
       await productService.getProducts(false);
 
       expect(apiClient.get).toHaveBeenCalledWith('/products', {
-        params: { includeInactive: false },
+        params: { includeInactive: false, page: 1, pageSize: 100 },
       });
     });
   });

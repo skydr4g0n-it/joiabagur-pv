@@ -24,8 +24,8 @@ vi.mock('sonner', () => ({
 
 const mockComponents = {
   items: [
-    { id: '1', description: 'Oro 18k', costPrice: 150, salePrice: 200, isActive: true, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
-    { id: '2', description: 'Plata', costPrice: 12, salePrice: 22, isActive: true, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
+    { id: '1', description: 'Oro 18k', costPrice: 150, salePrice: 200, isActive: true, kind: 1, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
+    { id: '2', description: 'Plata', costPrice: 12, salePrice: 22, isActive: true, kind: 2, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
   ],
   totalCount: 2, totalPages: 1, currentPage: 1, pageSize: 50, hasPreviousPage: false, hasNextPage: false,
 };
@@ -51,6 +51,14 @@ describe('ComponentListPage', () => {
       await waitFor(() => {
         expect(screen.getByText('Oro 18k')).toBeInTheDocument();
         expect(screen.getByText('Plata')).toBeInTheDocument();
+      });
+    });
+
+    it('should show kind when the master list loads', async () => {
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText('Material')).toBeInTheDocument();
+        expect(screen.getByText('Piedra')).toBeInTheDocument();
       });
     });
 
@@ -96,6 +104,34 @@ describe('ComponentListPage', () => {
 
       await waitFor(() => {
         expect(screen.getByPlaceholderText('Ej: Oro 18k')).toBeInTheDocument();
+        expect(screen.getByLabelText(/tipo/i)).toBeInTheDocument();
+      });
+    });
+
+    it('should reactivate when the description matches an inactive component', async () => {
+      const user = userEvent.setup();
+      vi.mocked(componentService.createComponent).mockResolvedValue({
+        id: 'reactivated-1',
+        description: 'Latón',
+        costPrice: 1,
+        salePrice: 2,
+        isActive: true,
+        kind: 1,
+        createdAt: '2024-01-01',
+        updatedAt: '2024-01-01',
+      });
+
+      renderPage();
+      await waitFor(() => expect(componentService.getComponents).toHaveBeenCalled());
+
+      await user.click(screen.getAllByText('Nuevo Componente')[0]);
+      await user.type(screen.getByPlaceholderText('Ej: Oro 18k'), 'Latón');
+      await user.click(screen.getByRole('button', { name: /^Crear$/i }));
+
+      await waitFor(() => {
+        expect(componentService.createComponent).toHaveBeenCalledWith(
+          expect.objectContaining({ description: 'Latón', kind: 1 }),
+        );
       });
     });
   });

@@ -49,6 +49,7 @@ export const productService = {
           sortBy: params.sortBy ?? 'name',
           sortDirection: params.sortDirection ?? 'asc',
           includeInactive: params.includeInactive ?? false,
+          classificationFilter: params.classificationFilter,
         },
       }
     );

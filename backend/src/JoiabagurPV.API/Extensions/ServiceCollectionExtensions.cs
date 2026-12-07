@@ -45,6 +45,7 @@ public static class ServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ImageRecognitionWithdrawnFilter>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<ITraceContextAccessor, TraceContextAccessor>();
 
         // Add JWT Authentication
         var jwtSecretKey = configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey not configured");
@@ -89,20 +90,31 @@ public static class ServiceCollectionExtensions
 
         // Add rate limiting for login endpoint (disabled in testing)
         var isTestingEnvironment = configuration.GetValue<bool>("Testing:SkipSwagger");
+        var testingLoginRateLimit = configuration.GetValue<int?>("Testing:LoginRateLimit");
+        var loginPermitLimit = testingLoginRateLimit
+            ?? (isTestingEnvironment ? 1000 : 30);
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
             options.AddPolicy("LoginRateLimit", httpContext =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    factory: _ => new FixedWindowRateLimiterOptions
+            {
+                var testPartition = httpContext.Request.Headers["X-RateLimit-Test-Partition"].FirstOrDefault();
+                var partitionKey = !string.IsNullOrEmpty(testPartition)
+                    ? $"test:{testPartition}"
+                    : $"ip:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}";
+
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: partitionKey,
+                    factory: key => new FixedWindowRateLimiterOptions
                     {
-                        // Use high limit for tests, normal limit for production
-                        PermitLimit = isTestingEnvironment ? 1000 : 30,
+                        PermitLimit = key.StartsWith("test:", StringComparison.Ordinal)
+                            ? 30
+                            : loginPermitLimit,
                         Window = TimeSpan.FromMinutes(10),
                         QueueLimit = 0
-                    }));
+                    });
+            });
         });
 
         // Add OpenAPI documentation with Scalar UI (skip in testing environments)

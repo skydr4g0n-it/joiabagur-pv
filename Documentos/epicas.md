@@ -29,6 +29,9 @@ Permite gestionar el catálogo centralizado de productos de la joyería, incluye
 - [HU-EP1-005: Gestionar fotos de producto (eliminar, reordenar, marcar principal)](Historias/HU-EP1-005.md)
 - [HU-EP1-006: Visualizar catálogo de productos](Historias/HU-EP1-006.md)
 - [HU-EP1-007: Buscar productos por SKU o nombre](Historias/HU-EP1-007.md)
+- [HU-EP1-008: Generar metadatos IA por lote en el catálogo](Historias/HU-EP1-008.md)
+- [HU-EP1-009: Revisar perfiles IA del catálogo](Historias/HU-EP1-009.md) *(legado LLM)*
+- [HU-EP1-010: Clasificación de catálogo por reglas](Historias/HU-EP1-010.md)
 
 ---
 

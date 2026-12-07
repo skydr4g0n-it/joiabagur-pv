@@ -52,7 +52,7 @@ jobs:
 
       # Build context is repo root so Dockerfile.bundled can access both
       # frontend/ and backend/src/ directories.
-      - name: Build and push Docker image
+      - name: Build and push Docker images
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ steps.tag.outputs.value }}
@@ -65,6 +65,7 @@ jobs:
             .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
       # ── Deploy via SSM (no SSH port needed, no key management) ───────────────

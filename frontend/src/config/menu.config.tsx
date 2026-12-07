@@ -1,4 +1,5 @@
 import {
+  ClipboardCheck,
   LayoutGrid,
   Package,
   Warehouse,
@@ -27,7 +28,23 @@ export const MENU_ADMINISTRATOR: MenuConfig = [
   {
     title: 'Productos',
     icon: Package,
-    path: ROUTES.PRODUCTS.ROOT,
+    children: [
+      {
+        title: 'Gestión',
+        icon: Package,
+        path: ROUTES.PRODUCTS.ROOT,
+      },
+      {
+        title: 'Catálogo',
+        icon: Package,
+        path: ROUTES.PRODUCTS.CATALOG,
+      },
+      {
+        title: 'Revisión de clasificación',
+        icon: ClipboardCheck,
+        path: ROUTES.PRODUCTS.CLASSIFICATION_REVIEW,
+      },
+    ],
   },
   {
     title: 'Inventario',

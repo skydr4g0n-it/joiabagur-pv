@@ -55,6 +55,7 @@ public class ProductsController : ControllerBase
     /// <param name="sortBy">Sort field: "name", "createdAt", "price". Defaults to "name".</param>
     /// <param name="sortDirection">Sort direction: "asc" or "desc". Defaults to "asc".</param>
     /// <param name="includeInactive">Include inactive products. Defaults to false.</param>
+    /// <param name="classificationFilter">Optional filter: pending, unclassified, sinclasificar.</param>
     /// <returns>Paginated list of products.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedResultDto<ProductListDto>), StatusCodes.Status200OK)]
@@ -64,7 +65,8 @@ public class ProductsController : ControllerBase
         [FromQuery] int pageSize = 50,
         [FromQuery] string sortBy = "name",
         [FromQuery] string sortDirection = "asc",
-        [FromQuery] bool includeInactive = false)
+        [FromQuery] bool includeInactive = false,
+        [FromQuery] string? classificationFilter = null)
     {
         var parameters = new CatalogQueryParameters
         {
@@ -72,7 +74,8 @@ public class ProductsController : ControllerBase
             PageSize = pageSize,
             SortBy = sortBy,
             SortDirection = sortDirection,
-            IncludeInactive = includeInactive
+            IncludeInactive = includeInactive,
+            ClassificationFilter = classificationFilter
         };
 
         var result = await _productService.GetProductsAsync(
@@ -175,7 +178,9 @@ public class ProductsController : ControllerBase
             var product = await _productService.CreateAsync(request);
             return CreatedAtAction(nameof(GetById), new { productId = product.Id }, product);
         }
-        catch (DomainException ex) when (ex.Message.Contains("already exists"))
+        catch (DomainException ex) when (
+            ex.Message.Contains("already exists", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("Ya existe", StringComparison.OrdinalIgnoreCase))
         {
             return Conflict(new { error = ex.Message });
         }
@@ -211,7 +216,9 @@ public class ProductsController : ControllerBase
             var product = await _productService.UpdateAsync(productId, request);
             return Ok(product);
         }
-        catch (DomainException ex) when (ex.Message.Contains("not found"))
+        catch (DomainException ex) when (ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrado", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrada", StringComparison.OrdinalIgnoreCase))
         {
             return NotFound(new { error = ex.Message });
         }
@@ -593,7 +600,9 @@ public class ProductsController : ControllerBase
                 new { productId }, 
                 photo);
         }
-        catch (DomainException ex) when (ex.Message.Contains("not found"))
+        catch (DomainException ex) when (ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrado", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrada", StringComparison.OrdinalIgnoreCase))
         {
             return NotFound(new { error = ex.Message });
         }
@@ -682,7 +691,9 @@ public class ProductsController : ControllerBase
             await _productPhotoService.UpdateDisplayOrderAsync(productId, request);
             return NoContent();
         }
-        catch (DomainException ex) when (ex.Message.Contains("not found"))
+        catch (DomainException ex) when (ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrado", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("no encontrada", StringComparison.OrdinalIgnoreCase))
         {
             return NotFound(new { error = ex.Message });
         }

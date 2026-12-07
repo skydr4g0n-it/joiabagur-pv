@@ -186,7 +186,8 @@ public class StockValidationServiceTests
         result.IsValid.Should().BeTrue();
         result.AvailableQuantity.Should().Be(10);
         result.RequestedQuantity.Should().Be(10);
-        result.IsLowStock.Should().BeFalse(); // Remaining = 0, which doesn't trigger low stock warning
+        result.IsLowStock.Should().BeTrue();
+        result.WarningMessage.Should().Contain("0 unidades");
     }
 
     [Fact]

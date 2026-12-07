@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { ROUTES } from '@/routing/routes';
+import { ProductEditPage } from '../edit';
+import { productService } from '@/services/product.service';
+import apiClient from '@/services/api.service';
 
 vi.mock('@/services/product.service', () => ({
   productService: {
@@ -25,12 +27,19 @@ vi.mock('@/services/api.service', () => ({
   },
 }));
 
+vi.mock('@/services/component.service', () => ({
+  componentService: {
+    getProductComponents: vi.fn().mockResolvedValue([]),
+    getTemplates: vi.fn().mockResolvedValue([]),
+    searchComponents: vi.fn().mockResolvedValue([]),
+  },
+}));
+
 vi.mock('@/components/ui/sonner', () => ({
   Toaster: () => null,
 }));
 
 function renderEditPage(productId: string = 'test-id') {
-  const { ProductEditPage } = vi.requireActual<typeof import('../edit')>('../edit');
   return render(
     <MemoryRouter initialEntries={[`/products/${productId}/edit`]}>
       <Routes>
@@ -46,7 +55,6 @@ describe('ProductEditPage', () => {
   });
 
   it('should show loading state initially', () => {
-    const { productService } = vi.importActual<typeof import('@/services/product.service')>('@/services/product.service');
     vi.mocked(productService.getProduct).mockReturnValue(new Promise(() => {}));
 
     renderEditPage();
@@ -54,7 +62,6 @@ describe('ProductEditPage', () => {
   });
 
   it('should render QR code section for product with SKU', async () => {
-    const { productService } = vi.importActual<typeof import('@/services/product.service')>('@/services/product.service');
     vi.mocked(productService.getProduct).mockResolvedValue({
       id: 'test-id',
       sku: 'TEST-SKU-001',
@@ -69,8 +76,9 @@ describe('ProductEditPage', () => {
       photos: [],
     });
 
-    const apiClient = vi.importActual<typeof import('@/services/api.service')>('@/services/api.service');
-    vi.mocked(apiClient.default.get).mockResolvedValue({ data: '<svg xmlns="http://www.w3.org/2000/svg"><rect width="150" height="150"/></svg>' });
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: '<svg xmlns="http://www.w3.org/2000/svg"><rect width="150" height="150"/></svg>',
+    });
 
     renderEditPage();
 
@@ -81,7 +89,6 @@ describe('ProductEditPage', () => {
   });
 
   it('should render Code128 barcode section for product with SKU', async () => {
-    const { productService } = vi.importActual<typeof import('@/services/product.service')>('@/services/product.service');
     vi.mocked(productService.getProduct).mockResolvedValue({
       id: 'test-id',
       sku: 'TEST-SKU-001',
@@ -96,8 +103,9 @@ describe('ProductEditPage', () => {
       photos: [],
     });
 
-    const apiClient = vi.importActual<typeof import('@/services/api.service')>('@/services/api.service');
-    vi.mocked(apiClient.default.get).mockResolvedValue({ data: '<svg xmlns="http://www.w3.org/2000/svg"><rect width="150" height="150"/></svg>' });
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: '<svg xmlns="http://www.w3.org/2000/svg"><rect width="150" height="150"/></svg>',
+    });
 
     renderEditPage();
 
@@ -108,7 +116,6 @@ describe('ProductEditPage', () => {
   });
 
   it('should show placeholder when product has no SKU', async () => {
-    const { productService } = vi.importActual<typeof import('@/services/product.service')>('@/services/product.service');
     vi.mocked(productService.getProduct).mockResolvedValue({
       id: 'test-id',
       sku: '',

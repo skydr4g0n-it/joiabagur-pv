@@ -1,9 +1,11 @@
 using JoiabagurPV.Application.DTOs.Products;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using JoiabagurPV.Domain.Interfaces.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace JoiabagurPV.Application.Services;
@@ -18,6 +20,8 @@ public class ProductService : IProductService
     private readonly IInventoryRepository _inventoryRepository;
     private readonly IUserPointOfSaleService _userPointOfSaleService;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IRepository<ProductAiProfile> _aiProfiles;
+    private readonly IRepository<ProductCatalogClassification> _catalogClassifications;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ProductService> _logger;
 
@@ -27,6 +31,8 @@ public class ProductService : IProductService
         IInventoryRepository inventoryRepository,
         IUserPointOfSaleService userPointOfSaleService,
         IFileStorageService fileStorageService,
+        IRepository<ProductAiProfile> aiProfiles,
+        IRepository<ProductCatalogClassification> catalogClassifications,
         IUnitOfWork unitOfWork,
         ILogger<ProductService> logger)
     {
@@ -35,6 +41,8 @@ public class ProductService : IProductService
         _inventoryRepository = inventoryRepository;
         _userPointOfSaleService = userPointOfSaleService;
         _fileStorageService = fileStorageService;
+        _aiProfiles = aiProfiles;
+        _catalogClassifications = catalogClassifications;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -260,6 +268,8 @@ public class ProductService : IProductService
             allProducts = allProducts.Where(p => allowedProductIds.Contains(p.Id)).ToList();
         }
 
+        allProducts = await ApplyClassificationFilterAsync(allProducts, parameters.ClassificationFilter);
+
         // Apply sorting
         allProducts = ApplySorting(allProducts, sortBy, sortDirection);
 
@@ -275,12 +285,18 @@ public class ProductService : IProductService
         // Get inventory quantities for the products on this page
         var productIds = pagedProducts.Select(p => p.Id).ToList();
         var inventoryQuantities = await GetInventoryQuantitiesAsync(productIds, allowedProductIds != null ? userId : null, isAdmin);
+        var aiReviewStatuses = await GetAiProfileReviewStatusesAsync(productIds);
+        var catalogClassificationStatuses = await GetCatalogClassificationReviewStatusesAsync(productIds);
 
         // Map to DTOs
         var items = new List<ProductListDto>();
         foreach (var product in pagedProducts)
         {
-            items.Add(await MapToListDtoAsync(product, inventoryQuantities));
+            items.Add(await MapToListDtoAsync(
+                product,
+                inventoryQuantities,
+                aiReviewStatuses,
+                catalogClassificationStatuses));
         }
 
         return PaginatedResultDto<ProductListDto>.Create(items, totalCount, page, pageSize);
@@ -358,13 +374,57 @@ public class ProductService : IProductService
         // Get inventory quantities
         var productIds = results.Select(p => p.Id).ToList();
         var inventoryQuantities = await GetInventoryQuantitiesAsync(productIds, allowedProductIds != null ? userId : null, isAdmin);
+        var aiReviewStatuses = await GetAiProfileReviewStatusesAsync(productIds);
+        var catalogClassificationStatuses = await GetCatalogClassificationReviewStatusesAsync(productIds);
 
         var listItems = new List<ProductListDto>();
         foreach (var product in results)
         {
-            listItems.Add(await MapToListDtoAsync(product, inventoryQuantities));
+            listItems.Add(await MapToListDtoAsync(
+                product,
+                inventoryQuantities,
+                aiReviewStatuses,
+                catalogClassificationStatuses));
         }
         return listItems;
+    }
+
+    private async Task<List<Product>> ApplyClassificationFilterAsync(
+        IReadOnlyList<Product> products,
+        string? classificationFilter)
+    {
+        if (string.IsNullOrWhiteSpace(classificationFilter))
+        {
+            return products.ToList();
+        }
+
+        var normalized = classificationFilter.Trim().ToLowerInvariant();
+        return normalized switch
+        {
+            "pending" => await FilterPendingClassificationAsync(products),
+            "unclassified" or "sinclasificar" or "sin-clasificar" => products
+                .Where(p => !p.JewelryPieceTypeId.HasValue)
+                .ToList(),
+            _ => products.ToList(),
+        };
+    }
+
+    private async Task<List<Product>> FilterPendingClassificationAsync(IReadOnlyList<Product> products)
+    {
+        if (products.Count == 0)
+        {
+            return [];
+        }
+
+        var productIds = products.Select(p => p.Id).ToList();
+        var pendingIds = await _catalogClassifications.GetAll()
+            .AsNoTracking()
+            .Where(draft => productIds.Contains(draft.ProductId) && draft.ReviewStatus == ProfileReviewStatus.Pending)
+            .Select(draft => draft.ProductId)
+            .ToListAsync();
+
+        var pendingSet = pendingIds.ToHashSet();
+        return products.Where(p => pendingSet.Contains(p.Id)).ToList();
     }
 
     private static List<Product> ApplySorting(List<Product> products, string sortBy, string sortDirection)
@@ -419,7 +479,47 @@ public class ProductService : IProductService
         return quantities;
     }
 
-    private async Task<ProductListDto> MapToListDtoAsync(Product product, Dictionary<Guid, int> inventoryQuantities)
+    private async Task<Dictionary<Guid, string>> GetAiProfileReviewStatusesAsync(IReadOnlyList<Guid> productIds)
+    {
+        if (productIds.Count == 0)
+        {
+            return [];
+        }
+
+        var statuses = await _aiProfiles.GetAll()
+            .AsNoTracking()
+            .Where(profile => productIds.Contains(profile.ProductId))
+            .Select(profile => new { profile.ProductId, profile.ReviewStatus })
+            .ToListAsync();
+
+        return statuses.ToDictionary(
+            row => row.ProductId,
+            row => row.ReviewStatus.ToString());
+    }
+
+    private async Task<Dictionary<Guid, string>> GetCatalogClassificationReviewStatusesAsync(IReadOnlyList<Guid> productIds)
+    {
+        if (productIds.Count == 0)
+        {
+            return [];
+        }
+
+        var statuses = await _catalogClassifications.GetAll()
+            .AsNoTracking()
+            .Where(draft => productIds.Contains(draft.ProductId))
+            .Select(draft => new { draft.ProductId, draft.ReviewStatus })
+            .ToListAsync();
+
+        return statuses.ToDictionary(
+            row => row.ProductId,
+            row => row.ReviewStatus.ToString());
+    }
+
+    private async Task<ProductListDto> MapToListDtoAsync(
+        Product product,
+        Dictionary<Guid, int> inventoryQuantities,
+        IReadOnlyDictionary<Guid, string> aiReviewStatuses,
+        IReadOnlyDictionary<Guid, string> catalogClassificationStatuses)
     {
         var primaryPhoto = product.Photos?.FirstOrDefault(p => p.IsPrimary) 
             ?? product.Photos?.OrderBy(p => p.DisplayOrder).FirstOrDefault();
@@ -440,7 +540,11 @@ public class ProductService : IProductService
             CollectionName = product.Collection?.Name,
             IsActive = product.IsActive,
             AvailableQuantity = inventoryQuantities.GetValueOrDefault(product.Id, 0),
-            CreatedAt = product.CreatedAt
+            CreatedAt = product.CreatedAt,
+            AiProfileReviewStatus = aiReviewStatuses.GetValueOrDefault(product.Id),
+            JewelryPieceTypeId = product.JewelryPieceTypeId,
+            JewelryPieceTypeDisplayName = product.JewelryPieceType?.DisplayName,
+            CatalogClassificationReviewStatus = catalogClassificationStatuses.GetValueOrDefault(product.Id)
         };
     }
 
@@ -456,6 +560,8 @@ public class ProductService : IProductService
             }
         }
 
+        var classificationStatuses = await GetCatalogClassificationReviewStatusesAsync([product.Id]);
+
         return new ProductDto
         {
             Id = product.Id,
@@ -468,7 +574,10 @@ public class ProductService : IProductService
             IsActive = product.IsActive,
             CreatedAt = product.CreatedAt,
             UpdatedAt = product.UpdatedAt,
-            Photos = photoDtos
+            Photos = photoDtos,
+            JewelryPieceTypeId = product.JewelryPieceTypeId,
+            JewelryPieceTypeDisplayName = product.JewelryPieceType?.DisplayName,
+            CatalogClassificationReviewStatus = classificationStatuses.GetValueOrDefault(product.Id)
         };
     }
 

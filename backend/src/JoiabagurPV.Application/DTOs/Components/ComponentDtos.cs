@@ -1,3 +1,5 @@
+using JoiabagurPV.Domain.Enums;
+
 namespace JoiabagurPV.Application.DTOs.Components;
 
 /// <summary>
@@ -10,6 +12,7 @@ public class ComponentResponseDto
     public decimal? CostPrice { get; set; }
     public decimal? SalePrice { get; set; }
     public bool IsActive { get; set; }
+    public ProductComponentKind Kind { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
@@ -22,6 +25,7 @@ public class CreateComponentRequest
     public required string Description { get; set; }
     public decimal? CostPrice { get; set; }
     public decimal? SalePrice { get; set; }
+    public ProductComponentKind Kind { get; set; } = ProductComponentKind.Material;
 }
 
 /// <summary>
@@ -33,6 +37,7 @@ public class UpdateComponentRequest
     public decimal? CostPrice { get; set; }
     public decimal? SalePrice { get; set; }
     public bool IsActive { get; set; } = true;
+    public ProductComponentKind Kind { get; set; } = ProductComponentKind.Material;
 }
 
 /// <summary>

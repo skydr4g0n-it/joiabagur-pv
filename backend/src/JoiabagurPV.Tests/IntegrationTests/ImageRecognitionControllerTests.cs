@@ -1,5 +1,6 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Auth;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Application.DTOs.Users;
 using JoiabagurPV.API.Filters;
 using System.Net;
@@ -50,23 +51,7 @@ public class ImageRecognitionControllerTests : IAsyncLifetime
             await adminClient.PostAsJsonAsync("/api/users", createRequest);
         }
 
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2)
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"{cookieParts[0]}={cookieParts[1]}");
-            }
-        }
-
-        return authClient;
+        return await IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
     }
 
     private static async Task AssertWithdrawnAsync(HttpResponseMessage response)

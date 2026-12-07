@@ -40,6 +40,12 @@ public class ApiWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Jwt:AccessTokenExpirationMinutes", "60");
         builder.UseSetting("Jwt:RefreshTokenExpirationHours", "8");
         builder.UseSetting("Testing:SkipSwagger", "true");
+        builder.UseSetting("CatalogClassification:Enabled", "true");
+        builder.UseSetting("AiGateway:Enabled", "false");
+        builder.UseSetting("AiGateway:BaseUrl", "http://localhost:8001");
+        builder.UseSetting(
+            "AiGateway:JwtSecret",
+            "TestSecretKeyForIntegrationTestingThatIsLongEnough12345!");
         
         // Set the connection string for the test database
         builder.UseSetting("ConnectionStrings:DefaultConnection", _postgresContainer.GetConnectionString());

@@ -37,11 +37,31 @@ backend/
 
 ## Getting Started
 
-### 1. Start PostgreSQL
+### 1. Start PostgreSQL (and optional catalog AI stub)
 
 ```bash
 docker-compose up -d
 ```
+
+To run catalog enrichment locally with `STUB_MODE` (no LLM key), also start **`jpv-ai`**:
+
+```bash
+docker-compose up -d jpv-ai
+```
+
+The AI service listens on **http://localhost:8001** (container port 8000). Point the API at it in `appsettings.Development.json`:
+
+```json
+"AiGateway": {
+  "Enabled": true,
+  "BaseUrl": "http://localhost:8001",
+  "JwtSecret": "YourSuperSecretKeyThatIsAtLeast32CharactersLong!",
+  "TokenTtlSeconds": 300,
+  "EnrichTimeoutMs": 120000
+}
+```
+
+`JwtSecret` must match the `JWT_SECRET` environment variable on the `jpv-ai` container in `docker-compose.yml`.
 
 ### 2. Install Dependencies
 
@@ -313,6 +333,17 @@ On first run, a default admin user is created:
 ```bash
 cd src/JoiabagurPV.Tests
 dotnet test
+```
+
+Stop a local `dotnet run` of **JoiabagurPV.API** (port **5056** / **7169**) first if the test build fails with DLL file-lock errors.
+
+### Catalog enrichment (scoped tests)
+
+Regression for the catalog AI slice (gateway, enrich-batch, profile review, `ProductAiProfile`). Full command list and expected counts: [`openspec/changes/integrate-catalog-enrichment-minimal/qa.md`](../openspec/changes/integrate-catalog-enrichment-minimal/qa.md#automated-checks-tasks-101--enrichment-scope).
+
+```bash
+# from repository root
+dotnet test backend/src/JoiabagurPV.Tests/JoiabagurPV.Tests.csproj --filter "FullyQualifiedName~AiCatalog|FullyQualifiedName~AiGateway|FullyQualifiedName~ProductAiProfile|FullyQualifiedName~ProfileReview|FullyQualifiedName~ExposesAiProfileReviewStatus"
 ```
 
 ### Run with Coverage

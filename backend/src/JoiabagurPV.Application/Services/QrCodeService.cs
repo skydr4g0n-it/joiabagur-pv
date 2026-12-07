@@ -48,6 +48,11 @@ public class QrCodeService : Interfaces.IQrCodeService
         const int rows = 6;
 
         var items = products.ToList();
+        if (items.Count == 0)
+        {
+            return Array.Empty<byte>();
+        }
+
         var pageIndex = 0;
 
         while (pageIndex * labelsPerPage < items.Count)

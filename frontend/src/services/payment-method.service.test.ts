@@ -50,7 +50,7 @@ describe('PaymentMethodService', () => {
 
       await paymentMethodService.getPaymentMethods(true);
 
-      expect(apiClient.get).toHaveBeenCalledWith('/api/payment-methods?includeInactive=true');
+      expect(apiClient.get).toHaveBeenCalledWith('/payment-methods?includeInactive=true');
     });
   });
 

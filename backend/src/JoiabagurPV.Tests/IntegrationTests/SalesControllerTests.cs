@@ -1,4 +1,5 @@
 using FluentAssertions;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Application.DTOs.Auth;
 using JoiabagurPV.Application.DTOs.PointOfSales;
 using JoiabagurPV.Application.DTOs.Sales;
@@ -108,26 +109,8 @@ public class SalesControllerTests : IAsyncLifetime
         _operatorClient = await CreateAuthenticatedClientAsync("salesoperator", "Test123!");
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2)
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"{cookieParts[0]}={cookieParts[1]}");
-            }
-        }
-
-        return authClient;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 
     #region Create Sale Tests
 
@@ -706,7 +689,7 @@ public class SalesControllerTests : IAsyncLifetime
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var content = await response.Content.ReadAsStringAsync();
-        content.Should().Contain("Manual price editing is not allowed");
+        content.Should().Contain("no permite editar el precio manualmente");
     }
 
     [Fact]

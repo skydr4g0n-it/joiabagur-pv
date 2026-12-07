@@ -5,6 +5,7 @@
 Maintain the administrator-managed master list of components (materials, labor, fees) with 4-decimal cost and sale prices.
 
 ## Requirements
+
 ### Requirement: Component Master Table Management
 The system SHALL provide CRUD operations for a component master table that defines materials, labor, and other elements assignable to products. Only administrators can access this functionality.
 
@@ -110,3 +111,29 @@ The system SHALL provide a UI for managing the component master table, integrate
 - **THEN** the component management subsection is not visible in the Products navigation
 - **AND** direct URL access returns 403 or redirects
 
+### Requirement: Component kind classification
+
+The system SHALL store a `Kind` on each `ProductComponent` with values Material, Piedra, Cadena, and Hilo. Existing components without kind SHALL default to Material during migration unless inferable from description heuristics documented in migration notes.
+
+#### Scenario: List components includes kind
+
+- **WHEN** an administrator lists or searches components
+- **THEN** each component includes its Kind
+
+#### Scenario: Canonical auto-created component uses kind
+
+- **WHEN** classification accept auto-creates a stone master for Amatista
+- **THEN** Kind is Piedra
+- **WHEN** auto-creating Baño de oro
+- **THEN** Kind is Material
+
+### Requirement: Canonical description on auto-create
+
+When classification accept auto-creates a component, the Description SHALL be the canonical display label from vocabulary (for example “Plata”, “Baño de oro”) and SHALL satisfy the existing 35-character and uniqueness rules.
+
+#### Scenario: Auto-create respects length limit
+
+- **WHEN** vocabulary canonical is at most 35 characters
+- **THEN** auto-create succeeds
+- **WHEN** canonical would exceed 35 characters
+- **THEN** accept fails with validation error before creating master

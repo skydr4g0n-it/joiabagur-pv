@@ -199,22 +199,6 @@ public class SalesService : ISalesService
             
             try
             {
-                // SECOND stock validation (double check for concurrency safety)
-                var finalStockValidation = await _stockValidationService.ValidateStockAvailabilityAsync(
-                    request.ProductId,
-                    request.PointOfSaleId,
-                    request.Quantity);
-
-                if (!finalStockValidation.IsValid)
-                {
-                    await _unitOfWork.RollbackTransactionAsync();
-                    return new CreateSaleResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"El stock ha cambiado. Disponible: {finalStockValidation.AvailableQuantity}, solicitado: {request.Quantity}."
-                    };
-                }
-
                 // Price resolution
                 var officialPrice = product.Price;
                 decimal effectivePrice;

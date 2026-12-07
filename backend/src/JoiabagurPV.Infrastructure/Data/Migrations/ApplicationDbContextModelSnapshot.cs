@@ -22,6 +22,80 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularySynonym", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("SynonymText")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SynonymText")
+                        .IsUnique();
+
+                    b.HasIndex("TermId");
+
+                    b.ToTable("CatalogVocabularySynonyms", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularyTerm", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CanonicalCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("DisplayLabel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Domain")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Domain", "CanonicalCode")
+                        .IsUnique();
+
+                    b.ToTable("CatalogVocabularyTerms", (string)null);
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Collection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -443,6 +517,77 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.ToTable("InventoryMovements", (string)null);
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.JewelryPieceType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("JewelryPieceTypes", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.JewelryPieceTypeSynonym", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("PieceTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SynonymText")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PieceTypeId");
+
+                    b.HasIndex("SynonymText")
+                        .IsUnique();
+
+                    b.ToTable("JewelryPieceTypeSynonyms", (string)null);
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ModelMetadata", b =>
                 {
                     b.Property<Guid>("Id")
@@ -776,6 +921,9 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<Guid?>("JewelryPieceTypeId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -804,12 +952,195 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
                     b.HasIndex("IsActive");
 
+                    b.HasIndex("JewelryPieceTypeId");
+
                     b.HasIndex("Name");
 
                     b.HasIndex("SKU")
                         .IsUnique();
 
                     b.ToTable("Products", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductAiProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AiConfidence")
+                        .HasPrecision(4, 3)
+                        .HasColumnType("numeric(4,3)");
+
+                    b.Property<string>("ColorTagsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("FieldConfidenceJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("FieldSourceJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("GeneratedByModel")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("MaterialsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("OccasionTagsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PieceType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ProposedProfileJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ReviewDurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewOrigin")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SizeLabel")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StoneType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StyleTagsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.HasIndex("ReviewStatus");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("ReviewStatus", "ReviewOrigin");
+
+                    b.ToTable("ProductAiProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductCatalogClassification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChainComponentIdsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid?>("JewelryPieceTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MaterialsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProposedSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ReviewDurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewOrigin")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StonesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ThreadComponentIdsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JewelryPieceTypeId");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.HasIndex("ReviewStatus");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.ToTable("ProductCatalogClassifications", (string)null);
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductComponent", b =>
@@ -837,6 +1168,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<int>("Kind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<decimal?>("SalePrice")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
@@ -852,6 +1188,8 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("IsActive");
+
+                    b.HasIndex("Kind");
 
                     b.ToTable("ProductComponents", (string)null);
                 });
@@ -1408,6 +1746,17 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.ToTable("UserPointOfSales", (string)null);
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularySynonym", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.CatalogVocabularyTerm", "Term")
+                        .WithMany("Synonyms")
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Term");
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentTemplateItem", b =>
                 {
                     b.HasOne("JoiabagurPV.Domain.Entities.ProductComponent", "Component")
@@ -1567,6 +1916,17 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.JewelryPieceTypeSynonym", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.JewelryPieceType", "PieceType")
+                        .WithMany()
+                        .HasForeignKey("PieceTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PieceType");
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ModelTrainingJob", b =>
                 {
                     b.HasOne("JoiabagurPV.Domain.Entities.User", "InitiatedByUser")
@@ -1615,7 +1975,47 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasForeignKey("CollectionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("JoiabagurPV.Domain.Entities.JewelryPieceType", "JewelryPieceType")
+                        .WithMany()
+                        .HasForeignKey("JewelryPieceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Collection");
+
+                    b.Navigation("JewelryPieceType");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductAiProfile", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductCatalogClassification", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.JewelryPieceType", null)
+                        .WithMany()
+                        .HasForeignKey("JewelryPieceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ProductComponentAssignment", b =>
@@ -1798,6 +2198,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Navigation("PointOfSale");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularyTerm", b =>
+                {
+                    b.Navigation("Synonyms");
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Collection", b =>

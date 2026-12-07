@@ -53,19 +53,7 @@ public class EmbeddingEndpointsTests : IAsyncLifetime
             await adminClient.PostAsJsonAsync("/api/users", createRequest);
         }
 
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-        foreach (var cookie in cookies)
-        {
-            var parts = cookie.Split(';')[0].Split('=');
-            if (parts.Length == 2)
-                authClient.DefaultRequestHeaders.Add("Cookie", $"{parts[0]}={parts[1]}");
-        }
-        return authClient;
+        return await IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
     }
 
     private static async Task AssertWithdrawnAsync(HttpResponseMessage response)

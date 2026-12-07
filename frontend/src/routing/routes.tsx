@@ -21,6 +21,7 @@ export const ROUTES = {
     IMPORT: '/products/import',
     COMPONENTS: '/products/components',
     COMPONENT_TEMPLATES: '/products/component-templates',
+    CLASSIFICATION_REVIEW: '/products/classification-review',
   },
   INVENTORY: {
     ROOT: '/inventory',
@@ -62,6 +63,8 @@ export const ROUTES = {
     PRODUCTS_WITHOUT_COMPONENTS: '/reports/products-without-components',
     INVENTORY_MOVEMENT_SUMMARY: '/reports/inventory-movement-summary',
   },
+  /** @deprecated Use ROUTES.PRODUCTS.CLASSIFICATION_REVIEW */
+  PROFILE_REVIEW: '/admin/profile-review',
 } as const;
 
 /**

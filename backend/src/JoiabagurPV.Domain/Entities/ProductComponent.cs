@@ -1,3 +1,5 @@
+using JoiabagurPV.Domain.Enums;
+
 namespace JoiabagurPV.Domain.Entities;
 
 /// <summary>
@@ -26,6 +28,9 @@ public class ProductComponent : BaseEntity
     /// but existing assignments are preserved.
     /// </summary>
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Catalog role of this master component.</summary>
+    public ProductComponentKind Kind { get; set; } = ProductComponentKind.Material;
 
     /// <summary>
     /// Navigation property for product assignments using this component.

@@ -1,0 +1,76 @@
+"""Shared pytest fixtures for jbg-ai tests (slice B)."""
+
+from __future__ import annotations
+
+import socket
+import uuid
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import jwt
+import pytest
+from fastapi.testclient import TestClient
+
+from jbg_ai.api.main import create_app
+from jbg_ai.config.settings import Settings, get_settings
+from support.settings import TEST_JWT_SECRET, TOKEN_POS_ID, TOKEN_TRACE_ID, build_settings
+
+
+@pytest.fixture(autouse=True)
+def _clear_settings_cache() -> Iterator[None]:
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def minimal_settings() -> Settings:
+    return build_settings()
+
+
+@pytest.fixture
+def client(minimal_settings: Settings) -> Iterator[TestClient]:
+    with TestClient(create_app(minimal_settings)) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def issue_token() -> Callable[..., str]:
+    def _issue(
+        *,
+        secret: str = TEST_JWT_SECRET,
+        expires_in: int = 300,
+        **claims: Any,
+    ) -> str:
+        now = datetime.now(tz=UTC)
+        payload: dict[str, Any] = {
+            "user_id": "u-1",
+            "role": "Operator",
+            "pos_id": TOKEN_POS_ID,
+            "trace_id": TOKEN_TRACE_ID,
+            "iat": now,
+            "exp": now + timedelta(seconds=expires_in),
+        }
+        payload.update(claims)
+        return jwt.encode(
+            {key: value for key, value in payload.items() if value is not None},
+            secret,
+            algorithm="HS256",
+        )
+
+    return _issue
+
+
+@pytest.fixture
+def auth_headers(issue_token: Callable[..., str]) -> dict[str, str]:
+    return {"Authorization": f"Bearer {issue_token()}"}
+
+
+@pytest.fixture
+def forbid_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _fail(*_args: Any, **_kwargs: Any) -> None:
+        raise AssertionError("stub mode must not open a network connection")
+
+    monkeypatch.setattr(socket.socket, "connect", _fail)
+    monkeypatch.setattr(socket, "create_connection", _fail)

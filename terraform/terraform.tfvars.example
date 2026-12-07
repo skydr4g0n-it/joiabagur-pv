@@ -16,8 +16,14 @@ ami_id = "ami-xxxxxxxxxxxxxxxxx"
 db_password    = "CHANGE_ME_strong_password_here"
 jwt_secret_key = "CHANGE_ME_at_least_32_characters_long_random_string"
 
+# Catalog AI (slice B) — phased rollout
+# ai_gateway_enabled              = "false"   # flip to "true" after jpv-ai STUB smoke
+# ai_stub_mode                    = "true"
+# catalog_enrichment_llm_model    = "xai/grok-4.7"
+# catalog_enrichment_llm_api_key  = ""        # set in console or here before STUB_MODE=false
+
 # Optional overrides (defaults are usually fine)
-# ec2_instance_type                   = "t3.micro"
+# ec2_instance_type                   = "t3.micro"   # t3.small if dual-container OOM
 # db_instance_class                   = "db.t3.micro"
 # jwt_issuer                          = "JoiabagurPV"
 # jwt_audience                        = "JoiabagurPV"

@@ -8,7 +8,17 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Loader2, CheckCircle2, Package, AlertCircle, QrCode, Barcode } from 'lucide-react';
+import {
+  ArrowLeft,
+  Loader2,
+  CheckCircle2,
+  Package,
+  AlertCircle,
+  QrCode,
+  Barcode,
+  Sparkles,
+} from 'lucide-react';
+import { catalogClassificationService } from '@/services/catalog-classification.service';
 import { productService } from '@/services/product.service';
 import { Collection, Product } from '@/types/product.types';
 import { Button } from '@/components/ui/button';
@@ -78,6 +88,7 @@ export function ProductEditPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [isLoadingCollections, setIsLoadingCollections] = useState(true);
+  const [analyzingClassification, setAnalyzingClassification] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [qrSvg, setQrSvg] = useState<string | null>(null);
   const [code128Svg, setCode128Svg] = useState<string | null>(null);
@@ -178,6 +189,24 @@ export function ProductEditPage() {
     loadQr();
     setCode128Svg(generateCode128Svg(product.sku));
   }, [product?.sku, productId]);
+
+  const handleAnalyzeClassification = async () => {
+    if (!productId || !isAdmin) {
+      return;
+    }
+
+    setAnalyzingClassification(true);
+    try {
+      await catalogClassificationService.analyzeProduct(productId);
+      const data = await productService.getProduct(productId);
+      setProduct(data);
+      toast.success('Clasificación analizada.');
+    } catch {
+      toast.error('No se pudo analizar la clasificación.');
+    } finally {
+      setAnalyzingClassification(false);
+    }
+  };
 
   const onSubmit = async (values: UpdateProductFormValues) => {
     if (!productId || !product) {
@@ -328,6 +357,35 @@ export function ProductEditPage() {
           debes crear un nuevo producto.
         </AlertDescription>
       </Alert>
+
+      {isAdmin && product.catalogClassificationReviewStatus === 'Pending' && (
+        <Alert>
+          <AlertDescription>
+            Clasificación pendiente de revisión.{' '}
+            <Link className="font-medium underline" to={ROUTES.PRODUCTS.CLASSIFICATION_REVIEW}>
+              Ir a la cola de revisión
+            </Link>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {isAdmin && (
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={analyzingClassification}
+            onClick={handleAnalyzeClassification}
+          >
+            {analyzingClassification ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
+            )}
+            Analizar clasificación
+          </Button>
+        </div>
+      )}
 
       {/* Form */}
       <Card>

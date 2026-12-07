@@ -1,5 +1,6 @@
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.Products;
+using JoiabagurPV.Domain.Enums;
 
 namespace JoiabagurPV.Application.Interfaces;
 
@@ -31,5 +32,8 @@ public interface IProductComponentService
     /// <summary>
     /// Searches active components by description for autocomplete.
     /// </summary>
-    Task<List<ComponentResponseDto>> SearchAsync(string query, int maxResults = 20);
+    Task<List<ComponentResponseDto>> SearchAsync(
+        string query,
+        int maxResults = 20,
+        ProductComponentKind? kind = null);
 }

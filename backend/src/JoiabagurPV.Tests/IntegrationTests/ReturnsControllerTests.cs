@@ -1,4 +1,5 @@
 using FluentAssertions;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Application.DTOs.Auth;
 using JoiabagurPV.Application.DTOs.Returns;
 using JoiabagurPV.Domain.Entities;
@@ -20,6 +21,11 @@ namespace JoiabagurPV.Tests.IntegrationTests;
 [Collection(IntegrationTestCollection.Name)]
 public class ReturnsControllerTests : IAsyncLifetime
 {
+    private sealed class CreateReturnApiResponse
+    {
+        public ReturnDto ReturnData { get; set; } = null!;
+        public int NewStockQuantity { get; set; }
+    }
     private readonly ApiWebApplicationFactory _factory;
     private readonly HttpClient _client;
     private HttpClient? _adminClient;
@@ -128,26 +134,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         await mother.Context.SaveChangesAsync();
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var loginRequest = new LoginRequest { Username = username, Password = password };
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
-        loginResponse.EnsureSuccessStatusCode();
-
-        var cookies = loginResponse.Headers.GetValues("Set-Cookie").ToList();
-        var authClient = _factory.CreateClient();
-
-        foreach (var cookie in cookies)
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2)
-            {
-                authClient.DefaultRequestHeaders.Add("Cookie", $"{cookieParts[0]}={cookieParts[1]}");
-            }
-        }
-
-        return authClient;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 
     #region Get Eligible Sales Tests
 
@@ -258,13 +246,13 @@ public class ReturnsControllerTests : IAsyncLifetime
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
 
-        var result = await response.Content.ReadFromJsonAsync<CreateReturnResult>();
+        var result = await response.Content.ReadFromJsonAsync<CreateReturnApiResponse>();
         result.Should().NotBeNull();
-        result!.Success.Should().BeTrue();
-        result.Return.Should().NotBeNull();
-        result.Return!.Quantity.Should().Be(2);
-        result.Return.Category.Should().Be(ReturnCategory.Defectuoso);
-        result.Return.TotalValue.Should().Be(300.00m); // 2 * 150
+        result!.ReturnData.Should().NotBeNull();
+        result.ReturnData.Quantity.Should().Be(2);
+        result.ReturnData.Category.Should().Be(ReturnCategory.Defectuoso);
+        result.ReturnData.TotalValue.Should().Be(300.00m); // 2 * 150
+        result.NewStockQuantity.Should().Be(17);
 
         // Verify database state
         using var scope = _factory.Services.CreateScope();
@@ -272,7 +260,7 @@ public class ReturnsControllerTests : IAsyncLifetime
         
         var returnEntity = await context.Returns
             .Include(r => r.ReturnSales)
-            .FirstOrDefaultAsync(r => r.Id == result.Return.Id);
+            .FirstOrDefaultAsync(r => r.Id == result.ReturnData.Id);
         
         returnEntity.Should().NotBeNull();
         returnEntity!.Quantity.Should().Be(2);
@@ -289,7 +277,7 @@ public class ReturnsControllerTests : IAsyncLifetime
 
         // Verify inventory movement was created
         var movement = await context.InventoryMovements
-            .Where(m => m.ReturnId == result.Return.Id)
+            .Where(m => m.ReturnId == result.ReturnData.Id)
             .FirstOrDefaultAsync();
         
         movement.Should().NotBeNull();
@@ -452,8 +440,9 @@ public class ReturnsControllerTests : IAsyncLifetime
             }
         };
         var createResponse = await _operatorClient!.PostAsJsonAsync("/api/returns", createRequest);
-        var createResult = await createResponse.Content.ReadFromJsonAsync<CreateReturnResult>();
-        var returnId = createResult!.Return!.Id;
+        createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        var createResult = await createResponse.Content.ReadFromJsonAsync<CreateReturnApiResponse>();
+        var returnId = createResult!.ReturnData.Id;
 
         // Act
         var response = await _operatorClient!.GetAsync($"/api/returns/{returnId}");

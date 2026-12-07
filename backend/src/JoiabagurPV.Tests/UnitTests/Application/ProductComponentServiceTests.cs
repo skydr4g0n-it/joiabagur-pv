@@ -1,7 +1,9 @@
 using FluentAssertions;
+using Xunit;
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -21,6 +23,8 @@ public class ProductComponentServiceTests
         _uowMock = new Mock<IUnitOfWork>();
         _loggerMock = new Mock<ILogger<ProductComponentService>>();
         _sut = new ProductComponentService(_repoMock.Object, _uowMock.Object, _loggerMock.Object);
+        _repoMock.Setup(r => r.FindByDescriptionAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ProductComponent?)null);
     }
 
     #region CreateAsync
@@ -37,7 +41,24 @@ public class ProductComponentServiceTests
         result.Description.Should().Be("Oro 18k");
         result.CostPrice.Should().Be(150m);
         result.IsActive.Should().BeTrue();
+        result.Kind.Should().Be(ProductComponentKind.Material);
         _uowMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithKind_PersistsKindOnDto()
+    {
+        var request = new CreateComponentRequest
+        {
+            Description = "Turmalina",
+            Kind = ProductComponentKind.Piedra,
+        };
+
+        _repoMock.Setup(r => r.DescriptionExistsAsync(It.IsAny<string>(), It.IsAny<Guid?>())).ReturnsAsync(false);
+
+        var result = await _sut.CreateAsync(request);
+
+        result.Kind.Should().Be(ProductComponentKind.Piedra);
     }
 
     [Fact]
@@ -54,10 +75,57 @@ public class ProductComponentServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_ActiveDescription_Throws()
+    {
+        var request = new CreateComponentRequest { Description = "Oro 18k" };
+        _repoMock.Setup(r => r.FindByDescriptionAsync("Oro 18k", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ProductComponent { Description = "Oro 18k", IsActive = true });
+
+        var act = () => _sut.CreateAsync(request);
+
+        await act.Should().ThrowAsync<ArgumentException>().WithMessage("*ya existe*");
+    }
+
+    [Fact]
+    public async Task CreateAsync_InactiveDescription_ReactivatesSameId()
+    {
+        var existingId = Guid.NewGuid();
+        var existing = new ProductComponent
+        {
+            Id = existingId,
+            Description = "Plata",
+            IsActive = false,
+            Kind = ProductComponentKind.Piedra,
+        };
+        _repoMock.Setup(r => r.FindByDescriptionAsync("plata", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existing);
+        _repoMock.Setup(r => r.UpdateAsync(It.IsAny<ProductComponent>()))
+            .ReturnsAsync((ProductComponent c) => c);
+
+        var request = new CreateComponentRequest
+        {
+            Description = "plata",
+            Kind = ProductComponentKind.Material,
+            CostPrice = 10m,
+            SalePrice = 12m,
+        };
+
+        var result = await _sut.CreateAsync(request);
+
+        result.Id.Should().Be(existingId);
+        result.IsActive.Should().BeTrue();
+        result.Kind.Should().Be(ProductComponentKind.Material);
+        result.CostPrice.Should().Be(10m);
+        _uowMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+        _repoMock.Verify(r => r.AddAsync(It.IsAny<ProductComponent>()), Times.Never);
+    }
+
+    [Fact]
     public async Task CreateAsync_WithDuplicateDescription_ShouldThrow()
     {
         var request = new CreateComponentRequest { Description = "Oro 18k" };
-        _repoMock.Setup(r => r.DescriptionExistsAsync("Oro 18k", null)).ReturnsAsync(true);
+        _repoMock.Setup(r => r.FindByDescriptionAsync("Oro 18k", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ProductComponent { Description = "Oro 18k", IsActive = true });
 
         var act = () => _sut.CreateAsync(request);
 

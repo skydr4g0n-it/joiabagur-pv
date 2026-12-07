@@ -46,6 +46,13 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasIndex(p => p.CollectionId);
 
+        builder.HasIndex(p => p.JewelryPieceTypeId);
+
+        builder.HasOne(p => p.JewelryPieceType)
+            .WithMany()
+            .HasForeignKey(p => p.JewelryPieceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // Relationship with Collection
         builder.HasOne(p => p.Collection)
             .WithMany(c => c.Products)

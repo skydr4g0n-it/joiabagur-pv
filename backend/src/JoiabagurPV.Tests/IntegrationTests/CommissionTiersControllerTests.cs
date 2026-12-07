@@ -2,6 +2,7 @@ using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Auth;
 using JoiabagurPV.Application.DTOs.PointOfSales;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Tests.TestHelpers;
 using JoiabagurPV.Tests.TestHelpers.Mothers;
 using System.Net;
 using System.Net.Http.Json;
@@ -52,21 +53,8 @@ public class CommissionTiersControllerTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password)
-    {
-        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest { Username = username, Password = password });
-        loginResponse.EnsureSuccessStatusCode();
-
-        var authClient = _factory.CreateClient();
-        foreach (var cookie in loginResponse.Headers.GetValues("Set-Cookie"))
-        {
-            var cookieParts = cookie.Split(';')[0].Split('=');
-            if (cookieParts.Length == 2 && cookieParts[0] == "access_token")
-                authClient.DefaultRequestHeaders.Add("Cookie", $"access_token={cookieParts[1]}");
-        }
-
-        return authClient;
-    }
+    private Task<HttpClient> CreateAuthenticatedClientAsync(string username, string password) =>
+        IntegrationTestAuth.CreateAuthenticatedClientAsync(_factory, username, password);
 
     [Fact]
     public async Task PutCommissionTiers_AsAdmin_ValidRanges_Returns200()

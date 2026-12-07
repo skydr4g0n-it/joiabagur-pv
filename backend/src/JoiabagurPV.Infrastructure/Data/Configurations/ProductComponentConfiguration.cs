@@ -1,4 +1,5 @@
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -32,7 +33,14 @@ public class ProductComponentConfiguration : IEntityTypeConfiguration<ProductCom
             .IsRequired()
             .HasDefaultValue(true);
 
+        builder.Property(c => c.Kind)
+            .IsRequired()
+            .HasConversion<int>()
+            .HasDefaultValue(ProductComponentKind.Material);
+
         builder.HasIndex(c => c.IsActive);
+
+        builder.HasIndex(c => c.Kind);
 
         // Relationships configured on the dependent side (Assignment, TemplateItem)
     }

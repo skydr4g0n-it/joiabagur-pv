@@ -71,13 +71,19 @@ describe('AuthService', () => {
 
   describe('refresh', () => {
     it('should return true on successful refresh', async () => {
-      vi.mocked(apiClient.post).mockResolvedValueOnce({ data: { message: 'Token refreshed' } });
+      vi.mocked(apiClient.post).mockResolvedValueOnce({
+        data: {
+          message: 'Token refreshed',
+          accessToken: 'new-access',
+          refreshToken: 'new-refresh',
+        },
+      });
 
       const result = await authService.refresh();
 
       expect(apiClient.post).toHaveBeenCalledWith(
         '/auth/refresh',
-        null,
+        { refreshToken: null },
         { withCredentials: true }
       );
       expect(result).toBe(true);

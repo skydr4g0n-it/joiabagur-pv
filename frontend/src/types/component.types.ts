@@ -12,6 +12,7 @@ export interface ProductComponent {
   costPrice: number | null;
   salePrice: number | null;
   isActive: boolean;
+  kind: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -36,6 +37,7 @@ export interface CreateComponentRequest {
   description: string;
   costPrice?: number | null;
   salePrice?: number | null;
+  kind?: number;
 }
 
 /**
@@ -46,6 +48,7 @@ export interface UpdateComponentRequest {
   costPrice?: number | null;
   salePrice?: number | null;
   isActive: boolean;
+  kind?: number;
 }
 
 /**

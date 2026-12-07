@@ -4,11 +4,12 @@
  */
 
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { componentService } from '@/services/component.service';
 import type { ProductComponent } from '@/types/component.types';
+import { PRODUCT_COMPONENT_KIND, PRODUCT_COMPONENT_KIND_LABEL } from '@/types/catalog-classification.types';
 import {
   Dialog,
   DialogContent,
@@ -19,13 +20,35 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { toast } from 'sonner';
+
+const kindValues = [
+  PRODUCT_COMPONENT_KIND.Material,
+  PRODUCT_COMPONENT_KIND.Piedra,
+  PRODUCT_COMPONENT_KIND.Cadena,
+  PRODUCT_COMPONENT_KIND.Hilo,
+  PRODUCT_COMPONENT_KIND.Otros,
+] as const;
 
 const componentSchema = z.object({
   description: z
     .string()
     .min(1, 'La descripción es obligatoria')
     .max(35, 'Máximo 35 caracteres'),
+  kind: z.union([
+    z.literal(PRODUCT_COMPONENT_KIND.Material),
+    z.literal(PRODUCT_COMPONENT_KIND.Piedra),
+    z.literal(PRODUCT_COMPONENT_KIND.Cadena),
+    z.literal(PRODUCT_COMPONENT_KIND.Hilo),
+    z.literal(PRODUCT_COMPONENT_KIND.Otros),
+  ]),
   costPrice: z
     .union([z.number().min(0, 'Debe ser >= 0'), z.nan(), z.null()])
     .optional()
@@ -53,11 +76,13 @@ export function ComponentFormDialog({ open, onClose, component }: ComponentFormD
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ComponentFormValues>({
     resolver: zodResolver(componentSchema),
     defaultValues: {
       description: '',
+      kind: PRODUCT_COMPONENT_KIND.Material,
       costPrice: null,
       salePrice: null,
     },
@@ -67,6 +92,7 @@ export function ComponentFormDialog({ open, onClose, component }: ComponentFormD
     if (open) {
       reset({
         description: component?.description ?? '',
+        kind: (component?.kind as ComponentFormValues['kind']) ?? PRODUCT_COMPONENT_KIND.Material,
         costPrice: component?.costPrice ?? null,
         salePrice: component?.salePrice ?? null,
       });
@@ -78,6 +104,7 @@ export function ComponentFormDialog({ open, onClose, component }: ComponentFormD
       if (isEditing) {
         await componentService.updateComponent(component!.id, {
           description: data.description,
+          kind: data.kind,
           costPrice: data.costPrice,
           salePrice: data.salePrice,
           isActive: component!.isActive,
@@ -86,14 +113,16 @@ export function ComponentFormDialog({ open, onClose, component }: ComponentFormD
       } else {
         await componentService.createComponent({
           description: data.description,
+          kind: data.kind,
           costPrice: data.costPrice,
           salePrice: data.salePrice,
         });
         toast.success('Componente creado correctamente');
       }
       onClose(true);
-    } catch (error: any) {
-      toast.error(error?.message || 'Error al guardar el componente');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Error al guardar el componente';
+      toast.error(message);
     }
   };
 
@@ -117,6 +146,34 @@ export function ComponentFormDialog({ open, onClose, component }: ComponentFormD
             />
             {errors.description && (
               <p className="text-sm text-destructive">{errors.description.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="kind">Tipo *</Label>
+            <Controller
+              name="kind"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={String(field.value)}
+                  onValueChange={(value) => field.onChange(Number(value))}
+                >
+                  <SelectTrigger id="kind">
+                    <SelectValue placeholder="Seleccionar tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {kindValues.map((value) => (
+                      <SelectItem key={value} value={String(value)}>
+                        {PRODUCT_COMPONENT_KIND_LABEL[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.kind && (
+              <p className="text-sm text-destructive">{errors.kind.message}</p>
             )}
           </div>
 

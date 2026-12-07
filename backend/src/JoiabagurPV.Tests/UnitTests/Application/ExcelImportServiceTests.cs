@@ -50,6 +50,13 @@ public class ExcelImportServiceTests
             ("JOY-002", "Silver Necklace", "Elegant silver necklace", 199.99m, "Summer")
         });
 
+        _productRepositoryMock
+            .Setup(x => x.GetBySkusAsync(It.IsAny<List<string>>()))
+            .ReturnsAsync(new Dictionary<string, Product>(StringComparer.OrdinalIgnoreCase));
+        _collectionRepositoryMock
+            .Setup(x => x.GetByNamesAsync(It.IsAny<List<string>>()))
+            .ReturnsAsync(new Dictionary<string, Collection>(StringComparer.OrdinalIgnoreCase));
+
         // Act
         var result = await _sut.ValidateAsync(stream);
 

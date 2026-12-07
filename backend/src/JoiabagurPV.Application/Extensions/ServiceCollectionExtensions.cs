@@ -1,7 +1,9 @@
 using FluentValidation;
+using JoiabagurPV.Application.Configuration;
 using JoiabagurPV.Application.GiftCards;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Application.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JoiabagurPV.Application.Extensions;
@@ -16,8 +18,11 @@ public static class ServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The service collection with application services added.</returns>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(configuration);
         // Register validators from the assembly
         services.AddValidatorsFromAssembly(typeof(ServiceCollectionExtensions).Assembly);
 
@@ -83,8 +88,41 @@ public static class ServiceCollectionExtensions
         // Register QR code services
         services.AddScoped<IQrCodeService, QrCodeService>();
 
+        services.AddCatalogAi();
+        services.AddCatalogClassification(configuration);
+
         // Register background services
         services.AddHostedService<ModelTrainingBackgroundService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Binds and validates profile review policy thresholds.
+    /// </summary>
+    public static IServiceCollection AddProfileReview(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services
+            .AddOptions<ProfileReviewOptions>()
+            .Bind(configuration.GetSection(ProfileReviewOptions.SectionName))
+            .Validate(
+                o => o.TagAutoApproveThreshold is >= 0 and <= 1,
+                $"{ProfileReviewOptions.SectionName}:TagAutoApproveThreshold must be between 0 and 1.")
+            .Validate(
+                o => o.MinimumFieldConfidence is >= 0 and <= 1,
+                $"{ProfileReviewOptions.SectionName}:MinimumFieldConfidence must be between 0 and 1.")
+            .Validate(
+                o => !string.IsNullOrWhiteSpace(o.SamplingSeed),
+                $"{ProfileReviewOptions.SectionName}:SamplingSeed must not be empty.")
+            .Validate(
+                o => o.QuotaPerStratum > 0,
+                $"{ProfileReviewOptions.SectionName}:QuotaPerStratum must be greater than zero.")
+            .ValidateOnStart();
 
         return services;
     }

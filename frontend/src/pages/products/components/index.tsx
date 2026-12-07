@@ -13,6 +13,7 @@ import {
 import { Plus, Pencil, MoreHorizontal, CheckCircle2, XCircle, Power } from 'lucide-react';
 import { componentService } from '@/services/component.service';
 import type { ProductComponent, ComponentQueryParams } from '@/types/component.types';
+import { PRODUCT_COMPONENT_KIND_LABEL, type ProductComponentKindCode } from '@/types/catalog-classification.types';
 import { DataGrid, DataGridContainer } from '@/components/ui/data-grid';
 import { DataGridTable } from '@/components/ui/data-grid-table';
 import { DataGridPagination } from '@/components/ui/data-grid-pagination';
@@ -119,6 +120,15 @@ export function ComponentListPage() {
         ),
         size: 250,
         meta: { skeleton: <Skeleton className="h-4 w-32" /> },
+      }),
+      columnHelper.accessor('kind', {
+        header: () => 'Tipo',
+        cell: (info) => {
+          const kind = info.getValue() as ProductComponentKindCode;
+          return PRODUCT_COMPONENT_KIND_LABEL[kind] ?? String(kind);
+        },
+        size: 120,
+        meta: { skeleton: <Skeleton className="h-4 w-16" /> },
       }),
       columnHelper.accessor('costPrice', {
         header: () => 'Precio Coste',

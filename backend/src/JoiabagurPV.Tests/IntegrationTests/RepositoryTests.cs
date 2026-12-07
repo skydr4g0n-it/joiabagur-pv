@@ -1,7 +1,6 @@
 using FluentAssertions;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Interfaces.Repositories;
-using JoiabagurPV.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -20,22 +19,21 @@ public class RepositoryTests
         _fixture = fixture;
     }
 
+  private static Collection NewCollection(string name) => new() { Name = name };
+
     [Fact]
     public async Task Repository_ShouldAddAndRetrieveEntity()
     {
-        // Arrange
         using var scope = _fixture.ScopeFactory.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IRepository<TestEntity>>();
+        var repository = scope.ServiceProvider.GetRequiredService<IRepository<Collection>>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var entity = TestDataGenerator.CreateBaseEntity() as TestEntity ?? new TestEntity();
+        var entity = NewCollection("Repo Test Collection");
 
-        // Act
         var addedEntity = await repository.AddAsync(entity);
         await unitOfWork.SaveChangesAsync();
 
         var retrievedEntity = await repository.GetByIdAsync(addedEntity.Id);
 
-        // Assert
         retrievedEntity.Should().NotBeNull();
         retrievedEntity!.Id.Should().Be(addedEntity.Id);
         retrievedEntity.CreatedAt.Should().Be(addedEntity.CreatedAt);
@@ -44,70 +42,59 @@ public class RepositoryTests
     [Fact]
     public async Task Repository_ShouldUpdateEntity()
     {
-        // Arrange
         using var scope = _fixture.ScopeFactory.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IRepository<TestEntity>>();
+        var repository = scope.ServiceProvider.GetRequiredService<IRepository<Collection>>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var entity = TestDataGenerator.CreateBaseEntity() as TestEntity ?? new TestEntity();
+        var entity = NewCollection("Repo Update Collection");
 
         var addedEntity = await repository.AddAsync(entity);
         await unitOfWork.SaveChangesAsync();
 
-        // Act
-        var updatedEntity = await repository.UpdateAsync(addedEntity);
+        addedEntity.Name = "Repo Updated Name";
+        await repository.UpdateAsync(addedEntity);
         await unitOfWork.SaveChangesAsync();
 
         var retrievedEntity = await repository.GetByIdAsync(addedEntity.Id);
 
-        // Assert
         retrievedEntity.Should().NotBeNull();
-        retrievedEntity!.UpdatedAt.Should().BeAfter(retrievedEntity.CreatedAt);
+        retrievedEntity!.Name.Should().Be("Repo Updated Name");
+        retrievedEntity.UpdatedAt!.Should().BeAfter(retrievedEntity.CreatedAt);
     }
 
     [Fact]
     public async Task Repository_ShouldDeleteEntity()
     {
-        // Arrange
         using var scope = _fixture.ScopeFactory.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IRepository<TestEntity>>();
+        var repository = scope.ServiceProvider.GetRequiredService<IRepository<Collection>>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var entity = TestDataGenerator.CreateBaseEntity() as TestEntity ?? new TestEntity();
+        var entity = NewCollection("Repo Delete Collection");
 
         var addedEntity = await repository.AddAsync(entity);
         await unitOfWork.SaveChangesAsync();
 
-        // Act
         var deleted = await repository.DeleteAsync(addedEntity.Id);
         await unitOfWork.SaveChangesAsync();
 
-        var retrievedEntity = await repository.GetByIdAsync(addedEntity.Id);
-
-        // Assert
         deleted.Should().BeTrue();
+        var retrievedEntity = await repository.GetByIdAsync(addedEntity.Id);
         retrievedEntity.Should().BeNull();
     }
 
     [Fact]
     public async Task Repository_ShouldCheckEntityExistence()
     {
-        // Arrange
         using var scope = _fixture.ScopeFactory.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IRepository<TestEntity>>();
+        var repository = scope.ServiceProvider.GetRequiredService<IRepository<Collection>>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var entity = TestDataGenerator.CreateBaseEntity() as TestEntity ?? new TestEntity();
+        var entity = NewCollection("Repo Exists Collection");
 
         var addedEntity = await repository.AddAsync(entity);
         await unitOfWork.SaveChangesAsync();
 
-        // Act & Assert
-        (await repository.ExistsAsync(addedEntity.Id)).Should().BeTrue();
-        (await repository.ExistsAsync(Guid.NewGuid())).Should().BeFalse();
-    }
-}
+        var exists = await repository.ExistsAsync(addedEntity.Id);
+        exists.Should().BeTrue();
 
-/// <summary>
-/// Concrete implementation of BaseEntity for testing.
-/// </summary>
-internal class TestEntity : BaseEntity
-{
+        var missing = await repository.ExistsAsync(Guid.NewGuid());
+        missing.Should().BeFalse();
+    }
 }
