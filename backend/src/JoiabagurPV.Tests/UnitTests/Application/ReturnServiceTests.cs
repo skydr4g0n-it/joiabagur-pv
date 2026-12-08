@@ -58,7 +58,8 @@ public class ReturnServiceTests
             _fileStorageServiceMock.Object,
             _unitOfWorkMock.Object,
             _dashboardServiceMock.Object,
-            _giftCardRepositoryMock.Object);
+            _giftCardRepositoryMock.Object,
+            Mock.Of<IComponentInventoryService>());
     }
 
     #region CreateReturn Validation Tests

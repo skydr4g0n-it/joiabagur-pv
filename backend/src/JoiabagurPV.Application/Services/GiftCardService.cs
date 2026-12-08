@@ -1,3 +1,4 @@
+using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.GiftCards;
 using JoiabagurPV.Application.GiftCards;
 using JoiabagurPV.Domain.GiftCards;
@@ -27,6 +28,7 @@ public class GiftCardService : IGiftCardService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDashboardService _dashboardService;
     private readonly GiftCardCodeGenerator _codeGenerator;
+    private readonly IComponentInventoryService _componentInventoryService;
 
     private const int ExchangeWindowDays = 30;
 
@@ -43,7 +45,8 @@ public class GiftCardService : IGiftCardService
         IStockValidationService stockValidationService,
         IUnitOfWork unitOfWork,
         IDashboardService dashboardService,
-        GiftCardCodeGenerator codeGenerator)
+        GiftCardCodeGenerator codeGenerator,
+        IComponentInventoryService componentInventoryService)
     {
         _giftCardRepository = giftCardRepository;
         _saleRepository = saleRepository;
@@ -58,6 +61,7 @@ public class GiftCardService : IGiftCardService
         _unitOfWork = unitOfWork;
         _dashboardService = dashboardService;
         _codeGenerator = codeGenerator;
+        _componentInventoryService = componentInventoryService;
     }
 
     public async Task<IssueGiftCardResult> IssueAsync(
@@ -346,7 +350,11 @@ public class GiftCardService : IGiftCardService
             returnSales.Add((sale, line.Quantity));
         }
 
-        var newProducts = new List<(Product Product, int Quantity)>();
+        var exchangePos = await _pointOfSaleRepository.GetByIdAsync(request.PointOfSaleId);
+        if (exchangePos == null)
+            return new ExchangeGiftCardResult { Success = false, ErrorMessage = "Punto de venta no encontrado." };
+
+        var newProducts = new List<(Product Product, int Quantity, SaleComponentPlan Plan)>();
         foreach (var np in request.NewProducts)
         {
             var product = await _productRepository.GetByIdAsync(np.ProductId);
@@ -363,11 +371,20 @@ public class GiftCardService : IGiftCardService
             if (!stock.IsValid)
                 return new ExchangeGiftCardResult { Success = false, ErrorMessage = stock.ErrorMessage ?? "Stock insuficiente." };
 
-            newProducts.Add((product, np.Quantity));
+            try
+            {
+                var plan = await _componentInventoryService.PlanSaleAsync(
+                    product, exchangePos, np.ComponentId, np.DeclinedFinding, null);
+                newProducts.Add((product, np.Quantity, plan));
+            }
+            catch (ArgumentException ex)
+            {
+                return new ExchangeGiftCardResult { Success = false, ErrorMessage = ex.Message };
+            }
         }
 
         var returnedTotal = returnSales.Sum(r => r.Sale.Price * r.Quantity);
-        var newTotal = newProducts.Sum(p => p.Product.Price * p.Quantity);
+        var newTotal = newProducts.Sum(p => p.Plan.Price * p.Quantity);
         var now = DateTime.UtcNow;
         var bulkId = Guid.NewGuid();
         var newSaleIds = new List<Guid>();
@@ -429,12 +446,27 @@ public class GiftCardService : IGiftCardService
                     return new ExchangeGiftCardResult { Success = false, ErrorMessage = movement.ErrorMessage };
                 }
 
+                foreach (var (sale, qty) in group)
+                {
+                    if (!sale.ComponentId.HasValue)
+                    {
+                        continue;
+                    }
+
+                    await _componentInventoryService.RestoreForReturnAsync(
+                        sale.ComponentId.Value,
+                        request.PointOfSaleId,
+                        returnEntity.Id,
+                        qty,
+                        userId);
+                }
+
                 returnIds.Add(returnEntity.Id);
             }
 
             var remainder = await _giftCardRepository.GetAccountedRemainderAsync(card.Id);
             var lineStates = newProducts
-                .Select((p, i) => new GiftCardAllocationLineState(i, p.Product.Price * p.Quantity, p.Product.Price * p.Quantity))
+                .Select((p, i) => new GiftCardAllocationLineState(i, p.Plan.Price * p.Quantity, p.Plan.Price * p.Quantity))
                 .ToList();
 
             var (applies, _) = GiftCardAllocation.Allocate(
@@ -448,15 +480,19 @@ public class GiftCardService : IGiftCardService
             decimal newlyApplied = 0m;
             for (var i = 0; i < newProducts.Count; i++)
             {
-                var (product, qty) = newProducts[i];
+                var (product, qty, plan) = newProducts[i];
                 var sale = new Sale
                 {
                     ProductId = product.Id,
                     PointOfSaleId = request.PointOfSaleId,
                     UserId = userId,
                     PaymentMethodId = request.PaymentMethodId,
-                    Price = product.Price,
+                    Price = plan.Price,
                     Quantity = qty,
+                    ComponentId = plan.ComponentId,
+                    ComponentPriceDelta = plan.ComponentPriceDelta,
+                    PriceWasOverridden = plan.PriceWasOverridden,
+                    OriginalProductPrice = plan.OriginalProductPrice,
                     BulkOperationId = bulkId,
                     SaleDate = now
                 };
@@ -468,6 +504,17 @@ public class GiftCardService : IGiftCardService
                 {
                     await _unitOfWork.RollbackTransactionAsync();
                     return new ExchangeGiftCardResult { Success = false, ErrorMessage = movement.ErrorMessage };
+                }
+
+                if (plan.DecrementComponent && plan.ComponentId.HasValue)
+                {
+                    var componentError = await _componentInventoryService.DecrementForSaleAsync(
+                        plan.ComponentId.Value, request.PointOfSaleId, sale.Id, qty, userId);
+                    if (componentError != null)
+                    {
+                        await _unitOfWork.RollbackTransactionAsync();
+                        return new ExchangeGiftCardResult { Success = false, ErrorMessage = componentError };
+                    }
                 }
 
                 var applyAmount = applyByLine.GetValueOrDefault(i, 0m);

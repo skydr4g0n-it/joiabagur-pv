@@ -45,7 +45,7 @@ The system SHALL allow administrators to assign components to products with quan
 - **AND** already-deactivated components that are assigned to the product remain visible in the assignment list
 
 ### Requirement: Component Assignment Real-Time Totals
-The system SHALL calculate and display TotalCostPrice and TotalSalePrice in real-time based on component assignments: TotalCostPrice = SUM(CostPrice * Quantity), TotalSalePrice = SUM(SalePrice * Quantity).
+The system SHALL calculate and display TotalCostPrice and TotalSalePrice in real-time based on component assignments: TotalCostPrice = SUM(CostPrice * Quantity), TotalSalePrice = SUM(SalePrice * Quantity). Assignments whose component kind is Hilo, Cadena, or Aros SHALL be excluded from both sums.
 
 #### Scenario: Calculate totals with multiple components
 - **WHEN** a product has components: Oro (qty 3, cost 150, sale 200) and Trabajo (qty 1, cost 50, sale 50)
@@ -56,6 +56,13 @@ The system SHALL calculate and display TotalCostPrice and TotalSalePrice in real
 #### Scenario: Totals with no components
 - **WHEN** a product has no component assignments
 - **THEN** totals are not displayed or shown as 0
+
+#### Scenario: Thread, chain, and aros do not change the suggested total
+- **GIVEN** a product whose other assignments sum to TotalSalePrice 100 and TotalCostPrice 40
+- **AND** a Cadena assignment and an Aros assignment, each with quantity 1, cost 10, and sale 80
+- **WHEN** the totals are calculated
+- **THEN** TotalSalePrice remains 100
+- **AND** TotalCostPrice remains 40
 
 ### Requirement: Component Assignment Ordering
 The system SHALL support drag-and-drop reordering of component assignments within a product. The order is persisted via a DisplayOrder field.
@@ -189,17 +196,77 @@ The system SHALL display a warning when the product's official price (Product.Pr
 - **WHEN** TotalSalePrice = 0 (e.g., all components have SalePrice 0)
 - **THEN** no deviation warning is shown (avoids division by zero)
 
-### Requirement: Classification accept adds assignments only
+### Requirement: Classification accept matches selected components
 
-When an administrator accepts a catalog classification review, the system SHALL insert new `ProductComponentAssignment` rows for each resolved component that is not already assigned. The system SHALL NOT delete or update existing assignments from that accept operation.
+When an administrator accepts a catalog classification review, the system SHALL make assignments of kinds Material, Piedra, Cadena, and Hilo match the selected component ids. It SHALL insert missing rows, delete unselected rows of those kinds, and leave Otros unchanged.
 
 #### Scenario: New assignment from classification
 
 - **WHEN** accept resolves material Plata and Plata is not yet assigned to the product
 - **THEN** a new assignment is created with quantity 1
-- **AND** prices follow the same rules as manual add (master pre-fill when present)
+- **AND** prices follow the same rules as manual add (master pre-fill when present, otherwise 0)
 
 #### Scenario: No change to existing assignment
 
-- **WHEN** Plata is already assigned with custom override prices
+- **WHEN** Plata is already assigned with custom override prices and Plata remains selected
 - **THEN** accept does not change quantity or prices of that assignment
+
+#### Scenario: Cleared classification assignment is removed
+
+- **GIVEN** Oro is assigned and is not in the accepted selection
+- **AND** a component with kind Otros is assigned to the same product
+- **WHEN** the administrator accepts
+- **THEN** the Oro assignment is deleted
+- **AND** the Otros assignment is unchanged
+
+### Requirement: Default thread or chain
+The system SHALL let an administrator mark at most one default component on a product. A pulsera accepts only an assigned Hilo, a colgante only an assigned Cadena, and a pendientes only an assigned Aros. Any other piece type SHALL NOT store a default.
+
+#### Scenario: Mark the default thread on a bracelet
+- **GIVEN** an authenticated administrator
+- **AND** a product whose piece type is pulsera
+- **AND** two assigned components of kind Hilo
+- **WHEN** the administrator marks one of them as the default
+- **THEN** that assignment is the default
+- **AND** the other Hilo assignment is not the default
+
+#### Scenario: Reject a chain as the default of a bracelet
+- **GIVEN** a product whose piece type is pulsera
+- **AND** an assigned component of kind Cadena
+- **WHEN** an administrator marks that Cadena as the default
+- **THEN** the system rejects the save
+- **AND** the product has no default
+
+#### Scenario: Mark the default aros on earrings
+- **GIVEN** a product whose piece type is pendientes
+- **AND** two assigned components of kind Aros
+- **WHEN** the administrator marks one of them as the default
+- **THEN** that assignment is the default
+- **AND** the other Aros assignment is not the default
+
+#### Scenario: Other piece types have no default
+- **GIVEN** a product whose piece type is anillo
+- **AND** an assigned component of kind Hilo
+- **WHEN** an administrator marks that Hilo as the default
+- **THEN** the system rejects the save
+
+#### Scenario: Removing the default assignment clears it
+- **GIVEN** a pulsera whose default is an assigned Hilo
+- **WHEN** an administrator removes that assignment
+- **THEN** the product has no default thread
+
+### Requirement: Default finding from classification review
+The classification review screen SHALL offer Aros as a tag picker of active components of that kind, the same way it offers Cadena and Hilo. On accept, the first id in the matching list SHALL be the product default: Hilo for pulsera, Cadena for colgante, and Aros for pendientes. The system SHALL NOT create an Aros component from free text.
+
+#### Scenario: First aros on earrings becomes the default
+- **GIVEN** a product whose piece type is pendientes
+- **AND** the review list of Aros is short aros, then long aros
+- **WHEN** an administrator accepts the classification
+- **THEN** the short aros assignment is the default
+- **AND** the long aros assignment is not the default
+
+#### Scenario: Aros are rejected on a ring
+- **GIVEN** a product whose piece type is anillo
+- **WHEN** an administrator accepts a classification that includes an Aros component
+- **THEN** the system rejects the accept
+- **AND** no Aros assignment is stored

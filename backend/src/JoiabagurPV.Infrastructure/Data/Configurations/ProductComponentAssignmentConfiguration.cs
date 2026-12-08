@@ -35,6 +35,10 @@ public class ProductComponentAssignmentConfiguration : IEntityTypeConfiguration<
             .IsRequired()
             .HasDefaultValue(0);
 
+        builder.Property(a => a.IsDefault)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.HasIndex(a => a.ProductId);
         builder.HasIndex(a => a.ComponentId);
 

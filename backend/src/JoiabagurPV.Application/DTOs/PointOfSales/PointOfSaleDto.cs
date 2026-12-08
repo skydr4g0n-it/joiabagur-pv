@@ -51,6 +51,11 @@ public class PointOfSaleDto
     public bool AllowAdminSale { get; set; }
 
     /// <summary>
+    /// Whether the sale screen offers a finding choice.
+    /// </summary>
+    public bool AllowComponentSelection { get; set; }
+
+    /// <summary>
     /// When the point of sale was created.
     /// </summary>
     public DateTime CreatedAt { get; set; }

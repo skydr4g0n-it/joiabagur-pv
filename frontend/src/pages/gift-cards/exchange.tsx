@@ -23,6 +23,20 @@ import { giftCardService } from '@/services/gift-card.service';
 import { productService } from '@/services/product.service';
 import { paymentMethodService } from '@/services/payment-method.service';
 import { formatCurrency } from '@/lib/format-currency';
+import {
+  checkoutBlockedByFinding,
+  findingSelectorVisible,
+  initialFindingChoice,
+  pieceTypeCodeFromProduct,
+  resolveFindingPrice,
+  saleComponentPayload,
+  type FindingChoice,
+  type FindingOption,
+} from '@/lib/finding-price';
+import { FindingChoiceField } from '@/components/sales/finding-choice';
+import { componentService } from '@/services/component.service';
+import { componentInventoryService } from '@/services/component-inventory.service';
+import { pointOfSaleService } from '@/services/point-of-sale.service';
 import { getImageUrl } from '@/lib/image-url';
 import { ROUTES } from '@/routing/routes';
 import type { GiftCardDetail } from '@/types/gift-card.types';
@@ -47,6 +61,10 @@ export function GiftCardExchangePage() {
   const [paymentMethodId, setPaymentMethodId] = useState('');
   const [paymentMethods, setPaymentMethods] = useState<{ id: string; name: string }[]>([]);
   const [cashDuePreview, setCashDuePreview] = useState<number | null>(null);
+  const [selectionEnabled, setSelectionEnabled] = useState(false);
+  const [findingOptions, setFindingOptions] = useState<FindingOption[]>([]);
+  const [defaultFindingId, setDefaultFindingId] = useState<string | null>(null);
+  const [findingChoice, setFindingChoice] = useState<FindingChoice | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -77,6 +95,14 @@ export function GiftCardExchangePage() {
         ),
       )
       .catch(() => setPaymentMethods([]));
+    pointOfSaleService
+      .getPointsOfSale()
+      .then((list) =>
+        setSelectionEnabled(
+          list.find((pos) => pos.id === card.pointOfSaleId)?.allowComponentSelection ?? false,
+        ),
+      )
+      .catch(() => setSelectionEnabled(false));
   }, [card]);
 
   const selectedLink = useMemo(
@@ -124,6 +150,54 @@ export function GiftCardExchangePage() {
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      if (!replacementProduct || !card) return;
+      try {
+        const piece = pieceTypeCodeFromProduct(replacementProduct);
+        const kind = piece === 'pulsera' ? 4 : piece === 'colgante' ? 3 : piece === 'pendientes' ? 6 : null;
+        const [assignments, inventory] = await Promise.all([
+          componentService.getProductComponents(replacementProduct.id),
+          componentInventoryService.list(card.pointOfSaleId),
+        ]);
+        if (cancelled) return;
+        const quantities = new Map(inventory.items.map((row) => [row.componentId, row.quantity]));
+        const matching = kind == null ? [] : assignments.filter((item) => item.kind === kind);
+        const options = matching.map((item) => ({
+          id: item.componentId,
+          description: item.componentDescription,
+          salePrice: item.masterSalePrice,
+          quantity: quantities.get(item.componentId) ?? 0,
+        }));
+        const defaultId = matching.find((item) => item.isDefault)?.componentId ?? null;
+        setFindingOptions(options);
+        setDefaultFindingId(defaultId);
+        setFindingChoice(initialFindingChoice(options, defaultId));
+      } catch {
+        if (!cancelled) setFindingOptions([]);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [replacementProduct, card]);
+
+  const pieceCode = pieceTypeCodeFromProduct(replacementProduct);
+  const selectorVisible = findingSelectorVisible(selectionEnabled, findingOptions);
+  const selectedFinding = findingOptions.find((option) => option.id === findingChoice?.componentId);
+  const defaultFinding = findingOptions.find((option) => option.id === defaultFindingId);
+  const exchangePrice = replacementProduct
+    ? resolveFindingPrice({
+        officialPrice: replacementProduct.price,
+        defaultSalePrice: defaultFinding?.salePrice ?? null,
+        selectedSalePrice: findingChoice?.declinedFinding ? null : selectedFinding?.salePrice ?? null,
+        declinedFinding: findingChoice?.declinedFinding ?? false,
+        selectionEnabled: selectorVisible,
+      })
+    : 0;
+
   const handleSubmit = async () => {
     if (!id || !card || !selectedSaleId || !replacementProduct || !paymentMethodId) {
       toast.error('Completa todos los campos');
@@ -138,7 +212,13 @@ export function GiftCardExchangePage() {
           paymentMethodId,
           returnCategory: category,
           returnLines: [{ saleId: selectedSaleId, quantity: 1 }],
-          newProducts: [{ productId: replacementProduct.id, quantity: 1 }],
+          newProducts: [
+            {
+              productId: replacementProduct.id,
+              quantity: 1,
+              ...saleComponentPayload(selectionEnabled, selectorVisible, findingChoice),
+            },
+          ],
         },
         globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-exchange`,
       );
@@ -280,13 +360,23 @@ export function GiftCardExchangePage() {
             )}
           </div>
           {replacementProduct && (
-            <p className="text-sm">
-              {replacementProduct.name} — {formatCurrency(replacementProduct.price)}
-            </p>
+            <div className="space-y-2">
+              <p className="text-sm">
+                {replacementProduct.name} — {formatCurrency(exchangePrice)}
+              </p>
+              <FindingChoiceField
+                pieceTypeCode={pieceCode}
+                selectionEnabled={selectionEnabled}
+                options={findingOptions}
+                choice={findingChoice}
+                onChange={setFindingChoice}
+              />
+            </div>
           )}
-          {cashDuePreview != null && (
+          {replacementProduct && selectedLink && (
             <p className="text-sm font-medium text-primary">
-              Importe en efectivo estimado: {formatCurrency(cashDuePreview)}
+              Importe en efectivo estimado:{' '}
+              {formatCurrency(Math.max(0, exchangePrice - selectedLink.coverageAmount))}
             </p>
           )}
           <div className="space-y-2">
@@ -304,7 +394,20 @@ export function GiftCardExchangePage() {
               </SelectContent>
             </Select>
           </div>
-          <Button className="w-full" disabled={submitting} onClick={handleSubmit}>
+          <Button
+            className="w-full"
+            disabled={
+              submitting ||
+              checkoutBlockedByFinding({
+                selectionEnabled,
+                options: findingOptions,
+                defaultId: defaultFindingId,
+                choice: findingChoice,
+                requested: 1,
+              })
+            }
+            onClick={handleSubmit}
+          >
             {submitting ? <Loader2 className="size-4 animate-spin" /> : 'Confirmar cambio'}
           </Button>
         </CardContent>

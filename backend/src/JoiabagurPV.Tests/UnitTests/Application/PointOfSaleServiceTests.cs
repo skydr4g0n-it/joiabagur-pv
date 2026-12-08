@@ -264,6 +264,55 @@ public class PointOfSaleServiceTests
     }
 
     [Fact]
+    public async Task Create_WithoutComponentSelection_DefaultsFalse()
+    {
+        var request = new CreatePointOfSaleRequest { Name = "Sin seleccion", Code = "SS-001" };
+        _pointOfSaleRepositoryMock.Setup(x => x.CodeExistsAsync(request.Code, null)).ReturnsAsync(false);
+
+        var result = await _sut.CreateAsync(request);
+
+        result.AllowComponentSelection.Should().BeFalse();
+        _pointOfSaleRepositoryMock.Verify(x => x.AddAsync(It.Is<PointOfSale>(p => p.AllowComponentSelection == false)), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_ComponentSelection_PersistsTrue()
+    {
+        var pointOfSale = TestDataGenerator.CreatePointOfSale(isActive: true);
+        var request = new UpdatePointOfSaleRequest
+        {
+            Name = pointOfSale.Name,
+            IsActive = true,
+            AllowComponentSelection = true
+        };
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(pointOfSale.Id)).ReturnsAsync(pointOfSale);
+
+        var result = await _sut.UpdateAsync(pointOfSale.Id, request, isAdmin: true);
+
+        result.AllowComponentSelection.Should().BeTrue();
+        pointOfSale.AllowComponentSelection.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Update_OperatorSetsComponentSelection_Throws()
+    {
+        var pointOfSale = TestDataGenerator.CreatePointOfSale(isActive: true);
+        pointOfSale.AllowComponentSelection = false;
+        var request = new UpdatePointOfSaleRequest
+        {
+            Name = pointOfSale.Name,
+            IsActive = true,
+            AllowComponentSelection = true
+        };
+        _pointOfSaleRepositoryMock.Setup(x => x.GetByIdAsync(pointOfSale.Id)).ReturnsAsync(pointOfSale);
+
+        var act = () => _sut.UpdateAsync(pointOfSale.Id, request, isAdmin: false);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        pointOfSale.AllowComponentSelection.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task CreateAsync_ShouldConvertCodeToUpperCase()
     {
         // Arrange

@@ -48,6 +48,7 @@ public class ProductCatalogClassificationSchemaTests
     [InlineData("StonesJson")]
     [InlineData("ChainComponentIdsJson")]
     [InlineData("ThreadComponentIdsJson")]
+    [InlineData("ArosComponentIdsJson")]
     [InlineData("ProposedSnapshotJson")]
     public async Task Migration_JsonColumnsAreJsonb(string column)
     {

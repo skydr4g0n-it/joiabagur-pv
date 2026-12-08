@@ -143,7 +143,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines,
       lineCount: lines.length,
       total: lines.reduce(
-        (sum, l) => sum + (l.price ?? l.productPrice) * l.quantity,
+        (sum, l) => sum + (l.chargedPrice ?? l.price ?? l.productPrice) * l.quantity,
         0,
       ),
       pointOfSaleId: firstLine?.pointOfSaleId ?? null,

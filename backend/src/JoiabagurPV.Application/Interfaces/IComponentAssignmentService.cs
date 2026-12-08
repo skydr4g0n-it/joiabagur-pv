@@ -13,6 +13,11 @@ public interface IComponentAssignmentService
     Task<List<ComponentAssignmentDto>> GetByProductIdAsync(Guid productId);
 
     /// <summary>
+    /// Suggested totals for a product. Hilo, Cadena, and Aros are excluded.
+    /// </summary>
+    Task<ComponentAssignmentTotalsDto> GetTotalsAsync(Guid productId);
+
+    /// <summary>
     /// Saves (replaces) all component assignments for a product.
     /// </summary>
     Task<List<ComponentAssignmentDto>> SaveAssignmentsAsync(Guid productId, SaveComponentAssignmentsRequest request);

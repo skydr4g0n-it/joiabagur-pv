@@ -220,6 +220,14 @@ describe('PointsOfSalePage', () => {
   });
 
   describe('Create Point of Sale', () => {
+    it('should show component selection separately from manual price edit', async () => {
+      const user = userEvent.setup();
+      render(<PointsOfSalePage />);
+      await user.click(await screen.findByRole('button', { name: /Nuevo Punto de Venta/ }));
+      expect(screen.getByText('Selección de componente')).toBeInTheDocument();
+      expect(screen.getByText('Permitir Edición Manual de Precio')).toBeInTheDocument();
+    });
+
     it('should submit allowAdminSale on create', async () => {
       const user = userEvent.setup();
       vi.mocked(pointOfSaleService.createPointOfSale).mockResolvedValueOnce({

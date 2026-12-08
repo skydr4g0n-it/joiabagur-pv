@@ -10,4 +10,5 @@ public enum ProductComponentKind
     Cadena = 3,
     Hilo = 4,
     Otros = 5,
+    Aros = 6,
 }

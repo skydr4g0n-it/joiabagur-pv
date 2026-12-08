@@ -78,7 +78,8 @@ public class PointOfSaleService : IPointOfSaleService
             Email = request.Email,
             IsActive = true,
             AllowManualPriceEdit = request.AllowManualPriceEdit,
-            AllowAdminSale = request.AllowAdminSale
+            AllowAdminSale = request.AllowAdminSale,
+            AllowComponentSelection = request.AllowComponentSelection
         };
 
         await _pointOfSaleRepository.AddAsync(pointOfSale);
@@ -103,7 +104,7 @@ public class PointOfSaleService : IPointOfSaleService
     }
 
     /// <inheritdoc/>
-    public async Task<PointOfSaleDto> UpdateAsync(Guid pointOfSaleId, UpdatePointOfSaleRequest request)
+    public async Task<PointOfSaleDto> UpdateAsync(Guid pointOfSaleId, UpdatePointOfSaleRequest request, bool isAdmin = true)
     {
         var pointOfSale = await _pointOfSaleRepository.GetByIdAsync(pointOfSaleId);
         if (pointOfSale == null)
@@ -116,8 +117,14 @@ public class PointOfSaleService : IPointOfSaleService
         pointOfSale.Phone = request.Phone;
         pointOfSale.Email = request.Email;
         pointOfSale.IsActive = request.IsActive;
+        if (!isAdmin)
+        {
+            throw new UnauthorizedAccessException("Solo un administrador puede cambiar la selección de componentes.");
+        }
+
         pointOfSale.AllowManualPriceEdit = request.AllowManualPriceEdit;
         pointOfSale.AllowAdminSale = request.AllowAdminSale;
+        pointOfSale.AllowComponentSelection = request.AllowComponentSelection;
 
         await _pointOfSaleRepository.UpdateAsync(pointOfSale);
         await _unitOfWork.SaveChangesAsync();
@@ -176,6 +183,7 @@ public class PointOfSaleService : IPointOfSaleService
             IsActive = pointOfSale.IsActive,
             AllowManualPriceEdit = pointOfSale.AllowManualPriceEdit,
             AllowAdminSale = pointOfSale.AllowAdminSale,
+            AllowComponentSelection = pointOfSale.AllowComponentSelection,
             CreatedAt = pointOfSale.CreatedAt,
             UpdatedAt = pointOfSale.UpdatedAt
         };

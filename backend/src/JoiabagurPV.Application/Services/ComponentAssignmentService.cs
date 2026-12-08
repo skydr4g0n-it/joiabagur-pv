@@ -1,6 +1,7 @@
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 
@@ -42,6 +43,18 @@ public class ComponentAssignmentService : IComponentAssignmentService
     }
 
     /// <inheritdoc/>
+    public async Task<ComponentAssignmentTotalsDto> GetTotalsAsync(Guid productId)
+    {
+        var assignments = await _assignmentRepository.GetByProductIdAsync(productId);
+        var included = assignments.Where(a => a.Component == null || !FindingAssociation.IsFindingKind(a.Component.Kind));
+        return new ComponentAssignmentTotalsDto
+        {
+            TotalCostPrice = included.Sum(a => a.CostPrice * a.Quantity),
+            TotalSalePrice = included.Sum(a => a.SalePrice * a.Quantity)
+        };
+    }
+
+    /// <inheritdoc/>
     public async Task<List<ComponentAssignmentDto>> SaveAssignmentsAsync(Guid productId, SaveComponentAssignmentsRequest request)
     {
         // Validate product exists
@@ -68,6 +81,21 @@ public class ComponentAssignmentService : IComponentAssignmentService
                 throw new KeyNotFoundException($"Componente con ID {item.ComponentId} no encontrado.");
         }
 
+        var defaults = request.Assignments.Where(a => a.IsDefault).ToList();
+        if (defaults.Count > 1)
+            throw new ArgumentException("Solo se puede marcar un componente predeterminado.");
+
+        if (defaults.Count == 1)
+        {
+            var product = await _productRepository.GetWithPhotosAsync(productId)
+                ?? throw new KeyNotFoundException($"Producto con ID {productId} no encontrado.");
+            var component = await _componentRepository.GetByIdAsync(defaults[0].ComponentId)
+                ?? throw new KeyNotFoundException($"Componente con ID {defaults[0].ComponentId} no encontrado.");
+            var expected = FindingAssociation.KindForPiece(product.JewelryPieceType?.Code);
+            if (expected == null || component.Kind != expected)
+                throw new ArgumentException("Ese componente no puede ser el predeterminado de este producto.");
+        }
+
         // Replace all assignments
         await _assignmentRepository.RemoveAllByProductIdAsync(productId);
 
@@ -78,7 +106,8 @@ public class ComponentAssignmentService : IComponentAssignmentService
             Quantity = item.Quantity,
             CostPrice = item.CostPrice,
             SalePrice = item.SalePrice,
-            DisplayOrder = item.DisplayOrder
+            DisplayOrder = item.DisplayOrder,
+            IsDefault = item.IsDefault
         }).ToList();
 
         if (newAssignments.Any())
@@ -220,6 +249,8 @@ public class ComponentAssignmentService : IComponentAssignmentService
             CostPrice = assignment.CostPrice,
             SalePrice = assignment.SalePrice,
             DisplayOrder = assignment.DisplayOrder,
+            IsDefault = assignment.IsDefault,
+            Kind = assignment.Component?.Kind,
             MasterCostPrice = assignment.Component?.CostPrice,
             MasterSalePrice = assignment.Component?.SalePrice
         };

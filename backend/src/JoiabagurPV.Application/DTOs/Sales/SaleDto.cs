@@ -85,6 +85,10 @@ public class SaleDto
     /// </summary>
     public decimal? OriginalProductPrice { get; set; }
 
+    public Guid? ComponentId { get; set; }
+
+    public decimal? ComponentPriceDelta { get; set; }
+
     /// <summary>
     /// Whether this sale has a photo attached.
     /// </summary>

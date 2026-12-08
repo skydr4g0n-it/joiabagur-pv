@@ -75,6 +75,7 @@ public static class ServiceCollectionExtensions
         // Register component management services (EP10)
         services.AddScoped<IProductComponentService, ProductComponentService>();
         services.AddScoped<IComponentAssignmentService, ComponentAssignmentService>();
+        services.AddScoped<IComponentInventoryService, ComponentInventoryService>();
         services.AddScoped<IComponentTemplateService, ComponentTemplateService>();
         services.AddScoped<IComponentReportService, ComponentReportService>();
 

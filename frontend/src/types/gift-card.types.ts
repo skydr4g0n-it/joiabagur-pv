@@ -91,7 +91,12 @@ export interface ExchangeGiftCardRequest {
   returnCategory: number;
   reason?: string;
   returnLines: { saleId: string; quantity: number }[];
-  newProducts: { productId: string; quantity: number }[];
+  newProducts: {
+    productId: string;
+    quantity: number;
+    componentId?: string;
+    declinedFinding?: boolean;
+  }[];
 }
 
 export interface ExchangeGiftCardResponse {

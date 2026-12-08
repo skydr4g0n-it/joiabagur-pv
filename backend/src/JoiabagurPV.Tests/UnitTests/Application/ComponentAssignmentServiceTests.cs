@@ -2,6 +2,7 @@ using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -197,4 +198,172 @@ public class ComponentAssignmentServiceTests
     }
 
     #endregion
+
+    [Fact]
+    public async Task Save_PulseraDefaultHilo_ClearsPreviousDefault()
+    {
+        var productId = Guid.NewGuid();
+        var hiloA = Guid.NewGuid();
+        var hiloB = Guid.NewGuid();
+        _prodRepoMock.Setup(r => r.ExistsAsync(productId)).ReturnsAsync(true);
+        _prodRepoMock.Setup(r => r.GetWithPhotosAsync(productId)).ReturnsAsync(new Product
+        {
+            Id = productId,
+            SKU = "PUL",
+            Name = "Pulsera",
+            JewelryPieceType = new JewelryPieceType { Code = "pulsera", DisplayName = "Pulsera" }
+        });
+        _compRepoMock.Setup(r => r.ExistsAsync(It.IsAny<Guid>())).ReturnsAsync(true);
+        _compRepoMock.Setup(r => r.GetByIdAsync(hiloB)).ReturnsAsync(new ProductComponent
+        {
+            Id = hiloB,
+            Description = "Hilo B",
+            Kind = ProductComponentKind.Hilo
+        });
+        _assignRepoMock.Setup(r => r.GetByProductIdAsync(productId)).ReturnsAsync(new List<ProductComponentAssignment>());
+
+        IEnumerable<ProductComponentAssignment>? saved = null;
+        _assignRepoMock.Setup(r => r.AddRangeAsync(It.IsAny<IEnumerable<ProductComponentAssignment>>()))
+            .Callback<IEnumerable<ProductComponentAssignment>>(items => saved = items.ToList())
+            .Returns(Task.CompletedTask);
+
+        await _sut.SaveAssignmentsAsync(productId, new SaveComponentAssignmentsRequest
+        {
+            Assignments =
+            [
+                new() { ComponentId = hiloA, Quantity = 1, CostPrice = 1, SalePrice = 2, IsDefault = false },
+                new() { ComponentId = hiloB, Quantity = 1, CostPrice = 1, SalePrice = 2, IsDefault = true }
+            ]
+        });
+
+        saved.Should().NotBeNull();
+        saved!.Count(a => a.IsDefault).Should().Be(1);
+        saved.Single(a => a.IsDefault).ComponentId.Should().Be(hiloB);
+    }
+
+    [Fact]
+    public async Task Save_PendientesDefaultAros_Persists()
+    {
+        var productId = Guid.NewGuid();
+        var aros = Guid.NewGuid();
+        _prodRepoMock.Setup(r => r.ExistsAsync(productId)).ReturnsAsync(true);
+        _prodRepoMock.Setup(r => r.GetWithPhotosAsync(productId)).ReturnsAsync(new Product
+        {
+            Id = productId,
+            SKU = "PEN",
+            Name = "Pendientes",
+            JewelryPieceType = new JewelryPieceType { Code = "pendientes", DisplayName = "Pendientes" }
+        });
+        _compRepoMock.Setup(r => r.ExistsAsync(aros)).ReturnsAsync(true);
+        _compRepoMock.Setup(r => r.GetByIdAsync(aros)).ReturnsAsync(new ProductComponent
+        {
+            Id = aros,
+            Description = "Aros",
+            Kind = ProductComponentKind.Aros
+        });
+        _assignRepoMock.Setup(r => r.GetByProductIdAsync(productId)).ReturnsAsync(new List<ProductComponentAssignment>());
+        IEnumerable<ProductComponentAssignment>? saved = null;
+        _assignRepoMock.Setup(r => r.AddRangeAsync(It.IsAny<IEnumerable<ProductComponentAssignment>>()))
+            .Callback<IEnumerable<ProductComponentAssignment>>(items => saved = items.ToList())
+            .Returns(Task.CompletedTask);
+
+        await _sut.SaveAssignmentsAsync(productId, new SaveComponentAssignmentsRequest
+        {
+            Assignments = [new() { ComponentId = aros, Quantity = 1, CostPrice = 1, SalePrice = 2, IsDefault = true }]
+        });
+
+        saved!.Single().IsDefault.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Save_PulseraDefaultCadena_Throws()
+    {
+        var productId = Guid.NewGuid();
+        var cadena = Guid.NewGuid();
+        _prodRepoMock.Setup(r => r.ExistsAsync(productId)).ReturnsAsync(true);
+        _prodRepoMock.Setup(r => r.GetWithPhotosAsync(productId)).ReturnsAsync(new Product
+        {
+            Id = productId,
+            SKU = "PUL",
+            Name = "Pulsera",
+            JewelryPieceType = new JewelryPieceType { Code = "pulsera", DisplayName = "Pulsera" }
+        });
+        _compRepoMock.Setup(r => r.ExistsAsync(cadena)).ReturnsAsync(true);
+        _compRepoMock.Setup(r => r.GetByIdAsync(cadena)).ReturnsAsync(new ProductComponent
+        {
+            Id = cadena,
+            Description = "Cadena",
+            Kind = ProductComponentKind.Cadena
+        });
+
+        var act = () => _sut.SaveAssignmentsAsync(productId, new SaveComponentAssignmentsRequest
+        {
+            Assignments = [new() { ComponentId = cadena, Quantity = 1, CostPrice = 1, SalePrice = 2, IsDefault = true }]
+        });
+
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task Save_AnilloDefault_Throws()
+    {
+        var productId = Guid.NewGuid();
+        var hilo = Guid.NewGuid();
+        _prodRepoMock.Setup(r => r.ExistsAsync(productId)).ReturnsAsync(true);
+        _prodRepoMock.Setup(r => r.GetWithPhotosAsync(productId)).ReturnsAsync(new Product
+        {
+            Id = productId,
+            SKU = "ANI",
+            Name = "Anillo",
+            JewelryPieceType = new JewelryPieceType { Code = "anillo", DisplayName = "Anillo" }
+        });
+        _compRepoMock.Setup(r => r.ExistsAsync(hilo)).ReturnsAsync(true);
+        _compRepoMock.Setup(r => r.GetByIdAsync(hilo)).ReturnsAsync(new ProductComponent
+        {
+            Id = hilo,
+            Description = "Hilo",
+            Kind = ProductComponentKind.Hilo
+        });
+
+        var act = () => _sut.SaveAssignmentsAsync(productId, new SaveComponentAssignmentsRequest
+        {
+            Assignments = [new() { ComponentId = hilo, Quantity = 1, CostPrice = 1, SalePrice = 2, IsDefault = true }]
+        });
+
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task GetTotals_CadenaAndAros_ExcludedFromSum()
+    {
+        var productId = Guid.NewGuid();
+        _assignRepoMock.Setup(r => r.GetByProductIdAsync(productId)).ReturnsAsync(new List<ProductComponentAssignment>
+        {
+            new()
+            {
+                Quantity = 3, CostPrice = 150, SalePrice = 200,
+                Component = new ProductComponent { Description = "Oro", Kind = ProductComponentKind.Material }
+            },
+            new()
+            {
+                Quantity = 1, CostPrice = 50, SalePrice = 50,
+                Component = new ProductComponent { Description = "Trabajo", Kind = ProductComponentKind.Otros }
+            },
+            new()
+            {
+                Quantity = 1, CostPrice = 10, SalePrice = 80,
+                Component = new ProductComponent { Description = "Cadena", Kind = ProductComponentKind.Cadena }
+            },
+            new()
+            {
+                Quantity = 1, CostPrice = 10, SalePrice = 80,
+                Component = new ProductComponent { Description = "Aros", Kind = ProductComponentKind.Aros }
+            }
+        });
+
+        var totals = await _sut.GetTotalsAsync(productId);
+
+        totals.TotalCostPrice.Should().Be(500m);
+        totals.TotalSalePrice.Should().Be(650m);
+    }
 }

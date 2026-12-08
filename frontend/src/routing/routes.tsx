@@ -32,6 +32,7 @@ export const ROUTES = {
     TRANSFER: '/inventory/transfer',
     MOVEMENTS: '/inventory/movements',
     CENTRALIZED: '/inventory/centralized',
+    COMPONENTS: '/inventory/components',
   },
   SALES: {
     ROOT: '/sales',

@@ -40,4 +40,9 @@ public class CreatePointOfSaleRequest
     /// Whether an administrator may register sales at this point of sale. Defaults to true.
     /// </summary>
     public bool AllowAdminSale { get; set; } = true;
+
+    /// <summary>
+    /// Whether the sale screen offers a finding choice. Defaults to false. Independent of manual price edit.
+    /// </summary>
+    public bool AllowComponentSelection { get; set; }
 }

@@ -62,6 +62,7 @@ export interface CatalogClassificationQueueItem {
   stoneTags: CatalogClassificationComponentTag[];
   chainTags: CatalogClassificationComponentTag[];
   threadTags: CatalogClassificationComponentTag[];
+  arosTags: CatalogClassificationComponentTag[];
   proposedSnapshotJson: string;
   reviewStatus: string;
   reviewOrigin: string;
@@ -83,6 +84,7 @@ export interface RecordCatalogClassificationReviewRequest {
   stoneIds?: string[];
   chainIds?: string[];
   threadIds?: string[];
+  arosIds?: string[];
 }
 
 export interface AcceptCatalogClassificationRequest {
@@ -91,9 +93,10 @@ export interface AcceptCatalogClassificationRequest {
   stoneIds?: string[];
   chainIds?: string[];
   threadIds?: string[];
+  arosIds?: string[];
 }
 
-export type ProductComponentKindCode = 1 | 2 | 3 | 4 | 5;
+export type ProductComponentKindCode = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const PRODUCT_COMPONENT_KIND = {
   Material: 1,
@@ -101,6 +104,7 @@ export const PRODUCT_COMPONENT_KIND = {
   Cadena: 3,
   Hilo: 4,
   Otros: 5,
+  Aros: 6,
 } as const;
 
 export const PRODUCT_COMPONENT_KIND_LABEL: Record<ProductComponentKindCode, string> = {
@@ -109,4 +113,5 @@ export const PRODUCT_COMPONENT_KIND_LABEL: Record<ProductComponentKindCode, stri
   3: 'Cadena',
   4: 'Hilo',
   5: 'Otros',
+  6: 'Aros',
 };

@@ -72,6 +72,8 @@ export interface ComponentAssignment {
   costPrice: number;
   salePrice: number;
   displayOrder: number;
+  isDefault?: boolean;
+  kind?: number | null;
   masterCostPrice: number | null;
   masterSalePrice: number | null;
 }
@@ -92,6 +94,7 @@ export interface ComponentAssignmentItem {
   costPrice: number;
   salePrice: number;
   displayOrder: number;
+  isDefault?: boolean;
 }
 
 /**

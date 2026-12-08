@@ -65,6 +65,7 @@ Gestiona la asignación de productos a puntos de venta y el stock de dichos prod
 - [HU-EP2-005: Consultar historial de movimientos de inventario](Historias/HU-EP2-005.md)
 - [HU-EP2-006: Asignar/desasignar productos a puntos de venta](Historias/HU-EP2-006.md)
 - [HU-EP2-007: Trasladar stock entre puntos de venta](Historias/HU-EP2-007.md)
+- [HU-EP2-008: Stock de hilo, cadena y aros por punto de venta](Historias/HU-EP2-008.md)
 
 ---
 
@@ -102,6 +103,7 @@ Permite registrar ventas en los puntos de venta, con actualización automática 
 - [HU-EP3-003: Registrar venta con precio manual modificado](Historias/HU-EP3-003.md) *(edición de precio cuando el POS lo permite, auditoría de precios modificados)*
 - [HU-EP3-004: Carrito de ventas y checkout masivo](Historias/HU-EP3-004.md) *(carrito persistente, checkout atómico multi-línea, idempotencia)*
 - [HU-EP3-005: Tarjetas regalo (emisión y canje)](Historias/HU-EP3-005.md) *(emisión con producto sistema, canje en carrito y venta manual, un solo uso)*
+- [HU-EP3-006: Vender pulsera, colgante o pendientes con hilo, cadena o aros](Historias/HU-EP3-006.md)
 
 ---
 
@@ -172,6 +174,7 @@ Permite registrar devoluciones de productos vendidos, asociándolas a una o más
 - [HU-EP5-002: Buscar ventas elegibles para asociar devolución](Historias/HU-EP5-002.md)
 - [HU-EP5-003: Consultar historial de devoluciones](Historias/HU-EP5-003.md)
 - [HU-EP5-004: Cambio de producto con tarjeta regalo](Historias/HU-EP5-004.md) *(flujo de cambio en lugar de devolución clásica; ventana 30 días, mismo POS)*
+- [HU-EP5-005: Devolver el hilo, la cadena o los aros de la venta](Historias/HU-EP5-005.md)
 
 ---
 
@@ -250,6 +253,7 @@ Permite crear, editar y gestionar los puntos de venta del sistema, incluyendo as
 - [HU-EP8-004: Visualizar puntos de venta disponibles](Historias/HU-EP8-004.md)
 - [HU-EP8-005: Configurar edición manual de precio por punto de venta](Historias/HU-EP8-005.md)
 - [HU-EP8-006: Configurar disponibilidad de punto de venta para venta del administrador](Historias/HU-EP8-006.md)
+- [HU-EP8-007: Activar la selección de componente en el punto de venta](Historias/HU-EP8-007.md)
 
 ---
 
@@ -325,6 +329,7 @@ Permite gestionar los componentes que constituyen las joyas (materiales, mano de
 - [HU-EP10-006: Gestionar plantillas de componentes](Historias/HU-EP10-006.md)
 - [HU-EP10-007: Reporte de márgenes por producto](Historias/HU-EP10-007.md)
 - [HU-EP10-008: Reporte de productos sin componentes](Historias/HU-EP10-008.md)
+- [HU-EP10-009: Aros, componente predeterminado y total sugerido](Historias/HU-EP10-009.md)
 
 **Matriz de dependencias entre User Stories de EP10:**
 

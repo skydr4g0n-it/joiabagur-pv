@@ -46,6 +46,7 @@ export default function ClassificationReviewPage() {
   const [stoneIds, setStoneIds] = useState<string[]>([]);
   const [chainIds, setChainIds] = useState<string[]>([]);
   const [threadIds, setThreadIds] = useState<string[]>([]);
+  const [arosIds, setArosIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const selected = useMemo(
@@ -85,6 +86,7 @@ export default function ClassificationReviewPage() {
     setStoneIds(selected.stoneTags.map((t) => t.id));
     setChainIds(selected.chainTags.map((t) => t.id));
     setThreadIds(selected.threadTags.map((t) => t.id));
+    setArosIds((selected.arosTags ?? []).map((t) => t.id));
   }, [selected]);
 
   const handleReject = async () => {
@@ -125,6 +127,7 @@ export default function ClassificationReviewPage() {
         stoneIds,
         chainIds,
         threadIds,
+        arosIds,
       });
       toast.success('Clasificación aceptada en el catálogo.');
       setSelectedId(null);
@@ -260,6 +263,14 @@ export default function ClassificationReviewPage() {
                   tags={selected.threadTags}
                   selectedIds={threadIds}
                   onChange={setThreadIds}
+                />
+                <ClassificationComponentTagField
+                  label="Aros"
+                  kind={PRODUCT_COMPONENT_KIND.Aros}
+                  resetKey={selected.productId}
+                  tags={selected.arosTags ?? []}
+                  selectedIds={arosIds}
+                  onChange={setArosIds}
                 />
 
                 <div className="flex gap-2 pt-2">

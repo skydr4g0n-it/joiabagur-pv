@@ -79,6 +79,7 @@ export const catalogClassificationService = {
       stoneIds: review.stoneIds ?? [],
       chainIds: review.chainIds ?? [],
       threadIds: review.threadIds ?? [],
+      arosIds: review.arosIds ?? [],
     });
   },
 };

@@ -62,6 +62,27 @@ public class ProductComponentServiceTests
     }
 
     [Fact]
+    public async Task Create_Aros_PersistsKind()
+    {
+        var request = new CreateComponentRequest
+        {
+            Description = "Aros oro",
+            CostPrice = 4m,
+            SalePrice = 10m,
+            Kind = ProductComponentKind.Aros,
+        };
+        _repoMock.Setup(r => r.DescriptionExistsAsync(It.IsAny<string>(), It.IsAny<Guid?>())).ReturnsAsync(false);
+        _repoMock.Setup(r => r.AddAsync(It.IsAny<ProductComponent>())).ReturnsAsync((ProductComponent c) => c);
+
+        var result = await _sut.CreateAsync(request);
+
+        result.Kind.Should().Be(ProductComponentKind.Aros);
+        result.SalePrice.Should().Be(10m);
+        typeof(CreateComponentRequest).GetProperty("PriceModifier").Should().BeNull();
+        typeof(UpdateComponentRequest).GetProperty("PriceModifier").Should().BeNull();
+    }
+
+    [Fact]
     public async Task CreateAsync_WithoutPrices_ShouldCreateComponentWithNullPrices()
     {
         var request = new CreateComponentRequest { Description = "Diamante" };

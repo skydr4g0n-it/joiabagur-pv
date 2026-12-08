@@ -258,6 +258,7 @@ public class CatalogClassificationService : ICatalogClassificationService
             StonesJson = CatalogClassificationDraftIds.EmptyJson,
             ChainComponentIdsJson = CatalogClassificationDraftIds.EmptyJson,
             ThreadComponentIdsJson = CatalogClassificationDraftIds.EmptyJson,
+            ArosComponentIdsJson = CatalogClassificationDraftIds.EmptyJson,
             ProposedSnapshotJson = "{}",
             SourceHash = sourceHash,
         };

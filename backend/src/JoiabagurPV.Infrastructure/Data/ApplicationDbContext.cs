@@ -177,6 +177,12 @@ public class ApplicationDbContext : DbContext
     /// <summary>Gets or sets the ProductCatalogClassifications DbSet.</summary>
     public DbSet<ProductCatalogClassification> ProductCatalogClassifications { get; set; }
 
+    /// <summary>Gets or sets component stock rows, one per component and point of sale.</summary>
+    public DbSet<ComponentInventory> ComponentInventories { get; set; }
+
+    /// <summary>Gets or sets component stock movements.</summary>
+    public DbSet<ComponentInventoryMovement> ComponentInventoryMovements { get; set; }
+
     /// <summary>
     /// Configures the model that was discovered by convention from the entity types
     /// exposed in Microsoft.EntityFrameworkCore.DbSet`1 properties on your derived context.

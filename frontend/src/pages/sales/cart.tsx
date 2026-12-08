@@ -98,7 +98,7 @@ export function SalesCartPage() {
   const lineTotals = useMemo(
     () =>
       lines.map((l) => {
-        const price = l.price ?? l.productPrice;
+        const price = l.chargedPrice ?? l.price ?? l.productPrice;
         return { lineTotal: price * l.quantity };
       }),
     [lines],
@@ -205,7 +205,10 @@ export function SalesCartPage() {
   }, [location.state]);
 
   const hasInsufficientStock = Object.values(stockMap).some((s) => !s.sufficient);
-  const canCheckout = lineCount > 0 && !hasInsufficientStock && !stockLoading;
+  const findingShort = lines.some(
+    (line) => line.componentAvailable != null && line.componentAvailable < line.quantity,
+  );
+  const canCheckout = lineCount > 0 && !hasInsufficientStock && !findingShort && !stockLoading;
 
   const handleRemoveLine = (line: CartLine) => {
     removeLine(line.id);
@@ -235,7 +238,12 @@ export function SalesCartPage() {
           lines: lines.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
-            price: l.price !== undefined && l.price !== l.productPrice ? l.price : undefined,
+            price:
+              l.price !== undefined && l.price !== (l.chargedPrice ?? l.productPrice)
+                ? l.price
+                : undefined,
+            componentId: l.componentId,
+            declinedFinding: l.declinedFinding,
             photoBase64: l.photoBase64,
             photoFileName: l.photoFileName,
           })),
@@ -349,6 +357,16 @@ export function SalesCartPage() {
             </Alert>
           )}
 
+          {findingShort && !stockLoading && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Stock de componente insuficiente</AlertTitle>
+              <AlertDescription>
+                La cadena, el hilo o los aros no cubren la cantidad pedida.
+              </AlertDescription>
+            </Alert>
+          )}
+
           {hasInsufficientStock && !stockLoading && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
@@ -362,7 +380,7 @@ export function SalesCartPage() {
 
           {lines.map((line) => {
             const stock = stockMap[line.productId];
-            const linePrice = line.price ?? line.productPrice;
+            const linePrice = line.chargedPrice ?? line.price ?? line.productPrice;
             const lineTotal = linePrice * line.quantity;
             const insufficient = stock && !stock.sufficient;
 

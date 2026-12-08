@@ -11,6 +11,8 @@ export interface CreateSaleRequest {
   paymentMethodId: string;
   quantity: number;
   price?: number;
+  componentId?: string;
+  declinedFinding?: boolean;
   notes?: string;
   photoBase64?: string;
   photoFileName?: string;
@@ -241,6 +243,10 @@ export interface CartLine {
   paymentMethodName: string;
   photoBase64?: string;
   photoFileName?: string;
+  chargedPrice?: number;
+  componentId?: string;
+  declinedFinding?: boolean;
+  componentAvailable?: number | null;
   addedAt: string;
 }
 
@@ -262,6 +268,8 @@ export interface BulkSaleLineRequest {
   productId: string;
   quantity: number;
   price?: number;
+  componentId?: string;
+  declinedFinding?: boolean;
   photoBase64?: string;
   photoFileName?: string;
 }

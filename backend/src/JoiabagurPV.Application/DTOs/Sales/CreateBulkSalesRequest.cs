@@ -5,6 +5,8 @@ public class BulkSaleLineRequest
     public Guid ProductId { get; set; }
     public int Quantity { get; set; }
     public decimal? Price { get; set; }
+    public Guid? ComponentId { get; set; }
+    public bool DeclinedFinding { get; set; }
     public string? PhotoBase64 { get; set; }
     public string? PhotoFileName { get; set; }
 }

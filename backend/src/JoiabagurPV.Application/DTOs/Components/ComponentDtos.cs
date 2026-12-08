@@ -63,6 +63,8 @@ public class ComponentAssignmentDto
     public decimal CostPrice { get; set; }
     public decimal SalePrice { get; set; }
     public int DisplayOrder { get; set; }
+    public bool IsDefault { get; set; }
+    public ProductComponentKind? Kind { get; set; }
     /// <summary>
     /// Master table CostPrice for reference (for sync feature).
     /// </summary>
@@ -91,6 +93,16 @@ public class ComponentAssignmentItemRequest
     public decimal CostPrice { get; set; }
     public decimal SalePrice { get; set; }
     public int DisplayOrder { get; set; }
+    public bool IsDefault { get; set; }
+}
+
+/// <summary>
+/// Suggested assignment totals, excluding Hilo, Cadena, and Aros.
+/// </summary>
+public class ComponentAssignmentTotalsDto
+{
+    public decimal TotalCostPrice { get; set; }
+    public decimal TotalSalePrice { get; set; }
 }
 
 /// <summary>

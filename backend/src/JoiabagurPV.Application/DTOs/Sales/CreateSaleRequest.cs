@@ -31,6 +31,12 @@ public class CreateSaleRequest
     /// </summary>
     public decimal? Price { get; set; }
 
+    /// <summary>Chosen Hilo, Cadena, or Aros. Ignored when the point of sale has selection off.</summary>
+    public Guid? ComponentId { get; set; }
+
+    /// <summary>Explicit choice to sell without a finding. Ignored when selection is off.</summary>
+    public bool DeclinedFinding { get; set; }
+
     /// <summary>
     /// Optional notes or comments about the sale.
     /// Max 500 characters.

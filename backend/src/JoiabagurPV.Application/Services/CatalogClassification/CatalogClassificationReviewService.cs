@@ -147,6 +147,7 @@ public class CatalogClassificationReviewService : ICatalogClassificationReviewSe
         draft.StonesJson = CatalogClassificationDraftIds.Serialize(request.StoneIds);
         draft.ChainComponentIdsJson = CatalogClassificationDraftIds.Serialize(request.ChainIds);
         draft.ThreadComponentIdsJson = CatalogClassificationDraftIds.Serialize(request.ThreadIds);
+        draft.ArosComponentIdsJson = CatalogClassificationDraftIds.Serialize(request.ArosIds);
         draft.ReviewStatus = verdict;
         draft.ReviewOrigin = ProfileReviewOrigin.Human;
         draft.ReviewedByUserId = reviewerId;
@@ -274,6 +275,7 @@ public class CatalogClassificationReviewService : ICatalogClassificationReviewSe
         await ValidateIdListAsync(request.StoneIds, ProductComponentKind.Piedra, cancellationToken);
         await ValidateIdListAsync(request.ChainIds, ProductComponentKind.Cadena, cancellationToken);
         await ValidateIdListAsync(request.ThreadIds, ProductComponentKind.Hilo, cancellationToken);
+        await ValidateIdListAsync(request.ArosIds, ProductComponentKind.Aros, cancellationToken);
     }
 
     private async Task ValidateIdListAsync(
@@ -413,6 +415,7 @@ public class CatalogClassificationReviewService : ICatalogClassificationReviewSe
             .Concat(CatalogClassificationDraftIds.Deserialize(draft.StonesJson))
             .Concat(CatalogClassificationDraftIds.Deserialize(draft.ChainComponentIdsJson))
             .Concat(CatalogClassificationDraftIds.Deserialize(draft.ThreadComponentIdsJson))
+            .Concat(CatalogClassificationDraftIds.Deserialize(draft.ArosComponentIdsJson))
             .Concat(assignments.Select(a => a.ComponentId))
             .Distinct()
             .ToList();
@@ -449,6 +452,11 @@ public class CatalogClassificationReviewService : ICatalogClassificationReviewSe
             ThreadTags = CatalogClassificationReviewTagBuilder.BuildTags(
                 ProductComponentKind.Hilo,
                 CatalogClassificationDraftIds.Deserialize(draft.ThreadComponentIdsJson),
+                assignments,
+                masters),
+            ArosTags = CatalogClassificationReviewTagBuilder.BuildTags(
+                ProductComponentKind.Aros,
+                CatalogClassificationDraftIds.Deserialize(draft.ArosComponentIdsJson),
                 assignments,
                 masters),
             ProposedSnapshotJson = draft.ProposedSnapshotJson,
@@ -504,6 +512,13 @@ public class CatalogClassificationReviewService : ICatalogClassificationReviewSe
         if (!SequenceEqual(
                 CatalogClassificationDraftIds.Deserialize(draft.ThreadComponentIdsJson),
                 request.ThreadIds))
+        {
+            count++;
+        }
+
+        if (!SequenceEqual(
+                CatalogClassificationDraftIds.Deserialize(draft.ArosComponentIdsJson),
+                request.ArosIds))
         {
             count++;
         }

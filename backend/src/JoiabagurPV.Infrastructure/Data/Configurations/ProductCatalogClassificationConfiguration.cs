@@ -34,6 +34,11 @@ public class ProductCatalogClassificationConfiguration : IEntityTypeConfiguratio
             .IsRequired()
             .HasColumnType("jsonb");
 
+        builder.Property(e => e.ArosComponentIdsJson)
+            .IsRequired()
+            .HasColumnType("jsonb")
+            .HasDefaultValue("[]");
+
         builder.Property(e => e.ProposedSnapshotJson)
             .IsRequired()
             .HasColumnType("jsonb");

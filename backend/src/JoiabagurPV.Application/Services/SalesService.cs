@@ -1,3 +1,4 @@
+using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.Sales;
 using JoiabagurPV.Application.GiftCards;
 using JoiabagurPV.Domain.GiftCards;
@@ -31,6 +32,7 @@ public class SalesService : ISalesService
     private readonly IPosCommissionReportService _commissionReportService;
     private readonly IGiftCardRepository _giftCardRepository;
     private readonly IPaymentMethodRepository _paymentMethodRepository;
+    private readonly IComponentInventoryService _componentInventoryService;
 
     public SalesService(
         ISaleRepository saleRepository,
@@ -46,7 +48,8 @@ public class SalesService : ISalesService
         IDashboardService dashboardService,
         IPosCommissionReportService commissionReportService,
         IGiftCardRepository giftCardRepository,
-        IPaymentMethodRepository paymentMethodRepository)
+        IPaymentMethodRepository paymentMethodRepository,
+        IComponentInventoryService componentInventoryService)
     {
         _saleRepository = saleRepository ?? throw new ArgumentNullException(nameof(saleRepository));
         _salePhotoRepository = salePhotoRepository ?? throw new ArgumentNullException(nameof(salePhotoRepository));
@@ -62,6 +65,7 @@ public class SalesService : ISalesService
         _commissionReportService = commissionReportService ?? throw new ArgumentNullException(nameof(commissionReportService));
         _giftCardRepository = giftCardRepository ?? throw new ArgumentNullException(nameof(giftCardRepository));
         _paymentMethodRepository = paymentMethodRepository ?? throw new ArgumentNullException(nameof(paymentMethodRepository));
+        _componentInventoryService = componentInventoryService ?? throw new ArgumentNullException(nameof(componentInventoryService));
     }
 
     /// <inheritdoc/>
@@ -194,30 +198,26 @@ public class SalesService : ISalesService
                 };
             }
 
+            SaleComponentPlan plan;
+            try
+            {
+                plan = await _componentInventoryService.PlanSaleAsync(
+                    product,
+                    pointOfSale,
+                    request.ComponentId,
+                    request.DeclinedFinding,
+                    request.Price);
+            }
+            catch (ArgumentException ex)
+            {
+                return new CreateSaleResult { Success = false, ErrorMessage = ex.Message };
+            }
+
             // Begin transaction
             await _unitOfWork.BeginTransactionAsync();
             
             try
             {
-                // Price resolution
-                var officialPrice = product.Price;
-                decimal effectivePrice;
-                bool priceWasOverridden;
-                decimal? originalProductPrice;
-
-                if (pointOfSale.AllowManualPriceEdit && request.Price.HasValue && request.Price.Value != officialPrice)
-                {
-                    effectivePrice = request.Price.Value;
-                    priceWasOverridden = true;
-                    originalProductPrice = officialPrice;
-                }
-                else
-                {
-                    effectivePrice = officialPrice;
-                    priceWasOverridden = false;
-                    originalProductPrice = null;
-                }
-
                 // Create Sale record
                 var sale = new Sale
                 {
@@ -225,10 +225,12 @@ public class SalesService : ISalesService
                     PointOfSaleId = request.PointOfSaleId,
                     UserId = userId,
                     PaymentMethodId = request.PaymentMethodId,
-                    Price = effectivePrice,
+                    Price = plan.Price,
                     Quantity = request.Quantity,
-                    PriceWasOverridden = priceWasOverridden,
-                    OriginalProductPrice = originalProductPrice,
+                    PriceWasOverridden = plan.PriceWasOverridden,
+                    OriginalProductPrice = plan.OriginalProductPrice,
+                    ComponentId = plan.ComponentId,
+                    ComponentPriceDelta = plan.ComponentPriceDelta,
                     Notes = request.Notes,
                     SaleDate = DateTime.UtcNow
                 };
@@ -291,6 +293,21 @@ public class SalesService : ISalesService
                         Success = false,
                         ErrorMessage = movementResult.ErrorMessage ?? "No se pudo crear el movimiento de inventario."
                     };
+                }
+
+                if (plan.DecrementComponent && plan.ComponentId.HasValue)
+                {
+                    var componentError = await _componentInventoryService.DecrementForSaleAsync(
+                        plan.ComponentId.Value,
+                        request.PointOfSaleId,
+                        sale.Id,
+                        request.Quantity,
+                        userId);
+                    if (componentError != null)
+                    {
+                        await _unitOfWork.RollbackTransactionAsync();
+                        return new CreateSaleResult { Success = false, ErrorMessage = componentError };
+                    }
                 }
 
                 // Commit transaction
@@ -534,18 +551,27 @@ public class SalesService : ISalesService
                 .Select(c => c.Trim())
                 .ToList() ?? new List<string>();
 
+            var linePlans = new List<SaleComponentPlan>();
             var lineTotals = new List<decimal>();
             for (int i = 0; i < request.Lines.Count; i++)
             {
                 var line = request.Lines[i];
                 var product = products[line.ProductId];
-                var officialPrice = product.Price;
-                decimal effectivePrice;
-                if (pointOfSale.AllowManualPriceEdit && line.Price.HasValue && line.Price.Value != officialPrice)
-                    effectivePrice = line.Price.Value;
-                else
-                    effectivePrice = officialPrice;
-                lineTotals.Add(effectivePrice * line.Quantity);
+                try
+                {
+                    var linePlan = await _componentInventoryService.PlanSaleAsync(
+                        product,
+                        pointOfSale,
+                        line.ComponentId,
+                        line.DeclinedFinding,
+                        line.Price);
+                    linePlans.Add(linePlan);
+                    lineTotals.Add(linePlan.Price * line.Quantity);
+                }
+                catch (ArgumentException ex)
+                {
+                    return new CreateBulkSalesResult { Success = false, ErrorMessage = $"Línea {i + 1}: {ex.Message}" };
+                }
             }
 
             var cartTotal = lineTotals.Sum();
@@ -662,23 +688,7 @@ public class SalesService : ISalesService
                         return new CreateBulkSalesResult { Success = false, ErrorMessage = $"Línea {i + 1}: el stock ha cambiado. Disponible: {finalStockValidation.AvailableQuantity}, solicitado: {line.Quantity}." };
                     }
 
-                    var officialPrice = product.Price;
-                    decimal effectivePrice;
-                    bool priceWasOverridden;
-                    decimal? originalProductPrice;
-
-                    if (pointOfSale.AllowManualPriceEdit && line.Price.HasValue && line.Price.Value != officialPrice)
-                    {
-                        effectivePrice = line.Price.Value;
-                        priceWasOverridden = true;
-                        originalProductPrice = officialPrice;
-                    }
-                    else
-                    {
-                        effectivePrice = officialPrice;
-                        priceWasOverridden = false;
-                        originalProductPrice = null;
-                    }
+                    var linePlan = linePlans[i];
 
                     var sale = new Sale
                     {
@@ -686,10 +696,12 @@ public class SalesService : ISalesService
                         PointOfSaleId = request.PointOfSaleId,
                         UserId = userId,
                         PaymentMethodId = linePaymentMethodId,
-                        Price = effectivePrice,
+                        Price = linePlan.Price,
                         Quantity = line.Quantity,
-                        PriceWasOverridden = priceWasOverridden,
-                        OriginalProductPrice = originalProductPrice,
+                        PriceWasOverridden = linePlan.PriceWasOverridden,
+                        OriginalProductPrice = linePlan.OriginalProductPrice,
+                        ComponentId = linePlan.ComponentId,
+                        ComponentPriceDelta = linePlan.ComponentPriceDelta,
                         Notes = request.Notes,
                         BulkOperationId = bulkOperationId,
                         SaleDate = DateTime.UtcNow
@@ -748,6 +760,21 @@ public class SalesService : ISalesService
                     {
                         await _unitOfWork.RollbackTransactionAsync();
                         return new CreateBulkSalesResult { Success = false, ErrorMessage = $"Línea {i + 1}: {movementResult.ErrorMessage ?? "No se pudo crear el movimiento de inventario."}" };
+                    }
+
+                    if (linePlan.DecrementComponent && linePlan.ComponentId.HasValue)
+                    {
+                        var componentError = await _componentInventoryService.DecrementForSaleAsync(
+                            linePlan.ComponentId.Value,
+                            request.PointOfSaleId,
+                            sale.Id,
+                            line.Quantity,
+                            userId);
+                        if (componentError != null)
+                        {
+                            await _unitOfWork.RollbackTransactionAsync();
+                            return new CreateBulkSalesResult { Success = false, ErrorMessage = $"Línea {i + 1}: {componentError}" };
+                        }
                     }
 
                     var saleWithDetails = await _saleRepository.GetByIdWithDetailsAsync(sale.Id);
@@ -1070,6 +1097,8 @@ public class SalesService : ISalesService
             Total = sale.GetTotal(),
             PriceWasOverridden = sale.PriceWasOverridden,
             OriginalProductPrice = sale.OriginalProductPrice,
+            ComponentId = sale.ComponentId,
+            ComponentPriceDelta = sale.ComponentPriceDelta,
             Notes = sale.Notes,
             HasPhoto = sale.Photo != null,
             HasReturn = sale.ReturnSales.Count > 0,

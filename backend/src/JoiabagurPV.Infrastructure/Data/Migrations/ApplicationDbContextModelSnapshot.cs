@@ -129,6 +129,117 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.ToTable("Collections", (string)null);
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComponentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid>("PointOfSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PointOfSaleId");
+
+                    b.HasIndex("ComponentId", "PointOfSaleId")
+                        .IsUnique();
+
+                    b.ToTable("ComponentInventories", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventoryMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComponentInventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime>("MovementDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MovementType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuantityAfter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuantityBefore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuantityChange")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("ReturnId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponentInventoryId");
+
+                    b.HasIndex("MovementDate");
+
+                    b.HasIndex("ReturnId");
+
+                    b.HasIndex("SaleId");
+
+                    b.HasIndex("TransferId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ComponentInventoryId", "MovementDate");
+
+                    b.ToTable("ComponentInventoryMovements", (string)null);
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -771,6 +882,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<bool>("AllowComponentSelection")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("AllowManualPriceEdit")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -1073,6 +1189,12 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArosComponentIdsJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]");
+
                     b.Property<string>("ChainComponentIdsJson")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -1216,6 +1338,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
+
+                    b.Property<bool>("IsDefault")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
@@ -1530,6 +1657,13 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Property<Guid?>("BulkOperationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ComponentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("ComponentPriceDelta")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -1578,6 +1712,8 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BulkOperationId");
+
+                    b.HasIndex("ComponentId");
 
                     b.HasIndex("PaymentMethodId", "SaleDate");
 
@@ -1755,6 +1891,54 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Term");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventory", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.ProductComponent", "Component")
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.PointOfSale", "PointOfSale")
+                        .WithMany()
+                        .HasForeignKey("PointOfSaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Component");
+
+                    b.Navigation("PointOfSale");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventoryMovement", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.ComponentInventory", "ComponentInventory")
+                        .WithMany("Movements")
+                        .HasForeignKey("ComponentInventoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.Return", null)
+                        .WithMany()
+                        .HasForeignKey("ReturnId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.Sale", null)
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ComponentInventory");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentTemplateItem", b =>
@@ -2137,6 +2321,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Sale", b =>
                 {
+                    b.HasOne("JoiabagurPV.Domain.Entities.ProductComponent", "Component")
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "PaymentMethod")
                         .WithMany()
                         .HasForeignKey("PaymentMethodId")
@@ -2160,6 +2349,8 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Component");
 
                     b.Navigation("PaymentMethod");
 
@@ -2208,6 +2399,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Collection", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventory", b =>
+                {
+                    b.Navigation("Movements");
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentTemplate", b =>

@@ -584,6 +584,7 @@ export function ProductEditPage() {
       {isAdmin && productId && (
         <ComponentAssignmentSection
           productId={productId}
+          pieceTypeCode={product?.jewelryPieceTypeDisplayName?.toLowerCase()}
           productPrice={parseFloat(form.watch('price') || '0')}
           onAdjustPrice={(suggestedPrice) => {
             form.setValue('price', suggestedPrice.toFixed(2), { shouldDirty: true });

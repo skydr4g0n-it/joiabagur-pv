@@ -39,4 +39,9 @@ public class UpdatePointOfSaleRequest
     /// Whether an administrator may register sales at this point of sale.
     /// </summary>
     public bool AllowAdminSale { get; set; } = true;
+
+    /// <summary>
+    /// Whether the sale screen offers a finding choice. Independent of manual price edit.
+    /// </summary>
+    public bool AllowComponentSelection { get; set; }
 }

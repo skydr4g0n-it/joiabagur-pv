@@ -1,5 +1,6 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Inventory;
+using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Enums;
@@ -38,7 +39,8 @@ public class InventoryServiceTests
             _productRepositoryMock.Object,
             _pointOfSaleRepositoryMock.Object,
             _unitOfWorkMock.Object,
-            _loggerMock.Object);
+            _loggerMock.Object,
+            Mock.Of<IComponentInventoryService>());
     }
 
     #region AssignProduct Tests

@@ -35,6 +35,7 @@ const kindValues = [
   PRODUCT_COMPONENT_KIND.Cadena,
   PRODUCT_COMPONENT_KIND.Hilo,
   PRODUCT_COMPONENT_KIND.Otros,
+  PRODUCT_COMPONENT_KIND.Aros,
 ] as const;
 
 const componentSchema = z.object({
@@ -48,6 +49,7 @@ const componentSchema = z.object({
     z.literal(PRODUCT_COMPONENT_KIND.Cadena),
     z.literal(PRODUCT_COMPONENT_KIND.Hilo),
     z.literal(PRODUCT_COMPONENT_KIND.Otros),
+    z.literal(PRODUCT_COMPONENT_KIND.Aros),
   ]),
   costPrice: z
     .union([z.number().min(0, 'Debe ser >= 0'), z.nan(), z.null()])

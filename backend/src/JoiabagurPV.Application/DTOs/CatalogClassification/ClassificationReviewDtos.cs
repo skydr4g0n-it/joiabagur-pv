@@ -50,6 +50,8 @@ public class CatalogClassificationQueueItemDto
 
     public List<CatalogClassificationComponentTagDto> ThreadTags { get; set; } = [];
 
+    public List<CatalogClassificationComponentTagDto> ArosTags { get; set; } = [];
+
     public string ProposedSnapshotJson { get; set; } = "{}";
 
     public string ReviewStatus { get; set; } = string.Empty;
@@ -86,6 +88,8 @@ public class RecordCatalogClassificationReviewRequest
     public List<Guid> ChainIds { get; set; } = [];
 
     public List<Guid> ThreadIds { get; set; } = [];
+
+    public List<Guid> ArosIds { get; set; } = [];
 }
 
 public class RecordCatalogClassificationReviewResponse
@@ -129,6 +133,8 @@ public class AcceptCatalogClassificationRequest
     public List<Guid> ChainIds { get; set; } = [];
 
     public List<Guid> ThreadIds { get; set; } = [];
+
+    public List<Guid> ArosIds { get; set; } = [];
 }
 
 public class AcceptCatalogClassificationResponse

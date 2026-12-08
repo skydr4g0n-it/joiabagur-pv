@@ -108,6 +108,8 @@ public class GiftCardExchangeNewProductRequest
 {
     public Guid ProductId { get; set; }
     public int Quantity { get; set; }
+    public Guid? ComponentId { get; set; }
+    public bool DeclinedFinding { get; set; }
 }
 
 public class ExchangeGiftCardRequest

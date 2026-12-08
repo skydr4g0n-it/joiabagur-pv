@@ -37,7 +37,21 @@ import { filterPointsOfSaleForSaleRegistration } from '@/lib/point-of-sale-sale-
 import { getImageUrl } from '@/lib/image-url';
 import { formatCurrency } from '@/lib/format-currency';
 import { computeGiftCardCoverageTotal } from '@/lib/gift-card-allocation';
+import {
+  checkoutBlockedByFinding,
+  findingSelectorVisible,
+  initialFindingChoice,
+  pieceTypeCodeFromProduct,
+  resolveFindingPrice,
+  roundMoney,
+  saleComponentPayload,
+  type FindingChoice,
+  type FindingOption,
+} from '@/lib/finding-price';
+import { FindingChoiceField } from '@/components/sales/finding-choice';
 import { salesService } from '@/services/sales.service';
+import { componentService } from '@/services/component.service';
+import { componentInventoryService } from '@/services/component-inventory.service';
 import { productService } from '@/services/product.service';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
 import { paymentMethodService } from '@/services/payment-method.service';
@@ -90,6 +104,9 @@ export function ManualSalesPage() {
   const [manualPrice, setManualPrice] = useState<string>('');
   const [notes, setNotes] = useState('');
   const [availableStock, setAvailableStock] = useState<number | null>(null);
+  const [findingOptions, setFindingOptions] = useState<FindingOption[]>([]);
+  const [defaultFindingId, setDefaultFindingId] = useState<string | null>(null);
+  const [findingChoice, setFindingChoice] = useState<FindingChoice | null>(null);
   const [stockLoading, setStockLoading] = useState(false);
   const [attachedCards, setAttachedCards] = useState<GiftCardByCode[]>([]);
   const [cardCodeInput, setCardCodeInput] = useState('');
@@ -284,10 +301,77 @@ export function ManualSalesPage() {
     setManualPrice('');
   };
 
+  const pieceCode = pieceTypeCodeFromProduct(selectedProduct);
+  const selectionEnabled = selectedPos?.allowComponentSelection ?? false;
+  const selectorVisible = findingSelectorVisible(selectionEnabled, findingOptions);
+  const selectedFinding = findingOptions.find((option) => option.id === findingChoice?.componentId);
+  const defaultFinding = findingOptions.find((option) => option.id === defaultFindingId);
+  const findingBase = selectedProduct
+    ? resolveFindingPrice({
+        officialPrice: selectedProduct.price,
+        defaultSalePrice: defaultFinding?.salePrice ?? null,
+        selectedSalePrice: findingChoice?.declinedFinding ? null : selectedFinding?.salePrice ?? null,
+        declinedFinding: findingChoice?.declinedFinding ?? false,
+        selectionEnabled: selectorVisible,
+      })
+    : 0;
+
+  useEffect(() => {
+    if (!allowManualPriceEdit || !selectedProduct) return;
+    setManualPrice(findingBase.toFixed(2));
+  }, [allowManualPriceEdit, selectedProduct?.id, findingBase]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadFindings = async () => {
+      if (!selectedProduct || !selectedPosId) {
+        setFindingOptions([]);
+        setDefaultFindingId(null);
+        setFindingChoice(null);
+        return;
+      }
+      try {
+        const [assignments, inventory] = await Promise.all([
+          componentService.getProductComponents(selectedProduct.id),
+          componentInventoryService.list(selectedPosId),
+        ]);
+        if (cancelled) return;
+        const kind = pieceTypeCodeFromProduct(selectedProduct) === 'pulsera'
+          ? 4
+          : pieceTypeCodeFromProduct(selectedProduct) === 'colgante'
+            ? 3
+            : pieceTypeCodeFromProduct(selectedProduct) === 'pendientes'
+              ? 6
+              : null;
+        const quantities = new Map(inventory.items.map((row) => [row.componentId, row.quantity]));
+        const matching = kind == null ? [] : assignments.filter((item) => item.kind === kind);
+        const options = matching.map((item) => ({
+          id: item.componentId,
+          description: item.componentDescription,
+          salePrice: item.masterSalePrice,
+          quantity: quantities.get(item.componentId) ?? 0,
+        }));
+        const defaultId = matching.find((item) => item.isDefault)?.componentId ?? null;
+        setFindingOptions(options);
+        setDefaultFindingId(defaultId);
+        setFindingChoice(initialFindingChoice(options, defaultId));
+      } catch {
+        if (!cancelled) {
+          setFindingOptions([]);
+          setFindingChoice(null);
+        }
+      }
+    };
+    void loadFindings();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedProduct, selectedPosId]);
+
   // Calculate effective price and total
   const effectivePrice = allowManualPriceEdit && manualPrice !== ''
     ? parseFloat(manualPrice) || 0
-    : selectedProduct?.price ?? 0;
+    : findingBase;
   const total = effectivePrice * quantity;
   const coverageTotal = useMemo(
     () =>
@@ -298,7 +382,10 @@ export function ManualSalesPage() {
     [total, attachedCards],
   );
   const cashDue = Math.max(0, Math.round((total - coverageTotal) * 100) / 100);
-  const isPriceOverridden = allowManualPriceEdit && manualPrice !== '' && effectivePrice !== selectedProduct?.price;
+  const isPriceOverridden =
+    allowManualPriceEdit &&
+    manualPrice !== '' &&
+    roundMoney(parseFloat(manualPrice) || 0) !== findingBase;
 
   const addGiftCardByCode = async (rawCode: string) => {
     const code = rawCode.trim().toUpperCase();
@@ -369,7 +456,14 @@ export function ManualSalesPage() {
     quantity > 0 &&
     effectivePrice > 0 &&
     availableStock !== null &&
-    availableStock >= quantity;
+    availableStock >= quantity &&
+    !checkoutBlockedByFinding({
+      selectionEnabled,
+      options: findingOptions,
+      defaultId: defaultFindingId,
+      choice: findingChoice,
+      requested: quantity,
+    });
 
   // Handle sale submission
   const handleSubmitSale = async () => {
@@ -400,6 +494,7 @@ export function ManualSalesPage() {
                 productId: selectedProduct.id,
                 quantity,
                 price: isPriceOverridden ? effectivePrice : undefined,
+                ...saleComponentPayload(selectionEnabled, selectorVisible, findingChoice),
               },
             ],
           },
@@ -423,6 +518,7 @@ export function ManualSalesPage() {
           quantity,
           price: isPriceOverridden ? effectivePrice : undefined,
           notes: notes || undefined,
+          ...saleComponentPayload(selectionEnabled, selectorVisible, findingChoice),
         });
 
         toast.success('Venta registrada exitosamente');
@@ -459,6 +555,25 @@ export function ManualSalesPage() {
       productPrice: selectedProduct.price,
       quantity,
       price: isPriceOverridden ? effectivePrice : undefined,
+      chargedPrice: findingBase,
+      componentAvailable: checkoutBlockedByFinding({
+        selectionEnabled,
+        options: findingOptions,
+        defaultId: defaultFindingId,
+        choice: findingChoice,
+        requested: quantity,
+      })
+        ? 0
+        : selectorVisible && findingChoice && !findingChoice.declinedFinding
+          ? selectedFinding?.quantity ?? null
+          : !selectionEnabled
+            ? (findingOptions.length === 0
+                ? null
+                : findingOptions.length === 1
+                  ? findingOptions[0].quantity
+                  : (findingOptions.find((option) => option.id === defaultFindingId)?.quantity ?? 0))
+            : null,
+      ...saleComponentPayload(selectionEnabled, selectorVisible, findingChoice),
       pointOfSaleId: selectedPosId,
       pointOfSaleName: selectedPos.name,
       paymentMethodId: selectedPaymentMethodId,
@@ -602,6 +717,13 @@ export function ManualSalesPage() {
                       <p className="mt-1 text-lg font-bold text-primary">
                         €{selectedProduct.price.toFixed(2)}
                       </p>
+                      <FindingChoiceField
+                        pieceTypeCode={pieceCode}
+                        selectionEnabled={selectionEnabled}
+                        options={findingOptions}
+                        choice={findingChoice}
+                        onChange={setFindingChoice}
+                      />
                       {allowManualPriceEdit && (
                         <div className="mt-2 space-y-1">
                           <Label htmlFor="manual-price" className="text-sm">
@@ -614,7 +736,7 @@ export function ManualSalesPage() {
                               type="number"
                               min={0.01}
                               step={0.01}
-                              placeholder={selectedProduct.price.toFixed(2)}
+                              placeholder={findingBase.toFixed(2)}
                               value={manualPrice}
                               onChange={(e) => setManualPrice(e.target.value)}
                               className="w-32"

@@ -61,6 +61,23 @@ public class Sale : BaseEntity
     public Guid? BulkOperationId { get; set; }
 
     /// <summary>
+    /// Finding consumed by this sale. Null when the sale stored no component.
+    /// </summary>
+    public Guid? ComponentId { get; set; }
+
+    /// <summary>
+    /// Sale-price delta applied at sale time, decimal(18,2).
+    /// Null when no delta was recorded. A flag-off sale that stored a finding persists 0.
+    /// An explicit no-component choice persists the negative default sale price.
+    /// </summary>
+    public decimal? ComponentPriceDelta { get; set; }
+
+    /// <summary>
+    /// Finding consumed by this sale, when one was stored.
+    /// </summary>
+    public virtual ProductComponent? Component { get; set; }
+
+    /// <summary>
     /// When the sale occurred.
     /// </summary>
     public DateTime SaleDate { get; set; }

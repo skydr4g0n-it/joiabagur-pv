@@ -23,4 +23,7 @@ public static class CatalogPieceTypeEligibility
 
     public static bool AllowsThread(string? pieceTypeCode) =>
         pieceTypeCode is not null && ThreadEligible.Contains(pieceTypeCode);
+
+    public static bool AllowsAros(string? pieceTypeCode) =>
+        pieceTypeCode == "pendientes";
 }

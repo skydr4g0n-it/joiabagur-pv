@@ -114,6 +114,12 @@ export function InventoryPage() {
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" asChild>
+              <Link to={ROUTES.INVENTORY.COMPONENTS}>
+                <Package className="mr-2 h-4 w-4" />
+                Componentes
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
               <Link to={ROUTES.INVENTORY.ASSIGN}>
                 <Plus className="mr-2 h-4 w-4" />
                 Asignar

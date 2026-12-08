@@ -27,6 +27,7 @@ const queueItem = {
   stoneTags: [],
   chainTags: [],
   threadTags: [],
+  arosTags: [{ id: 'aros-1', description: 'Aros oro', origin: 'assigned' as const }],
 };
 
 describe('ClassificationReviewPage', () => {
@@ -58,6 +59,8 @@ describe('ClassificationReviewPage', () => {
 
     expect(screen.queryByLabelText(/descripción/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/descripción de prueba/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Aros')).toBeInTheDocument();
+    expect(screen.getByText('Aros oro')).toBeInTheDocument();
   });
 
   it('should color assigned and suggested tags differently', async () => {

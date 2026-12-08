@@ -56,6 +56,11 @@ public class SaleConfiguration : IEntityTypeConfiguration<Sale>
         builder.Property(s => s.BulkOperationId);
         builder.HasIndex(s => s.BulkOperationId);
 
+        builder.Property(s => s.ComponentPriceDelta)
+            .HasPrecision(18, 2);
+
+        builder.HasIndex(s => s.ComponentId);
+
         // Indexes as defined in data model
         builder.HasIndex(s => new { s.PointOfSaleId, s.SaleDate });
         builder.HasIndex(s => new { s.ProductId, s.SaleDate });
@@ -91,6 +96,11 @@ public class SaleConfiguration : IEntityTypeConfiguration<Sale>
         builder.HasOne(s => s.InventoryMovement)
             .WithOne()
             .HasForeignKey<InventoryMovement>(m => m.SaleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(s => s.Component)
+            .WithMany()
+            .HasForeignKey(s => s.ComponentId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

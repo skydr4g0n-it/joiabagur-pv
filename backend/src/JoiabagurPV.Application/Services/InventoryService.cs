@@ -1,3 +1,4 @@
+using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.Inventory;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Entities;
@@ -19,6 +20,7 @@ public class InventoryService : IInventoryService
     private readonly IPointOfSaleRepository _pointOfSaleRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<InventoryService> _logger;
+    private readonly IComponentInventoryService _componentInventoryService;
 
     private const int MaxPageSize = 100;
     private const int MaxTransferPageSize = 50;
@@ -30,7 +32,8 @@ public class InventoryService : IInventoryService
         IProductRepository productRepository,
         IPointOfSaleRepository pointOfSaleRepository,
         IUnitOfWork unitOfWork,
-        ILogger<InventoryService> logger)
+        ILogger<InventoryService> logger,
+        IComponentInventoryService componentInventoryService)
     {
         _inventoryRepository = inventoryRepository;
         _movementRepository = movementRepository;
@@ -38,6 +41,7 @@ public class InventoryService : IInventoryService
         _pointOfSaleRepository = pointOfSaleRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _componentInventoryService = componentInventoryService;
     }
 
     #region Assignment Operations
@@ -854,6 +858,39 @@ public class InventoryService : IInventoryService
             }
 
             await _unitOfWork.SaveChangesAsync();
+
+            var componentLines = new List<ProductTransferComponentLine>();
+            foreach (var line in linesToMove)
+            {
+                var name = originInventories[line.ProductId]?.Product?.Name;
+                if (string.IsNullOrEmpty(name))
+                {
+                    var product = await _productRepository.GetByIdAsync(line.ProductId);
+                    name = product?.Name ?? line.ProductId.ToString();
+                }
+
+                componentLines.Add(new ProductTransferComponentLine
+                {
+                    ProductId = line.ProductId,
+                    ProductName = name,
+                    Quantity = line.Quantity
+                });
+            }
+
+            var componentError = await _componentInventoryService.TransferWithProductsAsync(
+                componentLines,
+                request.OriginPointOfSaleId,
+                request.DestinationPointOfSaleId,
+                transferId,
+                userId,
+                originReason,
+                destinationReason);
+            if (componentError != null)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                return new StockTransferResult { Success = false, ErrorMessage = componentError };
+            }
+
             await _unitOfWork.CommitTransactionAsync();
 
             _logger.LogInformation(

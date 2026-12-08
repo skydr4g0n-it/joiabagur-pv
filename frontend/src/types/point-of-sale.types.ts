@@ -13,6 +13,7 @@ export interface PointOfSale {
   isActive: boolean;
   allowManualPriceEdit: boolean;
   allowAdminSale: boolean;
+  allowComponentSelection: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -25,6 +26,7 @@ export interface CreatePointOfSaleRequest {
   email?: string;
   allowManualPriceEdit?: boolean;
   allowAdminSale?: boolean;
+  allowComponentSelection?: boolean;
 }
 
 export interface UpdatePointOfSaleRequest {
@@ -35,6 +37,7 @@ export interface UpdatePointOfSaleRequest {
   isActive: boolean;
   allowManualPriceEdit: boolean;
   allowAdminSale: boolean;
+  allowComponentSelection: boolean;
 }
 
 export interface PointOfSaleStatusRequest {

@@ -48,6 +48,7 @@ const pointOfSaleSchema = z.object({
   isActive: z.boolean(),
   allowManualPriceEdit: z.boolean(),
   allowAdminSale: z.boolean(),
+  allowComponentSelection: z.boolean(),
 });
 
 type PointOfSaleFormData = z.infer<typeof pointOfSaleSchema>;
@@ -77,6 +78,7 @@ export function PointOfSaleFormDialog({
       isActive: true,
       allowManualPriceEdit: false,
       allowAdminSale: true,
+      allowComponentSelection: false,
     },
   });
 
@@ -92,6 +94,7 @@ export function PointOfSaleFormDialog({
         isActive: pointOfSale.isActive,
         allowManualPriceEdit: pointOfSale.allowManualPriceEdit,
         allowAdminSale: pointOfSale.allowAdminSale,
+        allowComponentSelection: pointOfSale.allowComponentSelection ?? false,
       });
     } else {
       form.reset({
@@ -103,6 +106,7 @@ export function PointOfSaleFormDialog({
         isActive: true,
         allowManualPriceEdit: false,
         allowAdminSale: true,
+        allowComponentSelection: false,
       });
     }
   }, [pointOfSale, form]);
@@ -121,6 +125,7 @@ export function PointOfSaleFormDialog({
           isActive: data.isActive,
           allowManualPriceEdit: data.allowManualPriceEdit,
           allowAdminSale: data.allowAdminSale,
+          allowComponentSelection: data.allowComponentSelection,
         });
         toast.success('Punto de venta actualizado correctamente');
       } else {
@@ -133,6 +138,7 @@ export function PointOfSaleFormDialog({
           email: data.email || undefined,
           allowManualPriceEdit: data.allowManualPriceEdit,
           allowAdminSale: data.allowAdminSale,
+          allowComponentSelection: data.allowComponentSelection,
         });
         toast.success('Punto de venta creado correctamente');
       }
@@ -296,6 +302,28 @@ export function PointOfSaleFormDialog({
                     <FormLabel>Disponible para venta de administrador</FormLabel>
                     <FormDescription>
                       Cuando está desactivado, los administradores no verán este punto de venta al registrar ventas o emitir tarjetas regalo
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isSubmitting}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="allowComponentSelection"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <FormLabel>Selección de componente</FormLabel>
+                    <FormDescription>
+                      Muestra hilo, cadena o aros al vender. No controla el stock de esos componentes.
                     </FormDescription>
                   </div>
                   <FormControl>

@@ -1,6 +1,7 @@
 using JoiabagurPV.Application.DTOs.Components;
 using JoiabagurPV.Application.DTOs.Products;
 using JoiabagurPV.Application.Interfaces;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -127,28 +128,28 @@ public class ComponentReportService : IComponentReportService
                 CollectionName = p.Collection != null ? p.Collection.Name : null,
                 OfficialPrice = p.Price,
                 TotalCostPrice = _assignmentRepository.GetAll()
-                    .Where(a => a.ProductId == p.Id)
+                    .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                     .Sum(a => a.CostPrice * a.Quantity),
                 TotalSalePrice = _assignmentRepository.GetAll()
-                    .Where(a => a.ProductId == p.Id)
+                    .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                     .Sum(a => a.SalePrice * a.Quantity),
                 MarginAmount = _assignmentRepository.GetAll()
-                    .Where(a => a.ProductId == p.Id)
+                    .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                     .Sum(a => a.SalePrice * a.Quantity) -
                     _assignmentRepository.GetAll()
-                    .Where(a => a.ProductId == p.Id)
+                    .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                     .Sum(a => a.CostPrice * a.Quantity),
                 MarginPercent = _assignmentRepository.GetAll()
-                    .Where(a => a.ProductId == p.Id)
+                    .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                     .Sum(a => a.SalePrice * a.Quantity) > 0
                     ? (_assignmentRepository.GetAll()
-                        .Where(a => a.ProductId == p.Id)
+                        .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                         .Sum(a => a.SalePrice * a.Quantity) -
                         _assignmentRepository.GetAll()
-                        .Where(a => a.ProductId == p.Id)
+                        .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                         .Sum(a => a.CostPrice * a.Quantity)) /
                         _assignmentRepository.GetAll()
-                        .Where(a => a.ProductId == p.Id)
+                        .Where(a => a.ProductId == p.Id && a.Component.Kind != ProductComponentKind.Hilo && a.Component.Kind != ProductComponentKind.Cadena && a.Component.Kind != ProductComponentKind.Aros)
                         .Sum(a => a.SalePrice * a.Quantity) * 100
                     : 0
             });

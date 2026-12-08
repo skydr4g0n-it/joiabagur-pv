@@ -31,10 +31,14 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { findingKindForPiece } from '@/lib/finding-price';
+
+const FINDING_KINDS = new Set([3, 4, 6]);
 
 interface ComponentAssignmentSectionProps {
   productId?: string; // undefined for create mode
   productPrice: number;
+  pieceTypeCode?: string | null;
   onTotalsChange?: (totalCost: number, totalSale: number) => void;
   onAssignmentsChange?: (assignments: ComponentAssignmentItem[]) => void;
   onAdjustPrice?: (suggestedPrice: number) => void;
@@ -43,6 +47,7 @@ interface ComponentAssignmentSectionProps {
 export function ComponentAssignmentSection({
   productId,
   productPrice,
+  pieceTypeCode,
   onTotalsChange,
   onAssignmentsChange,
   onAdjustPrice,
@@ -86,11 +91,12 @@ export function ComponentAssignmentSection({
 
   // Calculate totals
   const totals = useMemo(() => {
-    const totalCost = assignments.reduce(
+    const priced = assignments.filter((a) => a.kind == null || !FINDING_KINDS.has(a.kind));
+    const totalCost = priced.reduce(
       (sum, a) => sum + (a.costPrice || 0) * (a.quantity || 0),
       0
     );
-    const totalSale = assignments.reduce(
+    const totalSale = priced.reduce(
       (sum, a) => sum + (a.salePrice || 0) * (a.quantity || 0),
       0
     );
@@ -110,6 +116,7 @@ export function ComponentAssignmentSection({
         costPrice: a.costPrice,
         salePrice: a.salePrice,
         displayOrder: idx,
+        isDefault: !!a.isDefault,
       }))
     );
   }, [assignments, onAssignmentsChange]);
@@ -151,6 +158,8 @@ export function ComponentAssignmentSection({
       costPrice: component.costPrice ?? 0,
       salePrice: component.salePrice ?? 0,
       displayOrder: assignments.length,
+      isDefault: false,
+      kind: component.kind,
       masterCostPrice: component.costPrice,
       masterSalePrice: component.salePrice,
     };
@@ -161,6 +170,17 @@ export function ComponentAssignmentSection({
 
   const removeAssignment = (index: number) => {
     setAssignments((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const toggleDefault = (index: number) => {
+    setAssignments((prev) => {
+      const turningOn = !prev[index]?.isDefault;
+      return prev.map((assignment, i) => {
+        if (i === index) return { ...assignment, isDefault: turningOn };
+        if (turningOn) return { ...assignment, isDefault: false };
+        return assignment;
+      });
+    });
   };
 
   const updateAssignment = (index: number, field: keyof ComponentAssignment, value: number) => {
@@ -409,7 +429,16 @@ export function ComponentAssignmentSection({
               className="grid grid-cols-[auto_1fr_100px_120px_120px_40px] items-center gap-2 rounded-md border px-2 py-1"
             >
               <GripVertical className="size-4 cursor-grab text-muted-foreground" />
-              <span className="text-sm font-medium truncate">
+              <span className="flex items-center gap-2 text-sm font-medium truncate">
+                {findingKindForPiece(pieceTypeCode) != null &&
+                  assignment.kind === findingKindForPiece(pieceTypeCode) && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Predeterminado ${assignment.componentDescription}`}
+                      checked={!!assignment.isDefault}
+                      onChange={() => toggleDefault(index)}
+                    />
+                  )}
                 {assignment.componentDescription}
               </span>
               <Input

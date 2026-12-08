@@ -24,6 +24,7 @@ public class ReturnService : IReturnService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDashboardService _dashboardService;
     private readonly IGiftCardRepository _giftCardRepository;
+    private readonly IComponentInventoryService _componentInventoryService;
 
     private const int ReturnWindowDays = 30;
 
@@ -38,7 +39,8 @@ public class ReturnService : IReturnService
         IFileStorageService fileStorageService,
         IUnitOfWork unitOfWork,
         IDashboardService dashboardService,
-        IGiftCardRepository giftCardRepository)
+        IGiftCardRepository giftCardRepository,
+        IComponentInventoryService componentInventoryService)
     {
         _returnRepository = returnRepository ?? throw new ArgumentNullException(nameof(returnRepository));
         _returnSaleRepository = returnSaleRepository ?? throw new ArgumentNullException(nameof(returnSaleRepository));
@@ -51,6 +53,7 @@ public class ReturnService : IReturnService
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _dashboardService = dashboardService ?? throw new ArgumentNullException(nameof(dashboardService));
         _giftCardRepository = giftCardRepository ?? throw new ArgumentNullException(nameof(giftCardRepository));
+        _componentInventoryService = componentInventoryService ?? throw new ArgumentNullException(nameof(componentInventoryService));
     }
 
     /// <inheritdoc/>
@@ -297,6 +300,21 @@ public class ReturnService : IReturnService
                         Success = false,
                         ErrorMessage = movementResult.ErrorMessage ?? "Error al crear el movimiento de inventario."
                     };
+                }
+
+                foreach (var (sale, quantity) in saleAssociationsToCreate)
+                {
+                    if (!sale.ComponentId.HasValue)
+                    {
+                        continue;
+                    }
+
+                    await _componentInventoryService.RestoreForReturnAsync(
+                        sale.ComponentId.Value,
+                        request.PointOfSaleId,
+                        returnEntity.Id,
+                        quantity,
+                        userId);
                 }
 
                 // Commit transaction

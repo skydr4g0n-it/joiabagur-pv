@@ -44,4 +44,10 @@ public class ProductComponentAssignment : BaseEntity
     /// Display order for drag-and-drop reordering.
     /// </summary>
     public int DisplayOrder { get; set; }
+
+    /// <summary>
+    /// Whether this assignment is the product's default finding (Hilo, Cadena, or Aros).
+    /// At most one assignment per product is the default.
+    /// </summary>
+    public bool IsDefault { get; set; }
 }

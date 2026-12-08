@@ -48,6 +48,13 @@ public class PointOfSale : BaseEntity
     public bool AllowAdminSale { get; set; } = true;
 
     /// <summary>
+    /// Whether the sale screen offers a thread, chain, or aros choice at this point of sale.
+    /// Independent of <see cref="AllowManualPriceEdit"/>. Does not gate component inventory.
+    /// Only configurable by administrators. Defaults to false.
+    /// </summary>
+    public bool AllowComponentSelection { get; set; }
+
+    /// <summary>
     /// Navigation property for operator assignments.
     /// </summary>
     public ICollection<UserPointOfSale> OperatorAssignments { get; set; } = new List<UserPointOfSale>();

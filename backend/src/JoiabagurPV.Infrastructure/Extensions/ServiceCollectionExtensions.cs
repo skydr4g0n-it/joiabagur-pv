@@ -83,6 +83,7 @@ public static class ServiceCollectionExtensions
         // Register component management repositories (EP10)
         services.AddScoped<IProductComponentRepository, ProductComponentRepository>();
         services.AddScoped<IProductComponentAssignmentRepository, ProductComponentAssignmentRepository>();
+        services.AddScoped<IComponentInventoryRepository, ComponentInventoryRepository>();
         services.AddScoped<IComponentTemplateRepository, ComponentTemplateRepository>();
 
         // Register unit of work

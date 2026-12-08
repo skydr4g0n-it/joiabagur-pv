@@ -79,6 +79,7 @@ erDiagram
         bool IsActive
         bool AllowManualPriceEdit "default false"
         bool AllowAdminSale "default true"
+        bool AllowComponentSelection "default false"
         datetime CreatedAt
         datetime UpdatedAt
     }
@@ -168,6 +169,8 @@ erDiagram
         bool PriceWasOverridden "default false"
         decimal? OriginalProductPrice "precio oficial cuando hubo override"
         uuid? BulkOperationId "agrupa ventas de un checkout masivo"
+        uuid? ComponentId FK "finding consumido, nullable"
+        decimal? ComponentPriceDelta "decimal(18,2), delta aplicado"
         datetime SaleDate
         datetime CreatedAt
         indexed(PointOfSaleId, SaleDate)
@@ -292,9 +295,38 @@ erDiagram
         decimal CostPrice "precision 18,4"
         decimal SalePrice "precision 18,4"
         int DisplayOrder "default 0"
+        bool IsDefault "default false, un predeterminado por producto"
         datetime CreatedAt
         datetime UpdatedAt
         unique(ProductId, ComponentId)
+    }
+
+    ComponentInventory {
+        uuid Id PK
+        uuid ComponentId FK
+        uuid PointOfSaleId FK
+        int Quantity "default 0"
+        bool IsActive "default true"
+        datetime CreatedAt
+        datetime UpdatedAt
+        unique(ComponentId, PointOfSaleId)
+    }
+
+    ComponentInventoryMovement {
+        uuid Id PK
+        uuid ComponentInventoryId FK
+        int MovementType "Sale, Return, Adjustment, Transfer"
+        int QuantityChange
+        int QuantityBefore
+        int QuantityAfter
+        string? Reason "max 500"
+        uuid UserId FK
+        uuid? SaleId FK
+        uuid? ReturnId FK
+        uuid? TransferId
+        datetime MovementDate
+        datetime CreatedAt
+        datetime UpdatedAt
     }
 
     ComponentTemplate {
@@ -460,7 +492,7 @@ Un perfil por producto con los atributos estructurados propuestos por el pipelin
 | `CatalogVocabularyTerm` / `CatalogVocabularySynonym` | Vocabulario cerrado (material, piedra, cadena, hilo) |
 | `ProductCatalogClassification` | Borrador 1:1 por producto hasta aceptación |
 | `Product.JewelryPieceTypeId` | Tipo aceptado en el producto |
-| `ProductComponent.Kind` | `Material`, `Piedra`, `Cadena`, `Hilo`, `Otros` |
+| `ProductComponent.Kind` | `Material`, `Piedra`, `Cadena`, `Hilo`, `Otros`, `Aros` |
 | Borrador IDs | `MaterialsJson`, `StonesJson`, `ChainComponentIdsJson`, `ThreadComponentIdsJson` almacenan arrays JSON de `ProductComponent.Id` |
 | Tipos seleccionables en revisión | anillo, pendientes, colgante, pulsera, tobillera, cadena, gemelos, llavero (collar migrado a colgante; broche, diadema, cinturón solo lectura legacy) |
 
@@ -808,7 +840,7 @@ Tabla maestra de componentes (materiales, mano de obra, etc.) que pueden asignar
 - `CostPrice`: Precio de coste por defecto (opcional, precisión 18,4)
 - `SalePrice`: Precio de venta por defecto (opcional, precisión 18,4)
 - `IsActive`: Componentes inactivos no pueden asignarse a nuevos productos pero los ya asignados mantienen su asignación
-- `Kind`: `Material` (1), `Piedra` (2), `Cadena` (3), `Hilo` (4), `Otros` (5). Obligatorio en el maestro y en create/edit de la UI.
+- `Kind`: `Material` (1), `Piedra` (2), `Cadena` (3), `Hilo` (4), `Otros` (5), `Aros` (6). Obligatorio en el maestro y en create/edit de la UI. No hay columna de modificador de precio.
 
 ---
 

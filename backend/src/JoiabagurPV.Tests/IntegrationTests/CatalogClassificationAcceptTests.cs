@@ -175,6 +175,81 @@ public class CatalogClassificationAcceptTests : IAsyncLifetime
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task Accept_Pendientes_FirstArosIsDefault()
+    {
+        Guid pendientesId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var pendientes = await context.JewelryPieceTypes.FirstOrDefaultAsync(pt => pt.Code == "pendientes");
+            if (pendientes is null)
+            {
+                pendientes = new JewelryPieceType
+                {
+                    Code = "pendientes",
+                    DisplayName = "Pendientes",
+                    SortOrder = 4,
+                };
+                context.JewelryPieceTypes.Add(pendientes);
+                await context.SaveChangesAsync();
+            }
+            pendientesId = pendientes.Id;
+        }
+
+        var product = await SeedProductWithDraftAsync("ACCEPT-AROS", withManualLabor: false);
+        Guid shortId;
+        Guid longId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            shortId = await EnsureComponentAsync(context, "Aros cortos", ProductComponentKind.Aros);
+            longId = await EnsureComponentAsync(context, "Aros largos", ProductComponentKind.Aros);
+        }
+
+        var admin = await AuthenticateAsync("admin", "Admin123!");
+        await ApproveAsync(admin, product.Id, pendientesId, []);
+        var accept = await admin.PostAsJsonAsync(AcceptEndpoint, new AcceptCatalogClassificationRequest
+        {
+            ProductId = product.Id,
+            ArosIds = [shortId, longId],
+        });
+        accept.EnsureSuccessStatusCode();
+
+        using var verifyScope = _factory.Services.CreateScope();
+        var assignments = await verifyScope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
+            .ProductComponentAssignments
+            .Where(a => a.ProductId == product.Id)
+            .ToListAsync();
+
+        assignments.Single(a => a.ComponentId == shortId).IsDefault.Should().BeTrue();
+        assignments.Single(a => a.ComponentId == longId).IsDefault.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Accept_ArosOnAnillo_ReturnsBadRequest()
+    {
+        var product = await SeedProductWithDraftAsync("ACCEPT-AROS-AN", withManualLabor: false);
+        Guid arosId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            arosId = await EnsureComponentAsync(context, "Aros anillo", ProductComponentKind.Aros);
+            var draft = await context.ProductCatalogClassifications.SingleAsync(d => d.ProductId == product.Id);
+            draft.ReviewStatus = ProfileReviewStatus.Approved;
+            await context.SaveChangesAsync();
+        }
+
+        var admin = await AuthenticateAsync("admin", "Admin123!");
+        var response = await admin.PostAsJsonAsync(AcceptEndpoint, new AcceptCatalogClassificationRequest
+        {
+            ProductId = product.Id,
+            ArosIds = [arosId],
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
     private async Task ApproveAndAcceptAsync(
         HttpClient admin,
         Guid productId,

@@ -41,7 +41,7 @@ public interface IPointOfSaleService
     /// <param name="pointOfSaleId">The point of sale ID to update.</param>
     /// <param name="request">The update point of sale request.</param>
     /// <returns>The updated point of sale DTO.</returns>
-    Task<PointOfSaleDto> UpdateAsync(Guid pointOfSaleId, UpdatePointOfSaleRequest request);
+    Task<PointOfSaleDto> UpdateAsync(Guid pointOfSaleId, UpdatePointOfSaleRequest request, bool isAdmin = true);
 
     /// <summary>
     /// Changes the status (active/inactive) of a point of sale.

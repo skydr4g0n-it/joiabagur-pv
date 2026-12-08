@@ -24,6 +24,9 @@ public class ProductCatalogClassification : BaseEntity
     /// <summary>JSON array of thread component ids when piece type allows hilo.</summary>
     public required string ThreadComponentIdsJson { get; set; }
 
+    /// <summary>JSON array of earring-finding component ids when the piece type is pendientes.</summary>
+    public string ArosComponentIdsJson { get; set; } = "[]";
+
     /// <summary>Immutable snapshot of the last rule analyze output.</summary>
     public required string ProposedSnapshotJson { get; set; }
 

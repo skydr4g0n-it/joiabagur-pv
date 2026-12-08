@@ -106,6 +106,34 @@ describe('ComponentAssignmentSection', () => {
     });
   });
 
+  it('should exclude a chain from the suggested total', async () => {
+    vi.mocked(componentService.getProductComponents).mockResolvedValue([
+      { id: '1', componentId: 'c1', componentDescription: 'Oro', quantity: 1, costPrice: 40, salePrice: 100, displayOrder: 0, kind: 1, masterCostPrice: 40, masterSalePrice: 100 },
+      { id: '2', componentId: 'c2', componentDescription: 'Cadena', quantity: 1, costPrice: 8, salePrice: 80, displayOrder: 1, kind: 3, masterCostPrice: 8, masterSalePrice: 80 },
+    ]);
+
+    render(<ComponentAssignmentSection {...defaultProps} />);
+
+    await waitFor(() => {
+      expect(defaultProps.onTotalsChange).toHaveBeenCalledWith(40, 100);
+    });
+  });
+
+  it('should keep a single default aros when earrings have two', async () => {
+    const user = userEvent.setup();
+    vi.mocked(componentService.getProductComponents).mockResolvedValue([
+      { id: '1', componentId: 'a1', componentDescription: 'Aros cortos', quantity: 1, costPrice: 1, salePrice: 10, displayOrder: 0, kind: 6, isDefault: true, masterCostPrice: 1, masterSalePrice: 10 },
+      { id: '2', componentId: 'a2', componentDescription: 'Aros largos', quantity: 1, costPrice: 1, salePrice: 12, displayOrder: 1, kind: 6, isDefault: false, masterCostPrice: 1, masterSalePrice: 12 },
+    ]);
+
+    render(<ComponentAssignmentSection {...defaultProps} pieceTypeCode="pendientes" />);
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Predeterminado Aros largos' }));
+
+    expect(screen.getByRole('checkbox', { name: 'Predeterminado Aros cortos' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Predeterminado Aros largos' })).toBeChecked();
+  });
+
   it('should search components with debounce', async () => {
     const user = userEvent.setup();
     vi.mocked(componentService.searchComponents).mockResolvedValue([

@@ -1,4 +1,5 @@
 using JoiabagurPV.Application.DTOs.CatalogClassification;
+using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Interfaces.Repositories;
@@ -16,6 +17,7 @@ public sealed class CatalogClassificationAcceptPublisher
         ProductComponentKind.Piedra,
         ProductComponentKind.Cadena,
         ProductComponentKind.Hilo,
+        ProductComponentKind.Aros,
     ];
 
     private readonly IRepository<ProductCatalogClassification> _drafts;
@@ -102,10 +104,18 @@ public sealed class CatalogClassificationAcceptPublisher
                 nameof(request));
         }
 
+        if (request.ArosIds.Count > 0 && !CatalogPieceTypeEligibility.AllowsAros(pieceType.Code))
+        {
+            throw new ArgumentException(
+                $"El tipo de pieza «{pieceType.DisplayName}» no admite aros.",
+                nameof(request));
+        }
+
         await ValidateIdsAsync(request.MaterialIds, ProductComponentKind.Material, cancellationToken);
         await ValidateIdsAsync(request.StoneIds, ProductComponentKind.Piedra, cancellationToken);
         await ValidateIdsAsync(request.ChainIds, ProductComponentKind.Cadena, cancellationToken);
         await ValidateIdsAsync(request.ThreadIds, ProductComponentKind.Hilo, cancellationToken);
+        await ValidateIdsAsync(request.ArosIds, ProductComponentKind.Aros, cancellationToken);
 
         var product = await _products.GetByIdAsync(request.ProductId)
             ?? throw new ArgumentException(
@@ -120,7 +130,9 @@ public sealed class CatalogClassificationAcceptPublisher
             [ProductComponentKind.Piedra] = request.StoneIds.ToHashSet(),
             [ProductComponentKind.Cadena] = request.ChainIds.ToHashSet(),
             [ProductComponentKind.Hilo] = request.ThreadIds.ToHashSet(),
+            [ProductComponentKind.Aros] = request.ArosIds.ToHashSet(),
         };
+        var defaultComponentId = DefaultFindingId(pieceType.Code, request);
 
         var assignmentsRemoved = 0;
         var assignmentsAdded = 0;
@@ -181,12 +193,18 @@ public sealed class CatalogClassificationAcceptPublisher
                     CostPrice = master.CostPrice ?? 0,
                     SalePrice = master.SalePrice ?? 0,
                     DisplayOrder = remainingOrders,
+                    IsDefault = componentId == defaultComponentId,
                 };
 
                 await _assignments.AddRangeAsync([assignment]);
                 assignmentsAdded++;
                 assignedIds.Add(componentId);
             }
+        }
+
+        foreach (var assignment in existingAssignments.Where(a => !removedAssignmentIds.Contains(a.Id)))
+        {
+            assignment.IsDefault = assignment.ComponentId == defaultComponentId;
         }
 
         product.JewelryPieceTypeId = draft.JewelryPieceTypeId;
@@ -212,6 +230,19 @@ public sealed class CatalogClassificationAcceptPublisher
             AssignmentsAdded = assignmentsAdded,
             AssignmentsRemoved = assignmentsRemoved,
         };
+    }
+
+    private static Guid? DefaultFindingId(string pieceTypeCode, AcceptCatalogClassificationRequest request)
+    {
+        var kind = FindingAssociation.KindForPiece(pieceTypeCode);
+        var ids = kind switch
+        {
+            ProductComponentKind.Hilo => request.ThreadIds,
+            ProductComponentKind.Cadena => request.ChainIds,
+            ProductComponentKind.Aros => request.ArosIds,
+            _ => null,
+        };
+        return ids is { Count: > 0 } ? ids[0] : null;
     }
 
     private async Task ValidateIdsAsync(
