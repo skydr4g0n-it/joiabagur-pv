@@ -92,6 +92,18 @@ public class ProductsController : ControllerBase
     /// </summary>
     /// <param name="query">Search query. Minimum 2 characters.</param>
     /// <returns>List of matching products (max 50).</returns>
+    /// <summary>
+    /// Gets all collections for product create/edit forms.
+    /// </summary>
+    [HttpGet("collections")]
+    [ProducesResponseType(typeof(List<CollectionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetCollections()
+    {
+        var collections = await _productService.GetCollectionsAsync();
+        return Ok(collections);
+    }
+
     [HttpGet("search")]
     [ProducesResponseType(typeof(List<ProductListDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

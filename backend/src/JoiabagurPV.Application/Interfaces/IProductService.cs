@@ -59,6 +59,11 @@ public interface IProductService
     Task<ProductDto?> GetBySkuAsync(string sku);
 
     /// <summary>
+    /// Gets all collections for product forms.
+    /// </summary>
+    Task<List<CollectionDto>> GetCollectionsAsync();
+
+    /// <summary>
     /// Creates a new product.
     /// </summary>
     /// <param name="request">The create product request.</param>

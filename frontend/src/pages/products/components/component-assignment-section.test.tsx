@@ -149,6 +149,53 @@ describe('ComponentAssignmentSection', () => {
     });
   });
 
+  it('should persist isDefault when saving assignments', async () => {
+    const user = userEvent.setup();
+    vi.mocked(componentService.getProductComponents).mockResolvedValue([
+      {
+        id: '1',
+        componentId: 'a1',
+        componentDescription: 'Aros cortos',
+        quantity: 1,
+        costPrice: 1,
+        salePrice: 10,
+        displayOrder: 0,
+        kind: 6,
+        isDefault: false,
+        masterCostPrice: 1,
+        masterSalePrice: 10,
+      },
+      {
+        id: '2',
+        componentId: 'a2',
+        componentDescription: 'Aros largos',
+        quantity: 1,
+        costPrice: 1,
+        salePrice: 12,
+        displayOrder: 1,
+        kind: 6,
+        isDefault: false,
+        masterCostPrice: 1,
+        masterSalePrice: 12,
+      },
+    ]);
+    vi.mocked(componentService.saveProductComponents).mockResolvedValue([]);
+
+    render(<ComponentAssignmentSection {...defaultProps} pieceTypeCode="pendientes" />);
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Predeterminado Aros largos' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar componentes' }));
+
+    await waitFor(() => {
+      expect(componentService.saveProductComponents).toHaveBeenCalledWith('prod-1', {
+        assignments: expect.arrayContaining([
+          expect.objectContaining({ componentId: 'a2', isDefault: true }),
+          expect.objectContaining({ componentId: 'a1', isDefault: false }),
+        ]),
+      });
+    });
+  });
+
   it('should show sync button when product has components', async () => {
     vi.mocked(componentService.getProductComponents).mockResolvedValue([
       { id: '1', componentId: 'c1', componentDescription: 'Oro', quantity: 1, costPrice: 150, salePrice: 200, displayOrder: 0, masterCostPrice: 150, masterSalePrice: 200 },

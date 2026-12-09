@@ -48,6 +48,7 @@ import { ProductPhotoUpload } from './components/product-photo-upload';
 import { ComponentAssignmentSection } from './components/component-assignment-section';
 import { useAuth } from '@/providers/auth-provider';
 import { generateCode128Svg, downloadSvg } from '@/lib/code128';
+import { pieceTypeCodeFromProduct } from '@/lib/finding-price';
 import apiClient from '@/services/api.service';
 
 // Validation schema - Note: SKU is not included as it's immutable
@@ -77,6 +78,28 @@ type UpdateProductFormValues = z.infer<typeof updateProductSchema>;
 // No collection value for the select
 const NO_COLLECTION_VALUE = '__none__';
 
+function collectionOptionsForProduct(
+  collections: Collection[],
+  product: Product | null
+): Collection[] {
+  if (!product?.collectionId || !product.collectionName) {
+    return collections;
+  }
+  if (collections.some((collection) => collection.id === product.collectionId)) {
+    return collections;
+  }
+  return [
+    ...collections,
+    {
+      id: product.collectionId,
+      name: product.collectionName,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+      productCount: 1,
+    },
+  ].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function ProductEditPage() {
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
@@ -93,6 +116,8 @@ export function ProductEditPage() {
   const [qrSvg, setQrSvg] = useState<string | null>(null);
   const [code128Svg, setCode128Svg] = useState<string | null>(null);
   const [isLoadingQr, setIsLoadingQr] = useState(false);
+
+  const collectionOptions = collectionOptionsForProduct(collections, product);
 
   const form = useForm<UpdateProductFormValues>({
     resolver: zodResolver(updateProductSchema),
@@ -492,20 +517,28 @@ export function ProductEditPage() {
                   <FormItem>
                     <FormLabel>Colección</FormLabel>
                     <Select
-                      onValueChange={field.onChange}
-                      value={field.value || NO_COLLECTION_VALUE}
+                      onValueChange={(value) =>
+                        field.onChange(value === NO_COLLECTION_VALUE ? undefined : value)
+                      }
+                      value={field.value ?? NO_COLLECTION_VALUE}
                       disabled={isSubmitting || isLoadingCollections}
                     >
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecciona una colección" />
+                        <SelectTrigger aria-label="Colección">
+                          <SelectValue
+                            placeholder={
+                              isLoadingCollections
+                                ? 'Cargando colecciones...'
+                                : 'Selecciona una colección'
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value={NO_COLLECTION_VALUE}>
                           Sin colección
                         </SelectItem>
-                        {collections.map((collection) => (
+                        {collectionOptions.map((collection) => (
                           <SelectItem key={collection.id} value={collection.id}>
                             {collection.name}
                           </SelectItem>
@@ -584,7 +617,7 @@ export function ProductEditPage() {
       {isAdmin && productId && (
         <ComponentAssignmentSection
           productId={productId}
-          pieceTypeCode={product?.jewelryPieceTypeDisplayName?.toLowerCase()}
+          pieceTypeCode={pieceTypeCodeFromProduct(product)}
           productPrice={parseFloat(form.watch('price') || '0')}
           onAdjustPrice={(suggestedPrice) => {
             form.setValue('price', suggestedPrice.toFixed(2), { shouldDirty: true });

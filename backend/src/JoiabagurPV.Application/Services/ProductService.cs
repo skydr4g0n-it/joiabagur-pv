@@ -75,6 +75,29 @@ public class ProductService : IProductService
     }
 
     /// <inheritdoc/>
+    public async Task<List<CollectionDto>> GetCollectionsAsync()
+    {
+        var collections = await _collectionRepository.GetAllAsync();
+        var products = await _productRepository.GetAllAsync(includeInactive: true);
+        var productCounts = products
+            .Where(p => p.CollectionId.HasValue)
+            .GroupBy(p => p.CollectionId!.Value)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        return collections
+            .Select(c => new CollectionDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Description = c.Description,
+                CreatedAt = c.CreatedAt,
+                UpdatedAt = c.UpdatedAt,
+                ProductCount = productCounts.GetValueOrDefault(c.Id, 0),
+            })
+            .ToList();
+    }
+
+    /// <inheritdoc/>
     public async Task<ProductDto> CreateAsync(CreateProductRequest request)
     {
         var normalizedSku = (request.SKU ?? string.Empty).Trim().ToUpperInvariant();

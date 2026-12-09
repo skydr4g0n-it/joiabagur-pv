@@ -27,6 +27,7 @@ const PRODUCT_ENDPOINTS = {
   IMPORT: '/products/import',
   IMPORT_VALIDATE: '/products/import/validate',
   IMPORT_TEMPLATE: '/products/import-template',
+  COLLECTIONS: '/products/collections',
 } as const;
 
 /**
@@ -139,34 +140,11 @@ export const productService = {
   },
 
   /**
-   * Get all unique collections from existing products
-   * Note: This extracts collections from products since there's no dedicated collections endpoint
+   * Get all collections for product create/edit dropdowns.
    */
   getCollections: async (): Promise<Collection[]> => {
-    const products = await productService.getProducts(true);
-    const collectionsMap = new Map<string, Collection>();
-    
-    products.forEach((product) => {
-      if (product.collectionId && product.collectionName) {
-        if (!collectionsMap.has(product.collectionId)) {
-          collectionsMap.set(product.collectionId, {
-            id: product.collectionId,
-            name: product.collectionName,
-            description: undefined,
-            createdAt: product.createdAt,
-            updatedAt: product.updatedAt,
-            productCount: 1,
-          });
-        } else {
-          const existing = collectionsMap.get(product.collectionId)!;
-          existing.productCount++;
-        }
-      }
-    });
-    
-    return Array.from(collectionsMap.values()).sort((a, b) => 
-      a.name.localeCompare(b.name)
-    );
+    const response = await apiClient.get<Collection[]>(PRODUCT_ENDPOINTS.COLLECTIONS);
+    return response.data;
   },
 
   /**

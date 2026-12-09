@@ -35,6 +35,24 @@ import { findingKindForPiece } from '@/lib/finding-price';
 
 const FINDING_KINDS = new Set([3, 4, 6]);
 
+function normalizedKind(kind: number | string | null | undefined): number | null {
+  if (kind == null || kind === '') return null;
+  const value = typeof kind === 'number' ? kind : Number(kind);
+  return Number.isFinite(value) ? value : null;
+}
+
+function isFindingKindForTotals(kind: number | string | null | undefined): boolean {
+  const normalized = normalizedKind(kind);
+  return normalized != null && FINDING_KINDS.has(normalized);
+}
+
+function lineTotal(unitPrice: number | null | undefined, quantity: number | null | undefined): number {
+  const price = Number(unitPrice);
+  const qty = Number(quantity);
+  if (!Number.isFinite(price) || !Number.isFinite(qty)) return 0;
+  return price * qty;
+}
+
 interface ComponentAssignmentSectionProps {
   productId?: string; // undefined for create mode
   productPrice: number;
@@ -91,15 +109,9 @@ export function ComponentAssignmentSection({
 
   // Calculate totals
   const totals = useMemo(() => {
-    const priced = assignments.filter((a) => a.kind == null || !FINDING_KINDS.has(a.kind));
-    const totalCost = priced.reduce(
-      (sum, a) => sum + (a.costPrice || 0) * (a.quantity || 0),
-      0
-    );
-    const totalSale = priced.reduce(
-      (sum, a) => sum + (a.salePrice || 0) * (a.quantity || 0),
-      0
-    );
+    const priced = assignments.filter((a) => !isFindingKindForTotals(a.kind));
+    const totalCost = priced.reduce((sum, a) => sum + lineTotal(a.costPrice, a.quantity), 0);
+    const totalSale = priced.reduce((sum, a) => sum + lineTotal(a.salePrice, a.quantity), 0);
     return { totalCost, totalSale };
   }, [assignments]);
 
@@ -211,6 +223,7 @@ export function ComponentAssignmentSection({
           costPrice: a.costPrice,
           salePrice: a.salePrice,
           displayOrder: idx,
+          isDefault: !!a.isDefault,
         })),
       });
       setAssignments(result);
@@ -431,7 +444,7 @@ export function ComponentAssignmentSection({
               <GripVertical className="size-4 cursor-grab text-muted-foreground" />
               <span className="flex items-center gap-2 text-sm font-medium truncate">
                 {findingKindForPiece(pieceTypeCode) != null &&
-                  assignment.kind === findingKindForPiece(pieceTypeCode) && (
+                  normalizedKind(assignment.kind) === findingKindForPiece(pieceTypeCode) && (
                     <input
                       type="checkbox"
                       aria-label={`Predeterminado ${assignment.componentDescription}`}
