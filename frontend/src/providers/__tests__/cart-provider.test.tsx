@@ -174,6 +174,18 @@ describe('CartProvider', () => {
     expect(captured.total).toBe(80 * 2);
   });
 
+  it('uses override price for total when chargedPrice is also set (component base)', () => {
+    renderCart();
+
+    act(() => {
+      captured.addLine(
+        makeLine({ productPrice: 100, chargedPrice: 130, price: 95, quantity: 2 }),
+      );
+    });
+
+    expect(captured.total).toBe(95 * 2);
+  });
+
   it('clears cart when data is stale (TTL expired)', () => {
     const expired = {
       lines: [

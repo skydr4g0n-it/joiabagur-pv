@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
+import { cartLineUnitPrice } from '@/lib/cart-line-price';
 import type { CartLine } from '@/types/sales.types';
 
 const STORAGE_KEY = 'sales-cart';
@@ -142,10 +143,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       lines,
       lineCount: lines.length,
-      total: lines.reduce(
-        (sum, l) => sum + (l.chargedPrice ?? l.price ?? l.productPrice) * l.quantity,
-        0,
-      ),
+      total: lines.reduce((sum, l) => sum + cartLineUnitPrice(l) * l.quantity, 0),
       pointOfSaleId: firstLine?.pointOfSaleId ?? null,
       pointOfSaleName: firstLine?.pointOfSaleName ?? null,
       paymentMethodId: firstLine?.paymentMethodId ?? null,

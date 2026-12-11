@@ -41,6 +41,7 @@ import { inventoryService } from '@/services/inventory.service';
 import { giftCardService } from '@/services/gift-card.service';
 import { paymentMethodService } from '@/services/payment-method.service';
 import { computeGiftCardCoverageTotal } from '@/lib/gift-card-allocation';
+import { cartLineExplicitBulkPrice, cartLineUnitPrice } from '@/lib/cart-line-price';
 import { formatCurrency } from '@/lib/format-currency';
 import { ROUTES } from '@/routing/routes';
 import type { CartLine } from '@/types/sales.types';
@@ -97,10 +98,7 @@ export function SalesCartPage() {
 
   const lineTotals = useMemo(
     () =>
-      lines.map((l) => {
-        const price = l.chargedPrice ?? l.price ?? l.productPrice;
-        return { lineTotal: price * l.quantity };
-      }),
+      lines.map((l) => ({ lineTotal: cartLineUnitPrice(l) * l.quantity })),
     [lines],
   );
 
@@ -238,10 +236,7 @@ export function SalesCartPage() {
           lines: lines.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
-            price:
-              l.price !== undefined && l.price !== (l.chargedPrice ?? l.productPrice)
-                ? l.price
-                : undefined,
+            price: cartLineExplicitBulkPrice(l),
             componentId: l.componentId,
             declinedFinding: l.declinedFinding,
             photoBase64: l.photoBase64,
@@ -380,7 +375,7 @@ export function SalesCartPage() {
 
           {lines.map((line) => {
             const stock = stockMap[line.productId];
-            const linePrice = line.chargedPrice ?? line.price ?? line.productPrice;
+            const linePrice = cartLineUnitPrice(line);
             const lineTotal = linePrice * line.quantity;
             const insufficient = stock && !stock.sufficient;
 
