@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   useReactTable,
   getCoreRowModel,
@@ -38,7 +39,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
-import { PointOfSaleFormDialog } from './components/point-of-sale-form-dialog';
+import { ROUTES } from '@/routing/routes';
 import { OperatorAssignmentsDialog } from './components/operator-assignments-dialog';
 import { PaymentMethodAssignmentsDialog } from './components/payment-method-assignments-dialog';
 import { CommissionTiersDialog } from './components/commission-tiers-dialog';
@@ -46,11 +47,11 @@ import { CommissionTiersDialog } from './components/commission-tiers-dialog';
 const columnHelper = createColumnHelper<PointOfSale>();
 
 export function PointsOfSalePage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'Administrator';
   const [pointsOfSale, setPointsOfSale] = useState<PointOfSale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isOperatorsDialogOpen, setIsOperatorsDialogOpen] = useState(false);
   const [isPaymentMethodsDialogOpen, setIsPaymentMethodsDialogOpen] = useState(false);
   const [isCommissionDialogOpen, setIsCommissionDialogOpen] = useState(false);
@@ -77,14 +78,12 @@ export function PointsOfSalePage() {
 
   // Handle create point of sale
   const handleCreate = () => {
-    setSelectedPointOfSale(null);
-    setIsFormDialogOpen(true);
+    navigate(ROUTES.POINTS_OF_SALE.NEW);
   };
 
   // Handle edit point of sale
   const handleEdit = (pointOfSale: PointOfSale) => {
-    setSelectedPointOfSale(pointOfSale);
-    setIsFormDialogOpen(true);
+    navigate(ROUTES.POINTS_OF_SALE.EDIT(pointOfSale.id));
   };
 
   // Handle manage operators
@@ -121,15 +120,6 @@ export function PointsOfSalePage() {
         error?.message || 'Error al cambiar el estado del punto de venta';
       toast.error(errorMessage);
       console.error('Failed to toggle point of sale status:', error);
-    }
-  };
-
-  // Handle form dialog close
-  const handleFormDialogClose = (success?: boolean) => {
-    setIsFormDialogOpen(false);
-    setSelectedPointOfSale(null);
-    if (success) {
-      fetchPointsOfSale();
     }
   };
 
@@ -364,12 +354,6 @@ export function PointsOfSalePage() {
       </DataGridContainer>
 
       {/* Dialogs */}
-      <PointOfSaleFormDialog
-        open={isFormDialogOpen}
-        onClose={handleFormDialogClose}
-        pointOfSale={selectedPointOfSale}
-      />
-
       <OperatorAssignmentsDialog
         open={isOperatorsDialogOpen}
         onClose={handleOperatorsDialogClose}

@@ -132,7 +132,7 @@ test.describe('Point of Sale Management', () => {
       await expect(page.getByText('Puntos de venta registrados')).toBeVisible();
 
       // Active
-      await expect(page.getByText('2')).toBeVisible();
+      await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
       await expect(page.getByText('En operación')).toBeVisible();
 
       // Inactive
@@ -167,23 +167,19 @@ test.describe('Point of Sale Management', () => {
   });
 
   test.describe('Create Point of Sale', () => {
-    test('should open create dialog when clicking new button', async ({ page }) => {
-      await page.goto('/points-of-sale');
-
-      const createButton = page.getByRole('button', { name: /nuevo punto de venta/i });
-      await createButton.click();
-
-      // Dialog should open
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expect(page.getByText('Crear Punto de Venta')).toBeVisible();
-    });
-
-    test('should display empty form fields in create dialog', async ({ page }) => {
+    test('should navigate to create page when clicking new button', async ({ page }) => {
       await page.goto('/points-of-sale');
 
       await page.getByRole('button', { name: /nuevo punto de venta/i }).click();
 
-      // Check form fields are present
+      await expect(page).toHaveURL('/points-of-sale/new');
+      await expect(page.getByRole('heading', { name: /crear punto de venta/i })).toBeVisible();
+      await expect(page.getByRole('dialog')).not.toBeVisible();
+    });
+
+    test('should display empty form fields on create page', async ({ page }) => {
+      await page.goto('/points-of-sale/new');
+
       await expect(page.getByLabel(/^nombre/i)).toBeVisible();
       await expect(page.getByLabel(/^código/i)).toBeVisible();
       await expect(page.getByLabel(/dirección/i)).toBeVisible();
@@ -191,10 +187,9 @@ test.describe('Point of Sale Management', () => {
       await expect(page.getByLabel(/email/i)).toBeVisible();
     });
 
-    test('should create new point of sale successfully', async ({ page }) => {
+    test('should create new point of sale and return to list', async ({ page }) => {
       await page.goto('/points-of-sale');
 
-      // Mock create endpoint
       await page.route('**/api/point-of-sales', async (route) => {
         if (route.request().method() === 'POST') {
           const body = route.request().postDataJSON();
@@ -213,60 +208,57 @@ test.describe('Point of Sale Management', () => {
         }
       });
 
-      // Open create dialog
       await page.getByRole('button', { name: /nuevo punto de venta/i }).click();
 
-      // Fill in form
       await page.getByLabel(/^nombre/i).fill('Nueva Tienda');
       await page.getByLabel(/^código/i).fill('NUEVA-001');
       await page.getByLabel(/dirección/i).fill('Avenida Test 456');
       await page.getByLabel(/teléfono/i).fill('+34 600 999 888');
       await page.getByLabel(/email/i).fill('nueva@test.com');
-
-      // Submit form
       await page.getByRole('button', { name: /^crear$/i }).click();
 
-      // Should show success message
       await expect(page.getByText('Punto de venta creado correctamente')).toBeVisible();
+      await expect(page).toHaveURL('/points-of-sale');
     });
 
     test('should validate code format - convert to uppercase', async ({ page }) => {
-      await page.goto('/points-of-sale');
+      await page.goto('/points-of-sale/new');
 
-      await page.getByRole('button', { name: /nuevo punto de venta/i }).click();
-
-      // Type lowercase code
       await page.getByLabel(/^código/i).fill('test-code');
-      
-      // Should be converted to uppercase
       await expect(page.getByLabel(/^código/i)).toHaveValue('TEST-CODE');
     });
   });
 
   test.describe('Edit Point of Sale', () => {
-    test('should open edit dialog when clicking edit action', async ({ page }) => {
+    test('should open edit page without dialog when clicking edit action', async ({ page }) => {
+      await page.route('**/api/point-of-sales/1', async (route) => {
+        if (route.request().method() === 'GET') {
+          await route.fulfill({ status: 200, json: mockPointsOfSale[0] });
+        } else {
+          await route.continue();
+        }
+      });
+
       await page.goto('/points-of-sale');
-
-      // Click on first POS action menu
-      const actionButtons = page.getByRole('button', { name: /abrir menú/i });
-      await actionButtons.first().click();
-
-      // Click edit option
-      await page.getByRole('menuitem', { name: /^editar$/i }).click();
-
-      // Dialog should open in edit mode
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expect(page.getByText('Editar Punto de Venta')).toBeVisible();
-    });
-
-    test('should display prepopulated form fields in edit dialog', async ({ page }) => {
-      await page.goto('/points-of-sale');
-
-      // Open action menu and click edit
       await page.getByRole('button', { name: /abrir menú/i }).first().click();
       await page.getByRole('menuitem', { name: /^editar$/i }).click();
 
-      // Form should be prepopulated with Tienda Centro data
+      await expect(page).toHaveURL('/points-of-sale/1/edit');
+      await expect(page.getByRole('heading', { name: /editar punto de venta/i })).toBeVisible();
+      await expect(page.getByRole('dialog')).not.toBeVisible();
+    });
+
+    test('should display prepopulated form fields on edit page', async ({ page }) => {
+      await page.route('**/api/point-of-sales/1', async (route) => {
+        if (route.request().method() === 'GET') {
+          await route.fulfill({ status: 200, json: mockPointsOfSale[0] });
+        } else {
+          await route.continue();
+        }
+      });
+
+      await page.goto('/points-of-sale/1/edit');
+
       await expect(page.getByLabel(/^nombre/i)).toHaveValue('Tienda Centro');
       await expect(page.getByLabel(/^código/i)).toHaveValue('CENTRO-001');
       await expect(page.getByLabel(/dirección/i)).toHaveValue('Calle Principal 123, Madrid');
@@ -274,12 +266,11 @@ test.describe('Point of Sale Management', () => {
       await expect(page.getByLabel(/email/i)).toHaveValue('centro@test.com');
     });
 
-    test('should update point of sale successfully', async ({ page }) => {
-      await page.goto('/points-of-sale');
-
-      // Mock update endpoint
-      await page.route('**/api/point-of-sales/*', async (route) => {
-        if (route.request().method() === 'PUT') {
+    test('should return to list after successful update', async ({ page }) => {
+      await page.route('**/api/point-of-sales/1', async (route) => {
+        if (route.request().method() === 'GET') {
+          await route.fulfill({ status: 200, json: mockPointsOfSale[0] });
+        } else if (route.request().method() === 'PUT') {
           const body = route.request().postDataJSON();
           await route.fulfill({
             status: 200,
@@ -294,18 +285,13 @@ test.describe('Point of Sale Management', () => {
         }
       });
 
-      // Open edit dialog
-      await page.getByRole('button', { name: /abrir menú/i }).first().click();
-      await page.getByRole('menuitem', { name: /^editar$/i }).click();
+      await page.goto('/points-of-sale/1/edit');
 
-      // Update name
       await page.getByLabel(/^nombre/i).fill('Tienda Centro Actualizada');
-
-      // Submit form
       await page.getByRole('button', { name: /actualizar/i }).click();
 
-      // Should show success message
       await expect(page.getByText('Punto de venta actualizado correctamente')).toBeVisible();
+      await expect(page).toHaveURL('/points-of-sale');
     });
   });
 
@@ -343,13 +329,13 @@ test.describe('Point of Sale Management', () => {
       await page.getByRole('menuitem', { name: /asignar operadores/i }).click();
 
       // Dialog should open
-      await expect(page.getByText('Asignar Operadores')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Asignar Operadores' })).toBeVisible();
       await expect(page.getByText(/Selecciona los operadores/i)).toBeVisible();
     });
   });
 
   test.describe('Payment Method Assignments', () => {
-    test('should open payment method assignments dialog', async ({ page }) => {
+    test('should open Métodos de Pago dialog from the list page', async ({ page }) => {
       // Mock payment methods endpoint
       await page.route('**/api/payment-methods*', async (route) => {
         await route.fulfill({
@@ -499,7 +485,7 @@ test.describe('Point of Sale Management', () => {
 
       await page.goto('/points-of-sale');
 
-      await expect(page.getByText('Error al cargar los puntos de venta')).toBeVisible();
+      await expect(page.getByText('Error al cargar los puntos de venta').first()).toBeVisible();
     });
 
     test('should display error when create fails', async ({ page }) => {
@@ -517,8 +503,7 @@ test.describe('Point of Sale Management', () => {
         }
       });
 
-      // Open create dialog and fill form
-      await page.getByRole('button', { name: /nuevo punto de venta/i }).click();
+      await page.goto('/points-of-sale/new');
       await page.getByLabel(/^nombre/i).fill('Tienda Test');
       await page.getByLabel(/^código/i).fill('CENTRO-001');
       await page.getByRole('button', { name: /^crear$/i }).click();

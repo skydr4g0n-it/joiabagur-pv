@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  emptyFindingLabel,
   findingSelectorVisible,
   initialFindingChoice,
   resolveFindingPrice,
@@ -88,6 +89,10 @@ describe('finding selector', () => {
       componentId: 'a',
       declinedFinding: false,
     });
+  });
+
+  it('should offer Sin fornitura de colgante when the piece is a colgante', () => {
+    expect(emptyFindingLabel('colgante')).toBe('Sin fornitura de colgante');
   });
 
   it('preselects sin cadena when the default is out of stock', () => {

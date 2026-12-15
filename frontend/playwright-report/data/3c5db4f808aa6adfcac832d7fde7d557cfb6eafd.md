@@ -1,0 +1,151 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - region "Notifications alt+T"
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - link "Joia Bagur" [ref=e7] [cursor=pointer]:
+        - /url: /dashboard
+        - img "Joia Bagur" [ref=e8]
+      - generic [ref=e9]:
+        - link "Dashboard" [ref=e11] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e12]
+          - text: Dashboard
+        - button "Productos" [ref=e18] [cursor=pointer]:
+          - img [ref=e19]
+          - text: Productos
+        - link "Inventario" [ref=e24] [cursor=pointer]:
+          - /url: /inventory
+          - img [ref=e25]
+          - text: Inventario
+        - link "Ventas" [ref=e29] [cursor=pointer]:
+          - /url: /sales
+          - img [ref=e30]
+          - text: Ventas
+        - link "Devoluciones" [ref=e35] [cursor=pointer]:
+          - /url: /returns
+          - img [ref=e36]
+          - text: Devoluciones
+        - link "Tarjetas regalo" [ref=e40] [cursor=pointer]:
+          - /url: /gift-cards
+          - img [ref=e41]
+          - text: Tarjetas regalo
+        - link "Reportes" [ref=e46] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e47]
+          - text: Reportes
+        - button "Configuración" [ref=e51] [cursor=pointer]:
+          - img [ref=e52]
+          - text: Configuración
+      - button [ref=e56] [cursor=pointer]:
+        - img [ref=e57]
+    - generic [ref=e60]:
+      - main [ref=e62]:
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - generic [ref=e65]:
+              - heading "Puntos de Venta" [level=1] [ref=e66]
+              - paragraph [ref=e67]: Gestión de puntos de venta y ubicaciones del negocio
+            - button "Nuevo Punto de Venta" [ref=e68] [cursor=pointer]:
+              - img [ref=e69]
+              - text: Nuevo Punto de Venta
+          - generic [ref=e71]:
+            - generic [ref=e72]: Info
+            - generic [ref=e73]:
+              - paragraph [ref=e74]: Gestión de ubicaciones
+              - paragraph [ref=e75]: Los puntos de venta representan las ubicaciones físicas donde se realizan las operaciones comerciales. Puedes asignar operadores y métodos de pago específicos a cada ubicación. Los administradores tienen acceso a todos los puntos de venta, mientras que los operadores solo acceden a sus asignaciones.
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - generic [ref=e78]:
+                - generic [ref=e79]: Total
+                - generic [ref=e80]: "3"
+              - paragraph [ref=e81]: Puntos de venta registrados
+            - generic [ref=e82]:
+              - generic [ref=e83]:
+                - generic [ref=e84]: Activos
+                - generic [ref=e85]: "2"
+              - paragraph [ref=e86]: En operación
+            - generic [ref=e87]:
+              - generic [ref=e88]:
+                - generic [ref=e89]: Inactivos
+                - generic [ref=e90]: "1"
+              - paragraph [ref=e91]: Fuera de servicio
+          - generic [ref=e92]:
+            - table [ref=e93]:
+              - rowgroup [ref=e94]:
+                - row "Nombre Código Dirección Teléfono Venta admin Estado Acciones" [ref=e95]:
+                  - columnheader "Nombre" [ref=e96]
+                  - columnheader "Código" [ref=e97]
+                  - columnheader "Dirección" [ref=e98]
+                  - columnheader "Teléfono" [ref=e99]
+                  - columnheader "Venta admin" [ref=e100]
+                  - columnheader "Estado" [ref=e101]
+                  - columnheader "Acciones" [ref=e102]
+              - rowgroup [ref=e103]:
+                - row "Tienda Centro CENTRO-001 Calle Principal 123, Madrid +34 600 123 456 Sí Activo Abrir menú" [ref=e104]:
+                  - cell "Tienda Centro" [ref=e105]
+                  - cell "CENTRO-001" [ref=e106]
+                  - cell "Calle Principal 123, Madrid" [ref=e107]
+                  - cell "+34 600 123 456" [ref=e108]
+                  - cell "Sí" [ref=e109]:
+                    - generic [ref=e110]: Sí
+                  - cell "Activo" [ref=e111]:
+                    - generic [ref=e112]:
+                      - img [ref=e113]
+                      - generic [ref=e116]: Activo
+                  - cell "Abrir menú" [ref=e117]:
+                    - button "Abrir menú" [ref=e118] [cursor=pointer]:
+                      - img [ref=e119]
+                      - generic [ref=e123]: Abrir menú
+                - row "Hotel Plaza HOTEL-PLZ Plaza Mayor 1, Barcelona +34 600 789 012 No Activo Abrir menú" [ref=e124]:
+                  - cell "Hotel Plaza" [ref=e125]
+                  - cell "HOTEL-PLZ" [ref=e126]
+                  - cell "Plaza Mayor 1, Barcelona" [ref=e127]
+                  - cell "+34 600 789 012" [ref=e128]
+                  - cell "No" [ref=e129]:
+                    - generic [ref=e130]: "No"
+                  - cell "Activo" [ref=e131]:
+                    - generic [ref=e132]:
+                      - img [ref=e133]
+                      - generic [ref=e136]: Activo
+                  - cell "Abrir menú" [ref=e137]:
+                    - button "Abrir menú" [ref=e138] [cursor=pointer]:
+                      - img [ref=e139]
+                      - generic [ref=e143]: Abrir menú
+                - row "Aeropuerto AIRPORT-MAD Terminal 4, Madrid - Sí Inactivo Abrir menú" [ref=e144]:
+                  - cell "Aeropuerto" [ref=e145]
+                  - cell "AIRPORT-MAD" [ref=e146]
+                  - cell "Terminal 4, Madrid" [ref=e147]
+                  - cell "-" [ref=e148]
+                  - cell "Sí" [ref=e149]:
+                    - generic [ref=e150]: Sí
+                  - cell "Inactivo" [ref=e151]:
+                    - generic [ref=e152]:
+                      - img [ref=e153]
+                      - generic [ref=e157]: Inactivo
+                  - cell "Abrir menú" [ref=e158]:
+                    - button "Abrir menú" [ref=e159] [cursor=pointer]:
+                      - img [ref=e160]
+                      - generic [ref=e164]: Abrir menú
+            - generic [ref=e165]:
+              - generic [ref=e166]:
+                - generic [ref=e167]: Rows per page
+                - combobox [ref=e168]:
+                  - generic: "10"
+                  - img [ref=e169]
+              - generic [ref=e172]: 1 - 3 of 3
+      - contentinfo [ref=e173]:
+        - generic [ref=e175]:
+          - generic [ref=e177]: 2026 © Joia Bagur
+          - navigation [ref=e178]:
+            - link "www.joiabagur.com" [ref=e179] [cursor=pointer]:
+              - /url: https://www.joiabagur.com
+              - img [ref=e180]
+              - text: www.joiabagur.com
+            - link "@joiabagur" [ref=e183] [cursor=pointer]:
+              - /url: https://instagram.com/joiabagur
+              - img [ref=e184]
+              - text: "@joiabagur"
+```

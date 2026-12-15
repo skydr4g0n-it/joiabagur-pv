@@ -29,7 +29,10 @@ import {
 
 import { catalogClassificationService } from '@/services/catalog-classification.service';
 import type { CatalogClassificationQueueItem, CatalogVocabulary } from '@/types/catalog-classification.types';
-import { PRODUCT_COMPONENT_KIND } from '@/types/catalog-classification.types';
+import {
+  PRODUCT_COMPONENT_KIND,
+  PRODUCT_COMPONENT_KIND_LABEL,
+} from '@/types/catalog-classification.types';
 import { ROUTES } from '@/routing/routes';
 import {
   ClassificationComponentTagField,
@@ -249,7 +252,7 @@ export default function ClassificationReviewPage() {
                   onChange={setStoneIds}
                 />
                 <ClassificationComponentTagField
-                  label="Cadena"
+                  label={PRODUCT_COMPONENT_KIND_LABEL[PRODUCT_COMPONENT_KIND.Cadena]}
                   kind={PRODUCT_COMPONENT_KIND.Cadena}
                   resetKey={selected.productId}
                   tags={selected.chainTags}
@@ -257,7 +260,7 @@ export default function ClassificationReviewPage() {
                   onChange={setChainIds}
                 />
                 <ClassificationComponentTagField
-                  label="Hilo"
+                  label={PRODUCT_COMPONENT_KIND_LABEL[PRODUCT_COMPONENT_KIND.Hilo]}
                   kind={PRODUCT_COMPONENT_KIND.Hilo}
                   resetKey={selected.productId}
                   tags={selected.threadTags}

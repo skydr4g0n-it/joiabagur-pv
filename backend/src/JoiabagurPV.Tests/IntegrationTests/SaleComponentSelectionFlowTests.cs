@@ -88,6 +88,22 @@ public class SaleComponentSelectionFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sell_SeveralThreadsAndNoDefault_NamesBraceletFinding()
+    {
+        var world = await SeedBraceletAsync(selection: false, productQty: 4, threadQty: 4, isDefault: false, official: 25m, threadName: "Hilo A");
+        await AddFindingAsync(world.Product, world.Pos, ProductComponentKind.Hilo, "Hilo B", 5m, 4, false);
+        var productBefore = await ProductQty(world.Pos.Id, world.Product.Id);
+        var threadBefore = await ComponentQty(world.Pos.Id, world.Thread.Id);
+
+        var result = await SellAsync(world.Pos, world.Product, world.Thread.Id, 1, declined: false);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Be($"El producto '{world.Product.Name}' tiene más de un componente de tipo Fornitura de pulsera/tobillera y ninguno está marcado como predeterminado.");
+        (await ProductQty(world.Pos.Id, world.Product.Id)).Should().Be(productBefore);
+        (await ComponentQty(world.Pos.Id, world.Thread.Id)).Should().Be(threadBefore);
+    }
+
+    [Fact]
     public async Task CreateSale_FlagOffSeveralWithoutDefault_ReturnsSpecificError()
     {
         var world = await SeedPendantAsync(selection: false, productQty: 4, defaultQty: 4, dearerQty: 4, official: 100m, defaultSale: 10m, dearerSale: 20m, markDefault: false, productName: "Colgante X");
@@ -97,7 +113,7 @@ public class SaleComponentSelectionFlowTests : IAsyncLifetime
         var result = await SellAsync(world, world.DefaultChain.Id, 1, declined: false);
 
         result.Success.Should().BeFalse();
-        result.ErrorMessage.Should().Be("El producto 'Colgante X' tiene más de un componente de tipo Cadena y ninguno está marcado como predeterminado.");
+        result.ErrorMessage.Should().Be("El producto 'Colgante X' tiene más de un componente de tipo Fornitura de colgante y ninguno está marcado como predeterminado.");
         (await ProductQty(world.Pos.Id, world.Product.Id)).Should().Be(productBefore);
         (await ComponentQty(world.Pos.Id, world.DefaultChain.Id)).Should().Be(chainBefore);
     }

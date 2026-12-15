@@ -19,8 +19,8 @@ public static class FindingAssociation
 
     public static string KindLabel(ProductComponentKind kind) => kind switch
     {
-        ProductComponentKind.Hilo => "Hilo",
-        ProductComponentKind.Cadena => "Cadena",
+        ProductComponentKind.Hilo => "Fornitura de pulsera/tobillera",
+        ProductComponentKind.Cadena => "Fornitura de colgante",
         ProductComponentKind.Aros => "Aros",
         _ => kind.ToString()
     };

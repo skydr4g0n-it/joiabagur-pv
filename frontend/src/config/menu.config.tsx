@@ -93,7 +93,7 @@ export const MENU_ADMINISTRATOR: MenuConfig = [
       {
         title: 'Puntos de Venta',
         icon: Store,
-        path: ROUTES.POINTS_OF_SALE,
+        path: ROUTES.POINTS_OF_SALE.ROOT,
       },
     ],
   },

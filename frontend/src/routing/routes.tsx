@@ -56,7 +56,11 @@ export const ROUTES = {
   },
   PAYMENT_METHODS: '/payment-methods',
   USERS: '/users',
-  POINTS_OF_SALE: '/points-of-sale',
+  POINTS_OF_SALE: {
+    ROOT: '/points-of-sale',
+    NEW: '/points-of-sale/new',
+    EDIT: (id: string) => `/points-of-sale/${id}/edit`,
+  },
   REPORTS: {
     ROOT: '/reports',
     SALES: '/reports/sales',

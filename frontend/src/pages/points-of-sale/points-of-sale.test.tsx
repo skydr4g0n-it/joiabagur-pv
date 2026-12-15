@@ -8,6 +8,17 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PointsOfSalePage } from './index';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
+import { ROUTES } from '@/routing/routes';
+
+const navigateMock = vi.fn();
+
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>();
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  };
+});
 
 // Mock the point of sale service
 vi.mock('@/services/point-of-sale.service', () => ({
@@ -96,6 +107,7 @@ describe('PointsOfSalePage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    navigateMock.mockReset();
     vi.mocked(pointOfSaleService.getPointsOfSale).mockResolvedValue(mockPointsOfSale);
   });
 
@@ -220,23 +232,8 @@ describe('PointsOfSalePage', () => {
   });
 
   describe('Create Point of Sale', () => {
-    it('should show component selection separately from manual price edit', async () => {
+    it('should navigate to the create page when the administrator chooses Nuevo Punto de Venta', async () => {
       const user = userEvent.setup();
-      render(<PointsOfSalePage />);
-      await user.click(await screen.findByRole('button', { name: /Nuevo Punto de Venta/ }));
-      expect(screen.getByText('Selección de componente')).toBeInTheDocument();
-      expect(screen.getByText('Permitir Edición Manual de Precio')).toBeInTheDocument();
-    });
-
-    it('should submit allowAdminSale on create', async () => {
-      const user = userEvent.setup();
-      vi.mocked(pointOfSaleService.createPointOfSale).mockResolvedValueOnce({
-        ...mockPointsOfSale[0],
-        id: '99',
-        code: 'NEW-001',
-        name: 'Nuevo POS',
-      });
-
       render(<PointsOfSalePage />);
 
       await waitFor(() => {
@@ -244,42 +241,13 @@ describe('PointsOfSalePage', () => {
       });
 
       await user.click(screen.getByRole('button', { name: /nuevo punto de venta/i }));
-      await user.type(screen.getByLabelText(/^nombre/i), 'Nuevo POS');
-      await user.type(screen.getByLabelText(/^código/i), 'NEW-001');
-      const adminSaleSwitch = screen.getByRole('switch', {
-        name: /disponible para venta de administrador/i,
-      });
-      await user.click(adminSaleSwitch);
-      await user.click(screen.getByRole('button', { name: /^crear$/i }));
 
-      await waitFor(() => {
-        expect(pointOfSaleService.createPointOfSale).toHaveBeenCalledWith(
-          expect.objectContaining({ allowAdminSale: false }),
-        );
-      });
-    });
-
-    it('should open create dialog when clicking new button', async () => {
-      const user = userEvent.setup();
-
-      render(<PointsOfSalePage />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Tienda Centro')).toBeInTheDocument();
-      });
-
-      const createButton = screen.getByRole('button', { name: /nuevo punto de venta/i });
-      await user.click(createButton);
-
-      // Dialog should open
-      await waitFor(() => {
-        expect(screen.getByText(/crear punto de venta/i)).toBeInTheDocument();
-      });
+      expect(navigateMock).toHaveBeenCalledWith(ROUTES.POINTS_OF_SALE.NEW);
     });
   });
 
   describe('Edit Point of Sale', () => {
-    it('should open edit dialog when clicking edit action', async () => {
+    it('should navigate to the edit page when the administrator chooses Editar', async () => {
       const user = userEvent.setup();
 
       render(<PointsOfSalePage />);
@@ -288,22 +256,34 @@ describe('PointsOfSalePage', () => {
         expect(screen.getByText('Tienda Centro')).toBeInTheDocument();
       });
 
-      // Click on actions menu
       const actionButtons = screen.getAllByRole('button', { name: /abrir menú/i });
       await user.click(actionButtons[0]);
+      await user.click(screen.getByRole('menuitem', { name: /editar/i }));
 
-      // Click edit option
-      const editButton = screen.getByRole('menuitem', { name: /editar/i });
-      await user.click(editButton);
-
-      // Dialog should open with edit mode
-      await waitFor(() => {
-        expect(screen.getByText(/editar punto de venta/i)).toBeInTheDocument();
-      });
+      expect(navigateMock).toHaveBeenCalledWith(ROUTES.POINTS_OF_SALE.EDIT('1'));
     });
   });
 
   describe('Operator Assignments', () => {
+    it('should keep operator assignment on the list when the administrator chooses Asignar Operadores', async () => {
+      const user = userEvent.setup();
+
+      render(<PointsOfSalePage />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Tienda Centro')).toBeInTheDocument();
+      });
+
+      const actionButtons = screen.getAllByRole('button', { name: /abrir menú/i });
+      await user.click(actionButtons[0]);
+      await user.click(screen.getByRole('menuitem', { name: /asignar operadores/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+      });
+      expect(navigateMock).not.toHaveBeenCalled();
+    });
+
     it('should open operator assignments dialog when clicking manage operators', async () => {
       const user = userEvent.setup();
 

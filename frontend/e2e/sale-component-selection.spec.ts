@@ -221,8 +221,8 @@ test('sells a colgante with a chain, then restores both stocks on return', async
   await page.goto('/sales/new');
   await page.getByPlaceholder('Buscar producto (mín. 2 caracteres)...').fill('Colgante');
   await page.getByRole('button', { name: /Colgante X/ }).click();
-  await expect(page.getByLabel('Sin cadena')).toBeVisible();
-  await page.getByLabel('Sin cadena').selectOption({ label: 'Cadena B' });
+  await expect(page.getByLabel('Sin fornitura de colgante')).toBeVisible();
+  await page.getByLabel('Sin fornitura de colgante').selectOption({ label: 'Cadena B' });
   await expect(page.getByText('€110.00')).toBeVisible();
   await page.getByRole('button', { name: 'Registrar Venta' }).click();
   await page.getByRole('button', { name: 'Confirmar Venta' }).click();

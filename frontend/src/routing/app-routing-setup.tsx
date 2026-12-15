@@ -35,6 +35,8 @@ const GiftCardExchangePage = lazy(() => import('@/pages/gift-cards/exchange'));
 const PaymentMethodsPage = lazy(() => import('@/pages/payment-methods'));
 const UsersPage = lazy(() => import('@/pages/users'));
 const PointsOfSalePage = lazy(() => import('@/pages/points-of-sale'));
+const PointOfSaleCreatePage = lazy(() => import('@/pages/points-of-sale/new'));
+const PointOfSaleEditPage = lazy(() => import('@/pages/points-of-sale/edit'));
 const ReportsPage = lazy(() => import('@/pages/reports'));
 const ComponentListPage = lazy(() => import('@/pages/products/components'));
 const ComponentTemplatesPage = lazy(() => import('@/pages/products/component-templates'));
@@ -113,7 +115,9 @@ export function AppRoutingSetup() {
             <Route path={ROUTES.PRODUCTS.COMPONENT_TEMPLATES} element={<ComponentTemplatesPage />} />
             <Route path={ROUTES.PAYMENT_METHODS} element={<PaymentMethodsPage />} />
             <Route path={ROUTES.USERS} element={<UsersPage />} />
-            <Route path={ROUTES.POINTS_OF_SALE} element={<PointsOfSalePage />} />
+            <Route path={ROUTES.POINTS_OF_SALE.ROOT} element={<PointsOfSalePage />} />
+            <Route path={ROUTES.POINTS_OF_SALE.NEW} element={<PointOfSaleCreatePage />} />
+            <Route path="/points-of-sale/:id/edit" element={<PointOfSaleEditPage />} />
             <Route path={ROUTES.REPORTS.ROOT} element={<ReportsPage />} />
             <Route path={ROUTES.REPORTS.SALES} element={<SalesReportPage />} />
             <Route path={ROUTES.REPORTS.PRODUCT_MARGINS} element={<ProductMarginsPage />} />

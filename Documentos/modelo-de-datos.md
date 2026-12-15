@@ -840,7 +840,7 @@ Tabla maestra de componentes (materiales, mano de obra, etc.) que pueden asignar
 - `CostPrice`: Precio de coste por defecto (opcional, precisión 18,4)
 - `SalePrice`: Precio de venta por defecto (opcional, precisión 18,4)
 - `IsActive`: Componentes inactivos no pueden asignarse a nuevos productos pero los ya asignados mantienen su asignación
-- `Kind`: `Material` (1), `Piedra` (2), `Cadena` (3), `Hilo` (4), `Otros` (5), `Aros` (6). Obligatorio en el maestro y en create/edit de la UI. No hay columna de modificador de precio.
+- `Kind`: `Material` (1), `Piedra` (2), `Cadena` (3), `Hilo` (4), `Otros` (5), `Aros` (6). Obligatorio en el maestro y en create/edit de la UI. En pantalla, `Cadena` se muestra como «Fornitura de colgante» y `Hilo` como «Fornitura de pulsera/tobillera»; los valores almacenados no cambian. No hay columna de modificador de precio.
 
 ---
 

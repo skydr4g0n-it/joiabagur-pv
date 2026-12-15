@@ -69,8 +69,8 @@ export interface FindingChoice {
 }
 
 const EMPTY_LABEL: Record<string, string> = {
-  pulsera: 'Sin hilo',
-  colgante: 'Sin cadena',
+  pulsera: 'Sin fornitura de pulsera/tobillera',
+  colgante: 'Sin fornitura de colgante',
   pendientes: 'Sin aros',
 };
 

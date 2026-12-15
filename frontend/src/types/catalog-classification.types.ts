@@ -110,8 +110,8 @@ export const PRODUCT_COMPONENT_KIND = {
 export const PRODUCT_COMPONENT_KIND_LABEL: Record<ProductComponentKindCode, string> = {
   1: 'Material',
   2: 'Piedra',
-  3: 'Cadena',
-  4: 'Hilo',
+  3: 'Fornitura de colgante',
+  4: 'Fornitura de pulsera/tobillera',
   5: 'Otros',
   6: 'Aros',
 };

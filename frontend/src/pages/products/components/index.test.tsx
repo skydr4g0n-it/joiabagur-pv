@@ -26,8 +26,9 @@ const mockComponents = {
   items: [
     { id: '1', description: 'Oro 18k', costPrice: 150, salePrice: 200, isActive: true, kind: 1, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
     { id: '2', description: 'Plata', costPrice: 12, salePrice: 22, isActive: true, kind: 2, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
+    { id: '3', description: 'Cadena oro', costPrice: 5, salePrice: 10, isActive: true, kind: 3, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
   ],
-  totalCount: 2, totalPages: 1, currentPage: 1, pageSize: 50, hasPreviousPage: false, hasNextPage: false,
+  totalCount: 3, totalPages: 1, currentPage: 1, pageSize: 50, hasPreviousPage: false, hasNextPage: false,
 };
 
 function renderPage() {
@@ -62,10 +63,17 @@ describe('ComponentListPage', () => {
       });
     });
 
+    it('should label Cadena as Fornitura de colgante when the component list renders', async () => {
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText('Fornitura de colgante')).toBeInTheDocument();
+      });
+    });
+
     it('should show total count', async () => {
       renderPage();
       await waitFor(() => {
-        expect(screen.getByText(/2 componente/)).toBeInTheDocument();
+        expect(screen.getByText(/3 componente/)).toBeInTheDocument();
       });
     });
 

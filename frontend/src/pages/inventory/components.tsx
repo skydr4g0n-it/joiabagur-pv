@@ -104,7 +104,9 @@ export function ComponentInventoryPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Stock de componentes</h1>
-          <p className="text-muted-foreground">Hilo, cadena y aros en cada punto de venta</p>
+          <p className="text-muted-foreground">
+            Fornitura de colgante, fornitura de pulsera/tobillera y aros en cada punto de venta
+          </p>
         </div>
         <Button variant="outline" asChild>
           <Link to={ROUTES.INVENTORY.ROOT}>Volver</Link>
@@ -185,7 +187,7 @@ export function ComponentInventoryPage() {
             id="component-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Cadena"
+            placeholder="Fornitura de colgante"
           />
           {matches.map((component) => (
             <Button key={component.id} type="button" variant="outline" onClick={() => assign(component)}>

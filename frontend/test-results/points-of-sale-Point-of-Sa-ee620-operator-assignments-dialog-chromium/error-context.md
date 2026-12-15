@@ -1,0 +1,185 @@
+# Page snapshot
+
+```yaml
+- generic:
+  - generic:
+    - region "Notifications alt+T"
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /dashboard
+              - img
+          - generic:
+            - generic:
+              - link:
+                - /url: /dashboard
+                - img
+                - text: Dashboard
+            - generic:
+              - button:
+                - img
+                - text: Productos
+            - generic:
+              - link:
+                - /url: /inventory
+                - img
+                - text: Inventario
+            - generic:
+              - link:
+                - /url: /sales
+                - img
+                - text: Ventas
+            - generic:
+              - link:
+                - /url: /returns
+                - img
+                - text: Devoluciones
+            - generic:
+              - link:
+                - /url: /gift-cards
+                - img
+                - text: Tarjetas regalo
+            - generic:
+              - link:
+                - /url: /reports
+                - img
+                - text: Reportes
+            - generic:
+              - button:
+                - img
+                - text: Configuración
+          - generic:
+            - button:
+              - img
+        - generic:
+          - generic:
+            - main:
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=1]: Puntos de Venta
+                    - paragraph: Gestión de puntos de venta y ubicaciones del negocio
+                  - button:
+                    - img
+                    - text: Nuevo Punto de Venta
+                - generic:
+                  - generic:
+                    - generic: Info
+                    - generic:
+                      - paragraph: Gestión de ubicaciones
+                      - paragraph: Los puntos de venta representan las ubicaciones físicas donde se realizan las operaciones comerciales. Puedes asignar operadores y métodos de pago específicos a cada ubicación. Los administradores tienen acceso a todos los puntos de venta, mientras que los operadores solo acceden a sus asignaciones.
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Total
+                      - generic: "3"
+                    - paragraph: Puntos de venta registrados
+                  - generic:
+                    - generic:
+                      - generic: Activos
+                      - generic: "2"
+                    - paragraph: En operación
+                  - generic:
+                    - generic:
+                      - generic: Inactivos
+                      - generic: "1"
+                    - paragraph: Fuera de servicio
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader: Nombre
+                        - columnheader: Código
+                        - columnheader: Dirección
+                        - columnheader: Teléfono
+                        - columnheader: Venta admin
+                        - columnheader: Estado
+                        - columnheader: Acciones
+                    - rowgroup:
+                      - row:
+                        - cell: Tienda Centro
+                        - cell: CENTRO-001
+                        - cell: Calle Principal 123, Madrid
+                        - cell: +34 600 123 456
+                        - cell:
+                          - generic: Sí
+                        - cell:
+                          - generic:
+                            - img
+                            - generic: Activo
+                        - cell:
+                          - button:
+                            - img
+                            - generic: Abrir menú
+                      - row:
+                        - cell: Hotel Plaza
+                        - cell: HOTEL-PLZ
+                        - cell: Plaza Mayor 1, Barcelona
+                        - cell: +34 600 789 012
+                        - cell:
+                          - generic: "No"
+                        - cell:
+                          - generic:
+                            - img
+                            - generic: Activo
+                        - cell:
+                          - button:
+                            - img
+                            - generic: Abrir menú
+                      - row:
+                        - cell: Aeropuerto
+                        - cell: AIRPORT-MAD
+                        - cell: Terminal 4, Madrid
+                        - cell: "-"
+                        - cell:
+                          - generic: Sí
+                        - cell:
+                          - generic:
+                            - img
+                            - generic: Inactivo
+                        - cell:
+                          - button:
+                            - img
+                            - generic: Abrir menú
+                  - generic:
+                    - generic:
+                      - generic: Rows per page
+                      - combobox:
+                        - generic: "10"
+                        - img
+                    - generic:
+                      - generic: 1 - 3 of 3
+          - contentinfo:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 2026 © Joia Bagur
+                - navigation:
+                  - link:
+                    - /url: https://www.joiabagur.com
+                    - img
+                    - text: www.joiabagur.com
+                  - link:
+                    - /url: https://instagram.com/joiabagur
+                    - img
+                    - text: "@joiabagur"
+  - dialog "Asignar Operadores" [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Asignar Operadores" [level=2] [ref=e4]
+      - paragraph [ref=e5]: Selecciona los operadores que tendrán acceso a Tienda Centro
+    - generic [ref=e6]:
+      - generic [ref=e8]:
+        - checkbox "Juan Pérez @operator1" [ref=e9]
+        - generic [ref=e11] [cursor=pointer]:
+          - paragraph [ref=e12]: Juan Pérez
+          - paragraph [ref=e13]: "@operator1"
+      - generic [ref=e14]: 0 operadores seleccionados
+    - generic [ref=e15]:
+      - button "Cancelar" [active] [ref=e16] [cursor=pointer]
+      - button "Guardar Asignaciones" [ref=e17] [cursor=pointer]
+    - button "Close" [ref=e18] [cursor=pointer]:
+      - img [ref=e19]
+      - generic [ref=e22]: Close
+```

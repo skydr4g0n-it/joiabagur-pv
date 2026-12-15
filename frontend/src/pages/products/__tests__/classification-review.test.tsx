@@ -46,6 +46,25 @@ describe('ClassificationReviewPage', () => {
     });
   });
 
+  it('should show every finding field when the piece type is anillo', async () => {
+    render(
+      <MemoryRouter>
+        <ClassificationReviewPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Materiales')).toBeInTheDocument();
+      expect(screen.getByText('Piedras')).toBeInTheDocument();
+      expect(screen.getByText('Fornitura de colgante')).toBeInTheDocument();
+      expect(screen.getByText('Fornitura de pulsera/tobillera')).toBeInTheDocument();
+      expect(screen.getByText('Aros')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText(/^Cadena$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Hilo$/)).not.toBeInTheDocument();
+  });
+
   it('should hide the description when the review card opens', async () => {
     render(
       <MemoryRouter>
