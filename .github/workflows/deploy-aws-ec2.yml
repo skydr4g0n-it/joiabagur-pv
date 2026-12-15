@@ -43,10 +43,13 @@ jobs:
 
       - name: Resolve image tag
         id: tag
+        env:
+          INPUT_IMAGE_TAG: ${{ inputs.image_tag }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
-          TAG="${{ github.event.inputs.image_tag }}"
+          TAG="$INPUT_IMAGE_TAG"
           if [ -z "$TAG" ]; then
-            TAG="sha-${{ github.sha }}"
+            TAG="sha-$GITHUB_SHA"
           fi
           echo "value=$TAG" >> $GITHUB_OUTPUT
 
