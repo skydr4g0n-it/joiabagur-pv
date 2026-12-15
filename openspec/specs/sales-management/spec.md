@@ -560,7 +560,14 @@ When `AllowComponentSelection` is false, a pulsera, colgante, or pendientes SHAL
 - **GIVEN** a point of sale with `AllowComponentSelection` false
 - **AND** a colgante named Colgante X with two assigned Cadenas and no default
 - **WHEN** an operator sells it
-- **THEN** the system returns 400 Bad Request with "El producto 'Colgante X' tiene más de un componente de tipo Cadena y ninguno está marcado como predeterminado."
+- **THEN** the system returns 400 Bad Request with "El producto 'Colgante X' tiene más de un componente de tipo Fornitura de colgante y ninguno está marcado como predeterminado."
+- **AND** product stock and component stock stay unchanged
+
+#### Scenario: Several threads and no default name the bracelet finding
+- **GIVEN** a point of sale with `AllowComponentSelection` false
+- **AND** a pulsera named Pulsera X with two assigned Hilos and no default
+- **WHEN** an operator sells it
+- **THEN** the system returns 400 Bad Request with "El producto 'Pulsera X' tiene más de un componente de tipo Fornitura de pulsera/tobillera y ninguno está marcado como predeterminado."
 - **AND** product stock and component stock stay unchanged
 
 #### Scenario: Short component stock names the component

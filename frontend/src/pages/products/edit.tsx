@@ -3,7 +3,7 @@
  * Form for editing existing products with SKU immutability
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -49,6 +49,7 @@ import { ComponentAssignmentSection } from './components/component-assignment-se
 import { useAuth } from '@/providers/auth-provider';
 import { generateCode128Svg, downloadSvg } from '@/lib/code128';
 import { pieceTypeCodeFromProduct } from '@/lib/finding-price';
+import type { CatalogVocabulary } from '@/types/catalog-classification.types';
 import apiClient from '@/services/api.service';
 
 // Validation schema - Note: SKU is not included as it's immutable
@@ -70,6 +71,7 @@ const updateProductSchema = z.object({
       return !isNaN(num) && num > 0;
     }, 'El precio debe ser mayor que 0'),
   collectionId: z.string().optional(),
+  jewelryPieceTypeId: z.string().optional(),
   isActive: z.boolean(),
 });
 
@@ -77,6 +79,7 @@ type UpdateProductFormValues = z.infer<typeof updateProductSchema>;
 
 // No collection value for the select
 const NO_COLLECTION_VALUE = '__none__';
+const NO_PIECE_TYPE_VALUE = '__none__';
 
 function collectionOptionsForProduct(
   collections: Collection[],
@@ -111,6 +114,8 @@ export function ProductEditPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [isLoadingCollections, setIsLoadingCollections] = useState(true);
+  const [vocabulary, setVocabulary] = useState<CatalogVocabulary | null>(null);
+  const [isLoadingVocabulary, setIsLoadingVocabulary] = useState(true);
   const [analyzingClassification, setAnalyzingClassification] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [qrSvg, setQrSvg] = useState<string | null>(null);
@@ -126,6 +131,7 @@ export function ProductEditPage() {
       description: '',
       price: '',
       collectionId: undefined,
+      jewelryPieceTypeId: undefined,
       isActive: true,
     },
     mode: 'onTouched',
@@ -152,6 +158,7 @@ export function ProductEditPage() {
           description: data.description || '',
           price: data.price.toString(),
           collectionId: data.collectionId || undefined,
+          jewelryPieceTypeId: data.jewelryPieceTypeId || NO_PIECE_TYPE_VALUE,
           isActive: data.isActive,
         });
         
@@ -188,6 +195,41 @@ export function ProductEditPage() {
 
     loadCollections();
   }, []);
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setIsLoadingVocabulary(false);
+      return;
+    }
+
+    const loadVocabulary = async () => {
+      try {
+        const data = await catalogClassificationService.getVocabulary();
+        setVocabulary(data);
+      } catch (error) {
+        console.error('Failed to load piece type vocabulary:', error);
+      } finally {
+        setIsLoadingVocabulary(false);
+      }
+    };
+
+    loadVocabulary();
+  }, [isAdmin]);
+
+  const watchedPieceTypeId = form.watch('jewelryPieceTypeId');
+  const pieceTypeCodeForAssignments = useMemo(() => {
+    const rawId =
+      watchedPieceTypeId && watchedPieceTypeId !== NO_PIECE_TYPE_VALUE
+        ? watchedPieceTypeId
+        : product?.jewelryPieceTypeId;
+    if (rawId && vocabulary?.pieceTypes) {
+      const match = vocabulary.pieceTypes.find((pt) => pt.id === rawId);
+      if (match?.code) {
+        return match.code;
+      }
+    }
+    return pieceTypeCodeFromProduct(product);
+  }, [watchedPieceTypeId, product, vocabulary]);
 
   useEffect(() => {
     if (!product?.sku?.trim()) {
@@ -250,6 +292,10 @@ export function ProductEditPage() {
           ? values.collectionId 
           : undefined,
         isActive: values.isActive,
+        jewelryPieceTypeId:
+          values.jewelryPieceTypeId && values.jewelryPieceTypeId !== NO_PIECE_TYPE_VALUE
+            ? values.jewelryPieceTypeId
+            : null,
       };
 
       await productService.updateProduct(productId, updateData);
@@ -509,6 +555,48 @@ export function ProductEditPage() {
                 )}
               />
 
+              {isAdmin && (
+                <FormField
+                  control={form.control}
+                  name="jewelryPieceTypeId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tipo de pieza</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value ?? NO_PIECE_TYPE_VALUE}
+                        disabled={isSubmitting || isLoadingVocabulary}
+                      >
+                        <FormControl>
+                          <SelectTrigger aria-label="Tipo de pieza">
+                            <SelectValue
+                              placeholder={
+                                isLoadingVocabulary
+                                  ? 'Cargando tipos de pieza...'
+                                  : 'Selecciona el tipo de pieza'
+                              }
+                            />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value={NO_PIECE_TYPE_VALUE}>Sin clasificar</SelectItem>
+                          {vocabulary?.pieceTypes.map((pieceType) => (
+                            <SelectItem key={pieceType.id} value={pieceType.id}>
+                              {pieceType.displayName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        Define colgante, pendientes, pulsera, etc. También puedes usar la cola de
+                        revisión de clasificación.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               {/* Collection Field */}
               <FormField
                 control={form.control}
@@ -617,7 +705,7 @@ export function ProductEditPage() {
       {isAdmin && productId && (
         <ComponentAssignmentSection
           productId={productId}
-          pieceTypeCode={pieceTypeCodeFromProduct(product)}
+          pieceTypeCode={pieceTypeCodeForAssignments}
           productPrice={parseFloat(form.watch('price') || '0')}
           onAdjustPrice={(suggestedPrice) => {
             form.setValue('price', suggestedPrice.toFixed(2), { shouldDirty: true });

@@ -22,6 +22,7 @@ public class UpdateProductRequest
     public decimal Price { get; set; }
     public Guid? CollectionId { get; set; }
     public bool IsActive { get; set; } = true;
+    public Guid? JewelryPieceTypeId { get; set; }
 }
 
 

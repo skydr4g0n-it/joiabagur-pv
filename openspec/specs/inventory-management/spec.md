@@ -777,7 +777,7 @@ A product transfer SHALL move the same quantity of the associated Hilo, Cadena, 
 #### Scenario: Several findings and no default reject the transfer
 - **GIVEN** Colgante X has two assigned Cadenas and no default
 - **WHEN** the administrator confirms a transfer of Colgante X
-- **THEN** the system returns HTTP 400 with "El producto 'Colgante X' tiene más de un componente de tipo Cadena y ninguno está marcado como predeterminado."
+- **THEN** the system returns HTTP 400 with "El producto 'Colgante X' tiene más de un componente de tipo Fornitura de colgante y ninguno está marcado como predeterminado."
 - **AND** no product quantity and no component quantity changes
 
 #### Scenario: Destination receives a new component row

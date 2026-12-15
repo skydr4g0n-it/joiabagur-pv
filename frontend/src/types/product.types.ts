@@ -65,6 +65,7 @@ export interface UpdateProductRequest {
   price: number;
   collectionId?: string;
   isActive: boolean;
+  jewelryPieceTypeId?: string | null;
 }
 
 /**

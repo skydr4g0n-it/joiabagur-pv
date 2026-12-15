@@ -22,6 +22,7 @@ public class ProductService : IProductService
     private readonly IFileStorageService _fileStorageService;
     private readonly IRepository<ProductAiProfile> _aiProfiles;
     private readonly IRepository<ProductCatalogClassification> _catalogClassifications;
+    private readonly IRepository<JewelryPieceType> _jewelryPieceTypes;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ProductService> _logger;
 
@@ -33,6 +34,7 @@ public class ProductService : IProductService
         IFileStorageService fileStorageService,
         IRepository<ProductAiProfile> aiProfiles,
         IRepository<ProductCatalogClassification> catalogClassifications,
+        IRepository<JewelryPieceType> jewelryPieceTypes,
         IUnitOfWork unitOfWork,
         ILogger<ProductService> logger)
     {
@@ -43,6 +45,7 @@ public class ProductService : IProductService
         _fileStorageService = fileStorageService;
         _aiProfiles = aiProfiles;
         _catalogClassifications = catalogClassifications;
+        _jewelryPieceTypes = jewelryPieceTypes;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -192,11 +195,22 @@ public class ProductService : IProductService
             }
         }
 
+        if (request.JewelryPieceTypeId.HasValue)
+        {
+            var pieceTypeExists = await _jewelryPieceTypes.GetAll()
+                .AnyAsync(pt => pt.Id == request.JewelryPieceTypeId.Value);
+            if (!pieceTypeExists)
+            {
+                throw new DomainException("El tipo de pieza indicado no existe.");
+            }
+        }
+
         product.Name = normalizedName;
         product.Description = request.Description;
         product.Price = request.Price;
         product.CollectionId = request.CollectionId;
         product.IsActive = request.IsActive;
+        product.JewelryPieceTypeId = request.JewelryPieceTypeId;
 
         await _productRepository.UpdateAsync(product);
         await _unitOfWork.SaveChangesAsync();
@@ -211,6 +225,16 @@ public class ProductService : IProductService
         else
         {
             product.Collection = null;
+        }
+
+        if (product.JewelryPieceTypeId.HasValue)
+        {
+            product.JewelryPieceType =
+                await _jewelryPieceTypes.GetByIdAsync(product.JewelryPieceTypeId.Value);
+        }
+        else
+        {
+            product.JewelryPieceType = null;
         }
 
         return await MapToDtoAsync(product);
