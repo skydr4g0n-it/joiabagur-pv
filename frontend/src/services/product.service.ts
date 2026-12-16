@@ -51,6 +51,7 @@ export const productService = {
           sortDirection: params.sortDirection ?? 'asc',
           includeInactive: params.includeInactive ?? false,
           classificationFilter: params.classificationFilter,
+          query: params.query,
         },
       }
     );

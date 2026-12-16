@@ -103,6 +103,40 @@ describe('productService', () => {
     });
   });
 
+  describe('getCatalog', () => {
+    it('should map optional query parameter to the catalog request', async () => {
+      vi.mocked(apiClient.get).mockResolvedValue({
+        data: {
+          items: [],
+          totalCount: 0,
+          totalPages: 0,
+          currentPage: 1,
+          pageSize: 50,
+          hasPreviousPage: false,
+          hasNextPage: false,
+        },
+      });
+
+      await productService.getCatalog({
+        page: 2,
+        query: 'Anillo',
+        classificationFilter: 'pending',
+      });
+
+      expect(apiClient.get).toHaveBeenCalledWith('/products', {
+        params: {
+          page: 2,
+          pageSize: 50,
+          sortBy: 'name',
+          sortDirection: 'asc',
+          includeInactive: false,
+          classificationFilter: 'pending',
+          query: 'Anillo',
+        },
+      });
+    });
+  });
+
   describe('getProduct', () => {
     it('should fetch a single product by ID', async () => {
       vi.mocked(apiClient.get).mockResolvedValue({ data: mockProduct });

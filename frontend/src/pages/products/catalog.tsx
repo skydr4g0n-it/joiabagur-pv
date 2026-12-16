@@ -54,6 +54,11 @@ const PAGE_SIZE = 50;
 type SortField = 'name' | 'createdAt' | 'price';
 type SortDirection = 'asc' | 'desc';
 
+function activeCatalogQuery(raw: string | null | undefined): string | undefined {
+  const trimmed = (raw ?? '').trim();
+  return trimmed.length >= 2 ? trimmed : undefined;
+}
+
 interface ProductCardProps {
   product: ProductListItem;
   isAdmin: boolean;
@@ -193,9 +198,7 @@ export function ProductCatalogPage() {
   const isAdmin = user?.role === 'Administrator';
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // State
   const [catalogResult, setCatalogResult] = useState<PaginatedResult<ProductListItem> | null>(null);
-  const [searchResults, setSearchResults] = useState<ProductListItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
@@ -203,7 +206,6 @@ export function ProductCatalogPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
 
-  // Query parameters
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const sortBy = (searchParams.get('sortBy') as SortField) || 'name';
   const sortDirection = (searchParams.get('sortDir') as SortDirection) || 'asc';
@@ -211,8 +213,10 @@ export function ProductCatalogPage() {
   const classificationFilter =
     (searchParams.get('classificationFilter') as CatalogQueryParams['classificationFilter']) ||
     undefined;
+  const urlQuery = searchParams.get('q');
+  const catalogQuery = activeCatalogQuery(urlQuery);
+  const hasActiveSearch = catalogQuery !== undefined;
 
-  // Update URL params
   const updateParams = useCallback((updates: Record<string, string | null>) => {
     const newParams = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([key, value]) => {
@@ -225,9 +229,11 @@ export function ProductCatalogPage() {
     setSearchParams(newParams, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // Load catalog
   const loadCatalog = useCallback(async () => {
     setLoading(true);
+    if (catalogQuery) {
+      setSearchLoading(true);
+    }
     try {
       const params: CatalogQueryParams = {
         page: currentPage,
@@ -236,82 +242,61 @@ export function ProductCatalogPage() {
         sortDirection,
         includeInactive,
         classificationFilter,
+        query: catalogQuery,
       };
       const result = await productService.getCatalog(params);
       setCatalogResult(result);
     } catch (error) {
-      toast.error('Error al cargar el catálogo');
+      toast.error(catalogQuery ? 'Error en la búsqueda' : 'Error al cargar el catálogo');
       console.error(error);
     } finally {
       setLoading(false);
-    }
-  }, [currentPage, sortBy, sortDirection, includeInactive, classificationFilter]);
-
-  // Search products (debounced)
-  const performSearch = useDebouncedCallback(async (query: string) => {
-    if (!query || query.length < 2) {
-      setSearchResults(null);
-      setSearchLoading(false);
-      return;
-    }
-
-    setSearchLoading(true);
-    try {
-      const results = await productService.searchProducts(query);
-      setSearchResults(results);
-    } catch (error) {
-      toast.error('Error en la búsqueda');
-      console.error(error);
-    } finally {
       setSearchLoading(false);
     }
+  }, [
+    currentPage,
+    sortBy,
+    sortDirection,
+    includeInactive,
+    classificationFilter,
+    catalogQuery,
+  ]);
+
+  const debouncedUpdateSearchParams = useDebouncedCallback((value: string) => {
+    updateParams({ q: value || null, page: '1' });
   }, 300);
 
-  // Handle search input change
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
     if (value.length >= 2) {
       setSearchLoading(true);
-      performSearch(value);
     } else {
-      setSearchResults(null);
+      setSearchLoading(false);
+      updateParams({ q: value || null, page: '1' });
+      return;
     }
-    updateParams({ q: value || null, page: '1' });
+    debouncedUpdateSearchParams(value);
   };
 
-  // Clear search
   const clearSearch = () => {
     setSearchQuery('');
-    setSearchResults(null);
-    updateParams({ q: null });
+    setSearchLoading(false);
+    updateParams({ q: null, page: '1' });
   };
 
-  // Load catalog on mount and param changes
   useEffect(() => {
-    if (!searchQuery || searchQuery.length < 2) {
-      loadCatalog();
-    }
-  }, [loadCatalog, searchQuery]);
+    const q = searchParams.get('q') ?? '';
+    setSearchQuery(q);
+  }, [searchParams]);
 
-  // Perform initial search if query param exists
   useEffect(() => {
-    const q = searchParams.get('q');
-    if (q && q.length >= 2) {
-      setSearchQuery(q);
-      performSearch(q);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void loadCatalog();
+  }, [loadCatalog]);
 
-  // Products to display
-  const displayProducts = useMemo(() => {
-    if (searchResults !== null) {
-      return searchResults;
-    }
-    return catalogResult?.items || [];
-  }, [searchResults, catalogResult]);
-
-  const isSearchMode = searchResults !== null;
+  const displayProducts = useMemo(
+    () => catalogResult?.items ?? [],
+    [catalogResult],
+  );
 
   const toggleProductSelection = useCallback((productId: string) => {
     setSelectedIds((prev) => {
@@ -332,16 +317,6 @@ export function ProductCatalogPage() {
 
   const handleSelectAllFiltered = useCallback(async () => {
     try {
-      if (isSearchMode) {
-        const results = searchResults ?? [];
-        const capped = results.slice(0, 5000).map((item) => item.id);
-        setSelectedIds(new Set(capped));
-        if (results.length > 5000) {
-          toast.info('El filtro tiene más de 5000 productos; se seleccionaron los primeros 5000.');
-        }
-        return;
-      }
-
       const ids: string[] = [];
       let page = 1;
       let total = Number.POSITIVE_INFINITY;
@@ -354,6 +329,7 @@ export function ProductCatalogPage() {
           sortDirection,
           includeInactive,
           classificationFilter,
+          query: catalogQuery,
         });
         total = result.totalCount;
         ids.push(...result.items.map((item) => item.id));
@@ -376,8 +352,7 @@ export function ProductCatalogPage() {
     sortDirection,
     includeInactive,
     classificationFilter,
-    isSearchMode,
-    searchResults,
+    catalogQuery,
   ]);
 
   const handleAnalyzeSelected = useCallback(async () => {
@@ -394,9 +369,7 @@ export function ProductCatalogPage() {
           `Omitidos (concurrencia): ${result.skippedConcurrent} · Fallidos: ${result.failed}`,
       );
       clearSelection();
-      if (!isSearchMode) {
-        await loadCatalog();
-      }
+      await loadCatalog();
     } catch (error) {
       const message =
         (error as { message?: string })?.message ?? 'No se pudo analizar la clasificación.';
@@ -405,7 +378,7 @@ export function ProductCatalogPage() {
     } finally {
       setAnalyzing(false);
     }
-  }, [selectedIds, clearSelection, isSearchMode, loadCatalog]);
+  }, [selectedIds, clearSelection, loadCatalog]);
 
   return (
     <div className="space-y-6">
@@ -414,11 +387,9 @@ export function ProductCatalogPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Catálogo de Productos</h1>
           <p className="text-muted-foreground">
-            {isSearchMode
-              ? `${displayProducts.length} resultado${displayProducts.length !== 1 ? 's' : ''}`
-              : catalogResult
-                ? `${catalogResult.totalCount} producto${catalogResult.totalCount !== 1 ? 's' : ''}`
-                : 'Cargando...'}
+            {catalogResult
+              ? `${catalogResult.totalCount} producto${catalogResult.totalCount !== 1 ? 's' : ''}`
+              : 'Cargando...'}
           </p>
         </div>
 
@@ -495,70 +466,65 @@ export function ProductCatalogPage() {
           )}
         </div>
 
-        {/* Sort Controls (hidden during search) */}
-        {!isSearchMode && (
+        <Select
+          value={sortBy}
+          onValueChange={(value: SortField) => updateParams({ sortBy: value, page: '1' })}
+        >
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Ordenar por" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">Nombre</SelectItem>
+            <SelectItem value="price">Precio</SelectItem>
+            <SelectItem value="createdAt">Fecha creación</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => updateParams({ 
+            sortDir: sortDirection === 'asc' ? 'desc' : 'asc',
+            page: '1'
+          })}
+        >
+          {sortDirection === 'asc' ? (
+            <SortAsc className="h-4 w-4" />
+          ) : (
+            <SortDesc className="h-4 w-4" />
+          )}
+        </Button>
+
+        {isAdmin && (
           <>
             <Select
-              value={sortBy}
-              onValueChange={(value: SortField) => updateParams({ sortBy: value, page: '1' })}
+              value={classificationFilter ?? 'all'}
+              onValueChange={(value) =>
+                updateParams({
+                  classificationFilter: value === 'all' ? null : value,
+                  page: '1',
+                })
+              }
             >
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="Ordenar por" />
+              <SelectTrigger className="w-52">
+                <SelectValue placeholder="Clasificación" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="name">Nombre</SelectItem>
-                <SelectItem value="price">Precio</SelectItem>
-                <SelectItem value="createdAt">Fecha creación</SelectItem>
+                <SelectItem value="all">Todas las clasificaciones</SelectItem>
+                <SelectItem value="pending">Pendientes de revisión</SelectItem>
+                <SelectItem value="unclassified">Sin clasificar</SelectItem>
               </SelectContent>
             </Select>
-
             <Button
-              variant="outline"
-              size="icon"
-              onClick={() => updateParams({ 
-                sortDir: sortDirection === 'asc' ? 'desc' : 'asc',
-                page: '1'
+              variant={includeInactive ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => updateParams({
+                inactive: includeInactive ? null : 'true',
+                page: '1',
               })}
             >
-              {sortDirection === 'asc' ? (
-                <SortAsc className="h-4 w-4" />
-              ) : (
-                <SortDesc className="h-4 w-4" />
-              )}
+              {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
             </Button>
-
-            {isAdmin && (
-              <>
-                <Select
-                  value={classificationFilter ?? 'all'}
-                  onValueChange={(value) =>
-                    updateParams({
-                      classificationFilter: value === 'all' ? null : value,
-                      page: '1',
-                    })
-                  }
-                >
-                  <SelectTrigger className="w-52">
-                    <SelectValue placeholder="Clasificación" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas las clasificaciones</SelectItem>
-                    <SelectItem value="pending">Pendientes de revisión</SelectItem>
-                    <SelectItem value="unclassified">Sin clasificar</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant={includeInactive ? 'secondary' : 'ghost'}
-                  size="sm"
-                  onClick={() => updateParams({
-                    inactive: includeInactive ? null : 'true',
-                    page: '1',
-                  })}
-                >
-                  {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
-                </Button>
-              </>
-            )}
           </>
         )}
       </div>
@@ -584,7 +550,7 @@ export function ProductCatalogPage() {
       ) : displayProducts.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Package className="mb-4 h-16 w-16 text-muted-foreground/50" />
-          {isSearchMode ? (
+          {hasActiveSearch ? (
             <>
               <h3 className="text-lg font-medium">No se encontraron resultados</h3>
               <p className="text-muted-foreground">
@@ -636,8 +602,7 @@ export function ProductCatalogPage() {
         </div>
       )}
 
-      {/* Pagination (hidden during search) */}
-      {!isSearchMode && catalogResult && catalogResult.totalPages > 1 && (
+      {catalogResult && catalogResult.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           <Button
             variant="outline"
@@ -669,4 +634,3 @@ export function ProductCatalogPage() {
 }
 
 export default ProductCatalogPage;
-

@@ -97,5 +97,11 @@ public class CatalogQueryParameters
     /// Values: "pending" (draft awaiting review), "unclassified" or "sinclasificar" (no accepted piece type on product).
     /// </summary>
     public string? ClassificationFilter { get; set; }
+
+    /// <summary>
+    /// Optional text search. Ignored when null, whitespace, or shorter than 2 characters.
+    /// Matches SKU (exact, case-insensitive) or name (contains, case-insensitive).
+    /// </summary>
+    public string? Query { get; set; }
 }
 

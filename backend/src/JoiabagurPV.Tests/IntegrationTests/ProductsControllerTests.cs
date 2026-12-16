@@ -1507,6 +1507,54 @@ public class ProductsControllerTests : IAsyncLifetime
         catalog.Items.Should().NotContain(item => item.SKU == "SKU-CC-CLASS");
     }
 
+    [Fact]
+    public async Task GetCatalog_QueryWithClassificationFilter_ReturnsIntersection()
+    {
+        var collection = await CreateCollectionAsync("Búsqueda clasificación");
+        var matching = await CreateProductAsync("SKU-Q-PEND", "Anillo catalog query", collection.Id);
+        await CreateProductAsync("SKU-Q-OTHER", "Anillo sin borrador query", collection.Id);
+        await CreateProductAsync("SKU-Q-NOMATCH", "Pulsera catalog query", collection.Id);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.ProductCatalogClassifications.Add(
+                CatalogClassificationDraftFactory.Create(
+                    matching.Id,
+                    new string('d', 64),
+                    ProfileReviewStatus.Pending));
+            await context.SaveChangesAsync();
+        }
+
+        var response = await _adminClient!.GetAsync(
+            "/api/products?query=Anillo&classificationFilter=pending&pageSize=100");
+        response.EnsureSuccessStatusCode();
+
+        var catalog = await response.Content.ReadFromJsonAsync<PaginatedResultDto<ProductListDto>>();
+        catalog!.Items.Should().ContainSingle(item => item.SKU == "SKU-Q-PEND");
+        catalog.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task GetCatalog_QueryPaginated_ReturnsSecondPage()
+    {
+        var collection = await CreateCollectionAsync("Búsqueda paginada");
+        for (var i = 1; i <= 55; i++)
+        {
+            await CreateProductAsync($"SKU-QP-{i:D3}", $"Anillo paginado {i}", collection.Id);
+        }
+
+        var page2Response = await _adminClient!.GetAsync(
+            "/api/products?query=Anillo&page=2&pageSize=50");
+        page2Response.EnsureSuccessStatusCode();
+
+        var page2 = await page2Response.Content.ReadFromJsonAsync<PaginatedResultDto<ProductListDto>>();
+        page2!.Items.Should().HaveCount(5);
+        page2.CurrentPage.Should().Be(2);
+        page2.TotalCount.Should().Be(55);
+        page2.TotalPages.Should().Be(2);
+    }
+
     #endregion
 }
 

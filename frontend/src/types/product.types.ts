@@ -143,5 +143,6 @@ export interface CatalogQueryParams {
   sortDirection?: 'asc' | 'desc';
   includeInactive?: boolean;
   classificationFilter?: 'pending' | 'unclassified' | 'sinclasificar';
+  query?: string;
 }
 

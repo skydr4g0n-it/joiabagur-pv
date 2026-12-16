@@ -56,6 +56,7 @@ public class ProductsController : ControllerBase
     /// <param name="sortDirection">Sort direction: "asc" or "desc". Defaults to "asc".</param>
     /// <param name="includeInactive">Include inactive products. Defaults to false.</param>
     /// <param name="classificationFilter">Optional filter: pending, unclassified, sinclasificar.</param>
+    /// <param name="query">Optional text search (SKU exact or name contains). Ignored when shorter than 2 characters.</param>
     /// <returns>Paginated list of products.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedResultDto<ProductListDto>), StatusCodes.Status200OK)]
@@ -66,7 +67,8 @@ public class ProductsController : ControllerBase
         [FromQuery] string sortBy = "name",
         [FromQuery] string sortDirection = "asc",
         [FromQuery] bool includeInactive = false,
-        [FromQuery] string? classificationFilter = null)
+        [FromQuery] string? classificationFilter = null,
+        [FromQuery] string? query = null)
     {
         var parameters = new CatalogQueryParameters
         {
@@ -75,7 +77,8 @@ public class ProductsController : ControllerBase
             SortBy = sortBy,
             SortDirection = sortDirection,
             IncludeInactive = includeInactive,
-            ClassificationFilter = classificationFilter
+            ClassificationFilter = classificationFilter,
+            Query = query
         };
 
         var result = await _productService.GetProductsAsync(

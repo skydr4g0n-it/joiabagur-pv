@@ -317,8 +317,15 @@ public class ProductService : IProductService
 
         allProducts = await ApplyClassificationFilterAsync(allProducts, parameters.ClassificationFilter);
 
-        // Apply sorting
-        allProducts = ApplySorting(allProducts, sortBy, sortDirection);
+        if (TryNormalizeCatalogQuery(parameters.Query, out var catalogQuery))
+        {
+            allProducts = FilterByCatalogTextQuery(allProducts, catalogQuery);
+            allProducts = OrderCatalogWithTextQuery(allProducts, catalogQuery, sortBy, sortDirection);
+        }
+        else
+        {
+            allProducts = ApplySorting(allProducts, sortBy, sortDirection);
+        }
 
         // Get total count before pagination
         var totalCount = allProducts.Count;
@@ -472,6 +479,46 @@ public class ProductService : IProductService
 
         var pendingSet = pendingIds.ToHashSet();
         return products.Where(p => pendingSet.Contains(p.Id)).ToList();
+    }
+
+    private static bool TryNormalizeCatalogQuery(string? query, out string normalizedQuery)
+    {
+        normalizedQuery = string.Empty;
+        if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
+        {
+            return false;
+        }
+
+        normalizedQuery = query.Trim();
+        return true;
+    }
+
+    private static List<Product> FilterByCatalogTextQuery(IReadOnlyList<Product> products, string normalizedQuery)
+    {
+        return products
+            .Where(p =>
+                p.SKU.Equals(normalizedQuery, StringComparison.OrdinalIgnoreCase)
+                || p.Name.Contains(normalizedQuery, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private static List<Product> OrderCatalogWithTextQuery(
+        IReadOnlyList<Product> products,
+        string normalizedQuery,
+        string sortBy,
+        string sortDirection)
+    {
+        var skuMatches = products
+            .Where(p => p.SKU.Equals(normalizedQuery, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var nameOnlyMatches = products
+            .Where(p => !p.SKU.Equals(normalizedQuery, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        var orderedSku = ApplySorting(skuMatches, sortBy, sortDirection);
+        var orderedNames = ApplySorting(nameOnlyMatches, sortBy, sortDirection);
+        orderedSku.AddRange(orderedNames);
+        return orderedSku;
     }
 
     private static List<Product> ApplySorting(List<Product> products, string sortBy, string sortDirection)

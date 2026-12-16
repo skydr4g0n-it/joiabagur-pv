@@ -4,11 +4,13 @@ using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using JoiabagurPV.Domain.Interfaces.Services;
 using JoiabagurPV.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
+using MockQueryable;
 using Moq;
 
 namespace JoiabagurPV.Tests.UnitTests.Application;
@@ -38,9 +40,9 @@ public class ProductServiceTests
         _userPointOfSaleServiceMock = new Mock<IUserPointOfSaleService>();
         _fileStorageServiceMock = new Mock<IFileStorageService>();
         _aiProfilesMock = new Mock<IRepository<ProductAiProfile>>();
-        _aiProfilesMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductAiProfile>().AsQueryable());
+        _aiProfilesMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductAiProfile>().BuildMock());
         _catalogClassificationsMock = new Mock<IRepository<ProductCatalogClassification>>();
-        _catalogClassificationsMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductCatalogClassification>().AsQueryable());
+        _catalogClassificationsMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductCatalogClassification>().BuildMock());
         _jewelryPieceTypesMock = new Mock<IRepository<JewelryPieceType>>();
         _jewelryPieceTypesMock.Setup(r => r.GetAll()).Returns(Array.Empty<JewelryPieceType>().AsQueryable());
         _unitOfWorkMock = new Mock<IUnitOfWork>();
@@ -329,6 +331,92 @@ public class ProductServiceTests
         // Assert
         await act.Should().ThrowAsync<DomainException>()
             .WithMessage("*no encontrad*");
+    }
+
+    #endregion
+
+    #region GetProductsAsync Tests
+
+    [Fact]
+    public async Task GetProductsAsync_QueryWithClassificationFilter_ReturnsIntersection()
+    {
+        var pendingProduct = TestDataGenerator.CreateProduct(sku: "RING-P", name: "Anillo pendiente");
+        var pendingOtherName = TestDataGenerator.CreateProduct(sku: "OTHER-1", name: "Anillo sin borrador");
+        var noMatch = TestDataGenerator.CreateProduct(sku: "BRACE-1", name: "Pulsera pendiente");
+        var products = new List<Product> { pendingProduct, pendingOtherName, noMatch };
+
+        _productRepositoryMock.Setup(x => x.GetAllAsync(false)).ReturnsAsync(products);
+        _inventoryRepositoryMock
+            .Setup(x => x.FindByProductAsync(It.IsAny<Guid>(), true))
+            .ReturnsAsync(new List<Inventory>());
+
+        var pendingDraft = CatalogClassificationDraftFactory.Create(
+            pendingProduct.Id,
+            new string('c', 64),
+            ProfileReviewStatus.Pending);
+        _catalogClassificationsMock
+            .Setup(r => r.GetAll())
+            .Returns(new[] { pendingDraft }.BuildMock());
+
+        var parameters = new CatalogQueryParameters
+        {
+            Page = 1,
+            PageSize = 50,
+            Query = "Anillo",
+            ClassificationFilter = "pending",
+        };
+
+        var result = await _sut.GetProductsAsync(parameters, isAdmin: true);
+
+        result.Items.Should().ContainSingle(item => item.Id == pendingProduct.Id);
+        result.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task GetProductsAsync_QueryPaginated_ReturnsSecondPage()
+    {
+        var products = Enumerable.Range(1, 55)
+            .Select(i => TestDataGenerator.CreateProduct(sku: $"SKU-{i:D3}", name: $"Anillo {i}"))
+            .ToList();
+
+        _productRepositoryMock.Setup(x => x.GetAllAsync(false)).ReturnsAsync(products);
+        _inventoryRepositoryMock
+            .Setup(x => x.FindByProductAsync(It.IsAny<Guid>(), true))
+            .ReturnsAsync(new List<Inventory>());
+
+        var page1 = await _sut.GetProductsAsync(
+            new CatalogQueryParameters { Page = 1, PageSize = 50, Query = "Anillo" },
+            isAdmin: true);
+        var page2 = await _sut.GetProductsAsync(
+            new CatalogQueryParameters { Page = 2, PageSize = 50, Query = "Anillo" },
+            isAdmin: true);
+
+        page1.Items.Should().HaveCount(50);
+        page2.Items.Should().HaveCount(5);
+        page1.TotalCount.Should().Be(55);
+        page2.TotalCount.Should().Be(55);
+        page2.CurrentPage.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task GetProductsAsync_SkuExactMatchOrdersBeforeNameMatch()
+    {
+        var skuMatch = TestDataGenerator.CreateProduct(sku: "JOY-001", name: "Collar JOY");
+        var nameMatchA = TestDataGenerator.CreateProduct(sku: "SKU-A", name: "Anillo JOY-001 lookalike");
+        var nameMatchB = TestDataGenerator.CreateProduct(sku: "SKU-B", name: "Broche JOY-001 style");
+        var products = new List<Product> { nameMatchB, nameMatchA, skuMatch };
+
+        _productRepositoryMock.Setup(x => x.GetAllAsync(false)).ReturnsAsync(products);
+        _inventoryRepositoryMock
+            .Setup(x => x.FindByProductAsync(It.IsAny<Guid>(), true))
+            .ReturnsAsync(new List<Inventory>());
+
+        var result = await _sut.GetProductsAsync(
+            new CatalogQueryParameters { Page = 1, PageSize = 50, Query = "JOY-001", SortBy = "name" },
+            isAdmin: true);
+
+        result.Items.Should().HaveCount(3);
+        result.Items[0].Id.Should().Be(skuMatch.Id);
     }
 
     #endregion

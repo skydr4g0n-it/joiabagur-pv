@@ -55,7 +55,22 @@ The system SHALL have comprehensive integration tests for the POST /api/products
 - **AND** use Testcontainers for real database operations
 
 ### Requirement: Product Catalog Listing API
-The system SHALL provide a paginated product catalog endpoint with role-based filtering: administrators see all products, operators see only products with Inventory records at their assigned points of sale. **Product photos SHALL include accessible URL fields for display in UI.**
+The system SHALL provide a paginated product catalog endpoint with role-based filtering: administrators see all products, operators see only products with Inventory records at their assigned points of sale. The endpoint SHALL accept an optional text `query` parameter for catalog search. **Product photos SHALL include accessible URL fields for display in UI.**
+
+#### Scenario: Ignore short or missing catalog query
+- **WHEN** an authenticated user requests GET /api/products without `query`, or with `query` shorter than 2 characters
+- **THEN** the text query is ignored
+- **AND** the response uses only role, inactive, classification, sort, and pagination parameters
+
+#### Scenario: Filter catalog by text query
+- **WHEN** an authenticated user requests GET /api/products with `query` of at least 2 characters
+- **THEN** results are limited to products whose SKU matches exactly (case-insensitive) or whose name contains the query (case-insensitive)
+- **AND** text filtering is applied after role, inactive, and classification filters and before sort and pagination
+
+#### Scenario: Order SKU exact match before name matches
+- **WHEN** an authenticated user requests GET /api/products with a valid `query` that exactly matches one product SKU and partially matches other products by name
+- **THEN** the SKU exact match is ordered before name-only matches
+- **AND** ordering within each group follows `sortBy` and `sortDirection`
 
 #### Scenario: Administrator retrieves full product catalog
 - **WHEN** an authenticated administrator requests GET /api/products with page=1, pageSize=50
@@ -83,6 +98,17 @@ The system SHALL provide a paginated product catalog endpoint with role-based fi
 - **WHEN** an authenticated user requests GET /api/products?page=2&pageSize=50
 - **THEN** the system returns products 51-100 with correct pagination metadata (filtered by role)
 
+#### Scenario: Paginate text-filtered catalog
+- **WHEN** an authenticated administrator requests GET /api/products?query=Anillo&page=2&pageSize=50
+- **AND** more than 50 accessible products match the text query after other filters
+- **THEN** the system returns page 2 of matching products
+- **AND** totalCount reflects all matching accessible products across pages
+
+#### Scenario: Combine text query with classification filter
+- **WHEN** an authenticated administrator requests GET /api/products?query=Anillo&classificationFilter=pending&page=1&pageSize=50
+- **THEN** only products that match the text query AND the classification filter are returned
+- **AND** pagination metadata reflects the combined filter
+
 #### Scenario: Operator with no assigned products
 - **WHEN** an operator has no products in Inventory at assigned points of sale
 - **THEN** GET /api/products returns an empty array with totalCount=0
@@ -92,7 +118,7 @@ The system SHALL provide a paginated product catalog endpoint with role-based fi
 - **THEN** the request is rejected with 401 Unauthorized
 
 ### Requirement: Product Search API
-The system SHALL provide a search endpoint that performs SKU exact match and name partial match with role-based filtering: administrators search all products, operators search only products with Inventory records at their assigned points of sale. **Product photos in search results SHALL include accessible URL fields.**
+The system SHALL provide a dedicated search endpoint at GET /api/products/search that performs SKU exact match and name partial match with role-based filtering for short autocomplete-style lookups (sales, returns, scan). It is not used for the paginated catalog grid. **Product photos in search results SHALL include accessible URL fields.**
 
 #### Scenario: Administrator searches by exact SKU match
 - **WHEN** an authenticated administrator requests GET /api/products/search?query=JOY-001
@@ -114,12 +140,12 @@ The system SHALL provide a search endpoint that performs SKU exact match and nam
 #### Scenario: Administrator searches by partial name match
 - **WHEN** an authenticated administrator requests GET /api/products/search?query=Anillo
 - **AND** products with names containing "Anillo" exist (case-insensitive)
-- **THEN** the system returns all matching products from global catalog
+- **THEN** the system returns matching products from the global catalog up to the endpoint result cap
 
 #### Scenario: Operator searches by partial name match
 - **WHEN** an authenticated operator requests GET /api/products/search?query=Anillo
 - **AND** products with names containing "Anillo" exist
-- **THEN** the system returns ONLY matching products that have Inventory records at assigned POS
+- **THEN** the system returns ONLY matching products that have Inventory records at assigned POS up to the endpoint result cap
 
 #### Scenario: Search returns no results
 - **WHEN** an authenticated user searches for a term that matches no accessible products
@@ -130,7 +156,7 @@ The system SHALL provide a search endpoint that performs SKU exact match and nam
 - **THEN** the request is rejected with 400 Bad Request and validation error
 
 #### Scenario: Search result limit
-- **WHEN** a search query matches more than 50 accessible products
+- **WHEN** a search query on GET /api/products/search matches more than 50 accessible products
 - **THEN** only the first 50 results are returned (filtered by role)
 
 #### Scenario: Require authentication for search
@@ -196,23 +222,30 @@ The system SHALL provide an endpoint for changing the primary photo of a product
 - **THEN** the request is rejected with 401 Unauthorized or 403 Forbidden
 
 ### Requirement: Product Catalog Frontend
-The system SHALL provide a user interface for browsing the product catalog with pagination and visual product cards. Content is filtered by the backend based on user role (admin sees all, operator sees only assigned products).
+The system SHALL provide a user interface for browsing the product catalog with pagination and visual product cards. Content is filtered by the backend based on user role (admin sees all, operator sees only assigned products). Text search, sort, inactive, and classification filters SHALL share one catalog data path and URL-synchronized state.
 
 #### Scenario: Display product catalog page
 - **WHEN** an authenticated user navigates to the product catalog page
 - **THEN** products are displayed in a grid or card layout
 - **AND** each card shows SKU, name, price, quantity (if operator), and primary photo thumbnail
-- **AND** pagination controls are displayed at the bottom
+- **AND** pagination controls are displayed at the bottom when totalPages is greater than 1
 - **AND** products with quantity = 0 display a warning badge or indicator
 
 #### Scenario: Navigate through pages
 - **WHEN** an authenticated user clicks the next page button
 - **THEN** the next page of products is loaded and displayed
 - **AND** the current page indicator is updated
+- **AND** active text search and admin filters from the URL are included in the request
 
 #### Scenario: Navigate to product edit
 - **WHEN** an authenticated administrator clicks on a product card
 - **THEN** the user is navigated to the product edit page
+
+#### Scenario: Restore catalog after browser back with search query
+- **WHEN** an authenticated administrator searched the catalog, opened product edit, and uses the browser back control
+- **AND** the catalog URL still contains a search query of at least 2 characters
+- **THEN** matching products are displayed in the grid
+- **AND** skeleton loaders are not shown indefinitely
 
 #### Scenario: Empty catalog display
 - **WHEN** no products exist in the catalog
@@ -222,27 +255,29 @@ The system SHALL provide a user interface for browsing the product catalog with 
 #### Scenario: Catalog loading state
 - **WHEN** the catalog is being loaded
 - **THEN** skeleton loaders are displayed in the card layout
+- **AND** loaders are cleared when the catalog request completes whether or not a text search query is active
 
 #### Scenario: Mobile responsive catalog
 - **WHEN** an authenticated user views the catalog on mobile
 - **THEN** the layout adjusts to a single column with responsive cards
 
 ### Requirement: Product Search Frontend
-The system SHALL provide a search interface integrated into the product catalog for real-time product lookup. Search results are filtered by the backend based on user role.
+The system SHALL provide a search interface integrated into the product catalog for real-time product lookup via the paginated catalog API. Search results are filtered by the backend based on user role. Admin sort, classification, and inactive controls SHALL remain available alongside an active search query.
 
 #### Scenario: Search with real-time filtering
 - **WHEN** an authenticated user types in the search input
 - **THEN** the search is triggered after 300ms debounce delay
-- **AND** matching accessible products are displayed replacing or filtering the catalog
+- **AND** matching accessible products are loaded through the paginated catalog endpoint with the query parameter
 - **AND** products with quantity = 0 display a warning indicator
+- **AND** page resets to 1 when the query changes
 
 #### Scenario: Display SKU exact match prominently
 - **WHEN** a search matches a product by exact SKU
-- **THEN** the matching product is displayed first or highlighted
+- **THEN** the matching product appears before name-only matches in the grid order
 
 #### Scenario: Display partial name matches
 - **WHEN** a search matches products by partial name
-- **THEN** all matching products are displayed in the catalog
+- **THEN** matching products are displayed in the catalog grid with pagination when results exceed one page
 
 #### Scenario: Clear search results
 - **WHEN** an authenticated user clicks the clear search button
@@ -703,6 +738,12 @@ The product catalog admin UI SHALL offer batch classification analyze for select
 - **WHEN** the administrator chooses «Seleccionar todos los filtrados»
 - **THEN** all 80 ids are selected
 - **AND** the grid still shows at most 50 rows
+
+#### Scenario: Select every filtered product with text search
+
+- **GIVEN** a text search query matches 80 products across two catalog pages
+- **WHEN** the administrator chooses «Seleccionar todos los filtrados»
+- **THEN** all 80 ids are selected by paging through the catalog API with the same query and filters
 
 #### Scenario: Filter by classification state
 
