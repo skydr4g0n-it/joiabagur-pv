@@ -18,12 +18,15 @@ import {
   X,
   AlertTriangle,
   Sparkles,
+  Filter,
+  ArrowUpDown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input, InputGroup, InputWrapper } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -57,6 +60,58 @@ type SortDirection = 'asc' | 'desc';
 function activeCatalogQuery(raw: string | null | undefined): string | undefined {
   const trimmed = (raw ?? '').trim();
   return trimmed.length >= 2 ? trimmed : undefined;
+}
+
+interface CatalogSortControlsProps {
+  sortBy: SortField;
+  sortDirection: SortDirection;
+  onSortByChange: (value: SortField) => void;
+  onToggleDirection: () => void;
+}
+
+function CatalogSortControls({
+  sortBy,
+  sortDirection,
+  onSortByChange,
+  onToggleDirection,
+}: CatalogSortControlsProps) {
+  const directionLabel =
+    sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente';
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="catalog-sort-by">Criterio</Label>
+      <InputGroup className="w-full">
+        <div className="min-w-0 flex-1">
+          <Select value={sortBy} onValueChange={(value) => onSortByChange(value as SortField)}>
+            <SelectTrigger id="catalog-sort-by" className="w-full rounded-e-none border-e-0 shadow-none">
+              <SelectValue placeholder="Ordenar por" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name">Nombre</SelectItem>
+              <SelectItem value="price">Precio</SelectItem>
+              <SelectItem value="createdAt">Fecha creación</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          mode="icon"
+          className="rounded-s-none shrink-0"
+          onClick={onToggleDirection}
+          aria-label={directionLabel}
+          title={directionLabel}
+        >
+          {sortDirection === 'asc' ? (
+            <SortAsc className="h-4 w-4" />
+          ) : (
+            <SortDesc className="h-4 w-4" />
+          )}
+        </Button>
+      </InputGroup>
+    </div>
+  );
 }
 
 interface ProductCardProps {
@@ -440,93 +495,116 @@ export function ProductCatalogPage() {
         )}
       </div>
 
-      {/* Search and Filters */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por SKU o nombre..."
-            value={searchQuery}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-10 pr-10"
-          />
-          {searchQuery && (
-            <button
-              onClick={clearSearch}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-          {searchLoading && (
-            <div className="absolute right-10 top-1/2 -translate-y-1/2">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+        <Card className="flex-1">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <Filter className="h-4 w-4" />
+              Filtros
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto]">
+              <div className="space-y-2 sm:col-span-2 xl:col-span-1">
+                <Label htmlFor="catalog-search">Buscar</Label>
+                <InputWrapper className="w-full">
+                  <Search className="text-muted-foreground" aria-hidden />
+                  <Input
+                    id="catalog-search"
+                    placeholder="Buscar por SKU o nombre..."
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                  />
+                  {searchLoading && (
+                    <span
+                      className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-primary border-t-transparent"
+                      role="status"
+                      aria-label="Buscando"
+                    />
+                  )}
+                  {searchQuery && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      mode="icon"
+                      className="size-7 shrink-0"
+                      onClick={clearSearch}
+                      aria-label="Limpiar búsqueda"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </InputWrapper>
+              </div>
+
+              {isAdmin && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="catalog-classification">Clasificación</Label>
+                    <Select
+                      value={classificationFilter ?? 'all'}
+                      onValueChange={(value) =>
+                        updateParams({
+                          classificationFilter: value === 'all' ? null : value,
+                          page: '1',
+                        })
+                      }
+                    >
+                      <SelectTrigger id="catalog-classification" className="w-full">
+                        <SelectValue placeholder="Clasificación" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todas las clasificaciones</SelectItem>
+                        <SelectItem value="pending">Pendientes de revisión</SelectItem>
+                        <SelectItem value="unclassified">Sin clasificar</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-end sm:col-span-2 xl:col-span-1">
+                    <Button
+                      type="button"
+                      variant={includeInactive ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() =>
+                        updateParams({
+                          inactive: includeInactive ? null : 'true',
+                          page: '1',
+                        })
+                      }
+                    >
+                      {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
-          )}
-        </div>
+          </CardContent>
+        </Card>
 
-        <Select
-          value={sortBy}
-          onValueChange={(value: SortField) => updateParams({ sortBy: value, page: '1' })}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="Ordenar por" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="name">Nombre</SelectItem>
-            <SelectItem value="price">Precio</SelectItem>
-            <SelectItem value="createdAt">Fecha creación</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => updateParams({ 
-            sortDir: sortDirection === 'asc' ? 'desc' : 'asc',
-            page: '1'
-          })}
-        >
-          {sortDirection === 'asc' ? (
-            <SortAsc className="h-4 w-4" />
-          ) : (
-            <SortDesc className="h-4 w-4" />
-          )}
-        </Button>
-
-        {isAdmin && (
-          <>
-            <Select
-              value={classificationFilter ?? 'all'}
-              onValueChange={(value) =>
+        <Card className="lg:w-72 lg:shrink-0">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <ArrowUpDown className="h-4 w-4" />
+              Ordenación
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CatalogSortControls
+              sortBy={sortBy}
+              sortDirection={sortDirection}
+              onSortByChange={(value) => updateParams({ sortBy: value, page: '1' })}
+              onToggleDirection={() =>
                 updateParams({
-                  classificationFilter: value === 'all' ? null : value,
+                  sortDir: sortDirection === 'asc' ? 'desc' : 'asc',
                   page: '1',
                 })
               }
-            >
-              <SelectTrigger className="w-52">
-                <SelectValue placeholder="Clasificación" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las clasificaciones</SelectItem>
-                <SelectItem value="pending">Pendientes de revisión</SelectItem>
-                <SelectItem value="unclassified">Sin clasificar</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant={includeInactive ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => updateParams({
-                inactive: includeInactive ? null : 'true',
-                page: '1',
-              })}
-            >
-              {includeInactive ? 'Mostrando inactivos' : 'Incluir inactivos'}
-            </Button>
-          </>
-        )}
+            />
+          </CardContent>
+        </Card>
       </div>
 
       {/* Product Grid */}
