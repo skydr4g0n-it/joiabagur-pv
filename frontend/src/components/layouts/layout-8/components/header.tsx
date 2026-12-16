@@ -36,7 +36,7 @@ export function Header() {
             </Button>
           </SheetTrigger>
           <SheetContent
-            className="p-0 gap-0 w-(--sidebar-width)"
+            className="p-0 gap-0 w-[min(100vw-2rem,280px)] sm:max-w-[280px]"
             side="left"
             close={false}
           >
