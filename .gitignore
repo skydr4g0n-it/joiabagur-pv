@@ -247,3 +247,7 @@ models/
 *~
 .cache/
 
+# Graphify — team shares only graph.json; cache, HTML, and reports stay local
+graphify-out/*
+!graphify-out/graph.json
+
