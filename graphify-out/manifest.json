@@ -9650,10 +9650,10 @@
     "ast_empty": true
   },
   "openspec/config.yaml": {
-    "mtime": 1797325512.3275206,
-    "seen": 1797943692.482281,
-    "ast_hash": "2fbd8c7885759c0184b64c0b6d51d3e7",
-    "semantic_hash": "2fbd8c7885759c0184b64c0b6d51d3e7"
+    "mtime": 1798384166.1177566,
+    "seen": 1798389195.3131735,
+    "ast_hash": "d93fcdfa6dde4c4f19809942fd50f010",
+    "semantic_hash": ""
   },
   "terraform/templates/user_data.sh": {
     "mtime": 1794992456.8618288,
@@ -9728,9 +9728,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/openspec-explore/SKILL.md": {
-    "mtime": 1797325652.9064636,
-    "seen": 1797946729.8897047,
-    "ast_hash": "5e40aae88874930362d9924f06998041",
+    "mtime": 1798384547.0655468,
+    "seen": 1798389195.3132045,
+    "ast_hash": "22e7217f1ac6a0ed93603acf42ee25de",
     "semantic_hash": ""
   },
   ".claude/skills/openspec-propose/SKILL.md": {
@@ -9788,9 +9788,9 @@
     "semantic_hash": ""
   },
   ".grok/skills/openspec-explore/SKILL.md": {
-    "mtime": 1797325652.9064636,
-    "seen": 1797946729.8897176,
-    "ast_hash": "5e40aae88874930362d9924f06998041",
+    "mtime": 1798384547.0680113,
+    "seen": 1798389195.3132172,
+    "ast_hash": "22e7217f1ac6a0ed93603acf42ee25de",
     "semantic_hash": ""
   },
   ".grok/skills/openspec-propose/SKILL.md": {
@@ -12581,6 +12581,96 @@
     "mtime": 1768688633.349066,
     "seen": 1797946729.890429,
     "ast_hash": "b897eb584419cba8e58319ce0b4e238e",
+    "semantic_hash": ""
+  },
+  "backend/check-pos.sql": {
+    "mtime": 1768688633.2034662,
+    "seen": 1798110796.8721654,
+    "ast_hash": "b625dec1d90f37307f5d81dedfecf3d7",
+    "semantic_hash": ""
+  },
+  "backend/check-users.sql": {
+    "mtime": 1768688633.2044747,
+    "seen": 1798110796.8721683,
+    "ast_hash": "a7c8712ab68317c472d97fe181c0aae4",
+    "semantic_hash": ""
+  },
+  "backend/scripts/cleanup-data.sql": {
+    "mtime": 1768688633.2064729,
+    "seen": 1798110796.8721728,
+    "ast_hash": "04f526083e8e4afe541fd094c9d93dcc",
+    "semantic_hash": ""
+  },
+  "backend/scripts/init.sql": {
+    "mtime": 1768688633.2074726,
+    "seen": 1798110796.872174,
+    "ast_hash": "7ac9e7fccb2653ffd07a31dc3352858d",
+    "semantic_hash": ""
+  },
+  "backend/scripts/verify-cleanup.sql": {
+    "mtime": 1768688633.2105477,
+    "seen": 1798110796.872178,
+    "ast_hash": "88085129d1eff43fe49e5adf9a630a06",
+    "semantic_hash": ""
+  },
+  "terraform/backend.tf": {
+    "mtime": 1774031059.5356767,
+    "seen": 1798110796.874149,
+    "ast_hash": "02ae4519cfdd699d78e7a2261a456300",
+    "semantic_hash": ""
+  },
+  "terraform/ec2.tf": {
+    "mtime": 1775131179.9661572,
+    "seen": 1798110796.8741512,
+    "ast_hash": "d044eea66b799d3d2956e129c0d88f52",
+    "semantic_hash": ""
+  },
+  "terraform/ecr.tf": {
+    "mtime": 1794992404.006331,
+    "seen": 1798110796.8741524,
+    "ast_hash": "3ae833f088f1177edc13785767bc2548",
+    "semantic_hash": ""
+  },
+  "terraform/iam.tf": {
+    "mtime": 1794992403.660894,
+    "seen": 1798110796.8741536,
+    "ast_hash": "75f2e83ce22136f89eb14dbfc07a0db8",
+    "semantic_hash": ""
+  },
+  "terraform/main.tf": {
+    "mtime": 1775133622.6712055,
+    "seen": 1798110796.874155,
+    "ast_hash": "74d8962360f611e6b942cb0dcdb1b750",
+    "semantic_hash": ""
+  },
+  "terraform/outputs.tf": {
+    "mtime": 1794992404.2865882,
+    "seen": 1798110796.874156,
+    "ast_hash": "5300035d30a0d9812953dcf12a9d9112",
+    "semantic_hash": ""
+  },
+  "terraform/rds.tf": {
+    "mtime": 1775319538.6341946,
+    "seen": 1798110796.874157,
+    "ast_hash": "eee1d2f5d67b02ed46652d3b105bf4c3",
+    "semantic_hash": ""
+  },
+  "terraform/s3.tf": {
+    "mtime": 1775130362.0288224,
+    "seen": 1798110796.8741581,
+    "ast_hash": "e97b1a1ce8c8ce0d8dcd87b8c812c3fd",
+    "semantic_hash": ""
+  },
+  "terraform/ssm.tf": {
+    "mtime": 1794992418.085768,
+    "seen": 1798110796.8741593,
+    "ast_hash": "a36d087d4c2bf7c3a18b93a973829ba3",
+    "semantic_hash": ""
+  },
+  "terraform/variables.tf": {
+    "mtime": 1794992405.810228,
+    "seen": 1798110796.8741622,
+    "ast_hash": "23ccd49f5c86d490f73b77c041f5b8ef",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

@@ -1,0 +1,8 @@
+---
+description: OpenSpec explore (opsx explore, openspec-explore) — project explore rules from config
+alwaysApply: false
+---
+
+When the user is in OpenSpec **explore** (slash command, skill `openspec-explore`, or equivalent), read `openspec/config.yaml` and follow every entry under `rules.explore` for the whole conversation. Do not copy those rules into the chat.
+
+Also apply project `context` from the same file. Other `rules.*` keys apply only when writing that artifact, not during explore.

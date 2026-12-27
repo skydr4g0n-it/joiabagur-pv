@@ -37,6 +37,17 @@ context: |
 
 # rules: artifact id → list of strings (quote only if a line contains ": " — YAML mapping syntax)
 rules:
+  explore:
+    - When the topic may need new libraries, UI, or shared behavior, search the
+      codebase (and declared stack in context) for existing components, services,
+      hooks, or patterns to reuse; surface reuse candidates so propose/apply do not
+      reinvent the wheel.
+    - Keep explore replies concise by default (focused summaries, one question at a
+      time, diagrams only when they clarify). Expand detail only when the user
+      explicitly asks.
+    - Proactively flag likely conflicts with existing openspec/specs, domain
+      constraints in context, and related features in code; call out edge cases for
+      the new idea and suggest mitigations, spikes, or questions for the user.
   proposal:
     - Before writing any proposal artifact, run an interactive clarification
       pass, asking focused questions about goals, scope, constraints, edge

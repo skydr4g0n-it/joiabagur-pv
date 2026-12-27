@@ -1,46 +1,46 @@
-# Graph Report - joiabagur-pv  (2026-12-22)
+# Graph Report - joiabagur-pv  (2026-12-27)
 
 ## Corpus Check
-- 1620 files · ~1,306,679 words
+- 1620 files · ~1,306,780 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 31 file(s) not represented in the graph (top: (none) 9, .http 7, .map 7)
+- Unclassified: 32 file(s) not represented in the graph (top: (none) 9, .http 7, .map 7)
 
 ## Summary
-- 13411 nodes · 44965 edges · 273 communities (244 shown, 29 thin omitted)
+- 13412 nodes · 44966 edges · 311 communities (275 shown, 36 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 2929 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a42a6f32`
+- Built from commit: `746ce0ba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - IActionResult
-- CancellationToken
+- InputWrapper
 - ApplicationDbContext
-- Fact
-- react-router-dom
+- ComponentDtos.cs
+- layout-18/components/navbar.tsx
 - DropdownMenu
 - react
-- react
+- Button
 - List
 - Guid
 - net10.0
 - HttpClient
-- catalog.tsx
+- products/edit.tsx
 - JoiabagurPV.Domain.Entities
 - net10.0
 - cn
 - net10.0
 - TooltipProvider
-- lucide-react
+- Skeleton
 - ProductComponent
 - Card
 - Input
 - use-mobile.tsx
 - DomainException
-- PointOfSale
+- Fact
 - MigrationBuilder
 - net10.0
 - "node_modules/react-dom/cjs/react-dom-client.development.js"
@@ -49,7 +49,7 @@
 - JoiabagurPV.API/packages.lock.json
 - JoiabagurPV.Tests/packages.lock.json
 - react-router-dom.js
-- Collection
+- Product
 - fluentassertions
 - IUnitOfWork.SaveChangesAsync
 - frontend/package.json
@@ -60,7 +60,7 @@
 - commitMutationEffectsOnFiber
 - JoiabagurPV.Application/packages.lock.json
 - layout-39/components/header-mobile.tsx
-- sales.types.ts
+- TestDataGenerator
 - query
 - Settings
 - ProfileReviewMetricsDto
@@ -95,11 +95,10 @@
 - ReturnDto
 - jpv-ai
 - layout-29/components/sidebar-secondary.tsx
-- ServiceCollectionExtensions.AddInfrastructure
 - FluentValidation
 - Serilog@3.1.1
-- point-of-sale.service.ts
-- Skeleton
+- vitest
+- inventory.service.ts
 - reconcileChildFibersImpl
 - ProductAiProfile
 - @playwright/test
@@ -107,9 +106,9 @@
 - steps
 - AiGatewayOptions
 - Microsoft.IdentityModel.Tokens
-- component-assignment-section.tsx
+- Scripts
 - "node_modules/react/cjs/react.development.js"
-- PointOfSaleCommissionTier
+- layout-1/components/mega-menu.tsx
 - SaleDto
 - sortable.tsx
 - menubar.tsx
@@ -126,8 +125,8 @@
 - Microsoft.Extensions.Http.Diagnostics
 - layout-36/page.tsx
 - stepper.tsx
-- AiCallScope
-- ReturnsControllerTests
+- AiEnrichRequest
+- Theory
 - SalesHistoryFilterRequest
 - kanban.tsx
 - useDataRouterState
@@ -141,8 +140,8 @@
 - ScanningPage
 - PosCommissionCalculator.BuildSaleCommissionMap
 - Microsoft.Extensions.Configuration
-- InventoryMovementReportFilterRequest
-- ImportResult
+- InventoryMovementReportResponse
+- StockImportResult
 - steps
 - dependencies
 - CatalogClassificationServiceCollectionExtensions.AddCatalogClassification
@@ -165,7 +164,7 @@
 - System.IO.Packaging
 - CentralizedStockDto
 - InventoryMovementDto
-- layout-38/components/sidebar-content.tsx
+- layout-33/components/header.tsx
 - ProductCatalogClassification
 - chunk-ANYMWHWL.js
 - UserPointOfSaleDto
@@ -179,7 +178,7 @@
 - synonyms
 - ActionResult
 - QrCodeServiceTests
-- catalog.tsx
+- UploadTrainedModelFormRequest
 - layout-19/components/navbar.tsx
 - CurrentUserResponse
 - ImageRecognitionController
@@ -193,11 +192,10 @@
 - Microsoft.AspNetCore.Authentication.JwtBearer
 - Microsoft.AspNetCore.OpenApi
 - GiftCardAllocation.Allocate
-- CatalogVocabularyTerm
 - SaleComponentPrice.Resolve
 - JoiabagurPV.Tests
 - config.yaml
-- Stream
+- ReturnPhoto
 - BulkAssignmentResult
 - PaginatedTransferSourceResult
 - GiftCardCoverageEntryType
@@ -215,68 +213,105 @@
 - materials-vocabulary.ts
 - inventory-movement-summary.tsx
 - layout-14/components/wrapper.tsx
-- SalesController.CreateBulkSales
+- IssueGiftCardResult
 - ProfileFieldStratumCorrectionDto
 - "node_modules/cookie/dist/index.js"
 - "node_modules/set-cookie-parser/lib/set-cookie.js"
 - vocabularies.yaml
 - test_auth.py
-- RecordCatalogClassificationReviewResponse
+- AiCatalogController
 - Microsoft.IdentityModel.Protocols.OpenIdConnect
 - LoginResponse
 - EligibleSaleDto
 - ProfileReviewSampling.Draw
-- layout-23/components/toolbar.tsx
+- layout-23/components/header-logo.tsx
 - layout-26/components/toolbar.tsx
-- AuthController
-- query
+- HttpPost
+- runClientMiddlewarePipeline
 - JoiabagurPV.Infrastructure/Extensions/ServiceCollectionExtensions.cs
 - layout-39/page.tsx
 - PosCommissionReportService.cs
 - InventoryMovementSummaryRow
 - SaleMovementResult
 - StockValidationResult
-- Product
-- JsonSerializerOptions
+- JoiabagurPV.Application.DTOs.Ai
+- layout-11/components/context.tsx
 - ProductRowData
 - ProductEnrichmentSourceHash.Compute
-- TestBase
+- layout-30/components/header-logo.tsx
 - Moq
 - layout-11/page.tsx
-- layout-27/page.tsx
+- layout-18/page.tsx
 - scrollspy-menu.tsx
 - layout-22/page.tsx
 - MovementType
-- AcceptCatalogClassificationResponse
+- ControllerBase
 - layout-32/page.tsx
 - components/protected-route.tsx
 - getRouteInstrumentationUpdates
 - synonyms
 - synonyms
 - JoiabagurPV.API
+- layout-25/components/context.tsx
+- layout-35/components/header-logo.tsx
+- AiCallScope
 - StockAdjustmentResult
 - BulkSaleLineWarning
 - sliding-number.tsx
 - load_prompt
-- ExceptionHandlingMiddleware
+- RecordCatalogClassificationReviewRequest
 - PaginatedInventoryResult
 - PaginatedInventoryResult
 - Docker.DotNet
 - LayoutProvider
 - layout-38/page.tsx
 - hasActiveChild
+- ImageCompressionServiceTests
+- ExcelColumnConfig
 - PaginatedMovementResult
-- GithubButton
+- S3FileStorageService
+- RecordProfileReviewRequest
+- InventoryMovementReportFilterRequest
 - scrollspy.tsx
 - defaultOnDefaultTransitionIndicator
+- PointsOfSalePage
 - JoiabagurPV.Domain.Enums
 - icons.tsx
+- ExchangeGiftCardRequest
 - findChildren
+- SalesHistoryFilterRequest
 - setup-dev-certificates.sh script
 - validate-docker-setup.sh script
 - deps/package.json
 - user_data.sh
 - jbg-ai
+- "node_modules/scheduler/cjs/scheduler.development.js"
+- ReturnsHistoryFilterRequest
+- AiGatewayOutcome
+- CatalogQueryParameters
+- ReturnsHistoryResponse
+- BulkSaleLineRequest
+- datefield.tsx
+- layout-28/page.tsx
+- GiftCardDtos.cs
+- InventoryMovementReportService.GetReportAsync
+- layout-19/page.tsx
+- layout-27/page.tsx
+- "node_modules/react-dom/cjs/react-dom.development.js"
+- GiftCardByCodeDto
+- ReturnSaleDto
+- ReturnCategory
+- UsersPage
+- GiftCardCoverageLinkDto
+- GiftCardListResponse
+- PaginatedMovementResult
+- CreateReturnResult
+- CatalogVocabularyDomain
+- GiftCardExchangeNewProductRequest
+- ReassignGiftCardResult
+- CreateReturnApiResponse
+- use-slider-input.ts
+- PaymentMethodStatusRequest
 
 ## God Nodes (most connected - your core abstractions)
 1. `"node_modules/react-dom/cjs/react-dom-client.development.js"()` - 710 edges
@@ -291,61 +326,61 @@
 10. `JoiabagurPV.Domain.Entities` - 227 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `UnitOfWork` --references--> `IUnitOfWork`  [EXTRACTED]
-  backend/src/JoiabagurPV.Tests/IntegrationTests/TestDatabaseFixture.cs → backend/src/JoiabagurPV.Domain/Interfaces/Repositories/IUnitOfWork.cs
-- `ProtectedRouteProps` --references--> `UserRole`  [EXTRACTED]
-  frontend/src/components/auth/protected-route.tsx → frontend/src/types/common.types.ts
 - `create_app()` --uses--> `TraceIdMiddleware`  [INFERRED]
   ai-service/src/jbg_ai/api/main.py → ai-service/src/jbg_ai/api/middleware.py
 - `DbContext` --references--> `ApplicationDbContext`  [EXTRACTED]
   backend/src/JoiabagurPV.Tests/IntegrationTests/TestDatabaseFixture.cs → backend/src/JoiabagurPV.Infrastructure/Data/ApplicationDbContext.cs
-- `DateInputProps` --references--> `inputVariants`  [EXTRACTED]
-  frontend/src/components/ui/datefield.tsx → frontend/src/components/ui/input.tsx
+- `UnitOfWork` --references--> `IUnitOfWork`  [EXTRACTED]
+  backend/src/JoiabagurPV.Tests/IntegrationTests/TestDatabaseFixture.cs → backend/src/JoiabagurPV.Domain/Interfaces/Repositories/IUnitOfWork.cs
+- `build_settings()` --uses--> `Settings`  [INFERRED]
+  ai-service/tests/support/settings.py → ai-service/src/jbg_ai/config/settings.py
+- `get_catalog_principal()` --uses--> `ServicePrincipal`  [INFERRED]
+  ai-service/src/jbg_ai/api/deps.py → ai-service/src/jbg_ai/api/auth.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (273 total, 29 thin omitted)
+## Communities (311 total, 36 thin omitted)
 
 ### Community 0 - "IActionResult"
-Cohesion: 0.04
-Nodes (26): CatalogClassificationController, ComponentInventoryController, ComponentTemplatesController, HealthController, InventoryController, PaymentMethodsController, PaymentMethodStatusRequest, IsActive (+18 more)
+Cohesion: 0.07
+Nodes (7): InventoryController, PaymentMethodsController, ChangeStatusRequest, IsActive, PointOfSalesController, ProductsController, UsersController
 
-### Community 1 - "CancellationToken"
+### Community 1 - "InputWrapper"
 Cohesion: 0.04
-Nodes (65): CatalogClassificationQueueDto, Items, Page, PageSize, TotalCount, AdjustComponentInventoryRequest, Lines, PointOfSaleId (+57 more)
+Nodes (52): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderSearch(), Wrapper() (+44 more)
 
 ### Community 2 - "ApplicationDbContext"
 Cohesion: 0.02
-Nodes (82): AcceptCatalogClassificationRequest, ArosIds, ChainIds, MaterialIds, ProductId, StoneIds, ThreadIds, IssueGiftCardRequest (+74 more)
+Nodes (98): IssueGiftCardRequest, ExpiryDate, HolderName, NominalAmount, PaymentMethodId, PointOfSaleId, ReassignGiftCardRequest, ToPointOfSaleId (+90 more)
 
-### Community 3 - "Fact"
-Cohesion: 0.02
-Nodes (90): AssignProductRequest, PointOfSaleId, ProductId, BatchStockAdjustmentLineRequest, ProductId, QuantityChange, BatchStockAdjustmentLineResult, ProductId (+82 more)
+### Community 3 - "ComponentDtos.cs"
+Cohesion: 0.03
+Nodes (55): ProductComponentsController, ApplyTemplateRequest, TemplateId, ApplyTemplateResultDto, AddedComponents, Assignments, SkippedComponents, ComponentAssignmentDto (+47 more)
 
-### Community 4 - "react-router-dom"
-Cohesion: 0.02
-Nodes (148): ToolbarBreadcrumbs(), ToolbarHeading(), ToolbarHeadingProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout() (+140 more)
+### Community 4 - "layout-18/components/navbar.tsx"
+Cohesion: 0.10
+Nodes (25): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderMenu(), Navbar() (+17 more)
 
 ### Community 5 - "DropdownMenu"
 Cohesion: 0.04
-Nodes (194): SidebarFooter(), ToolbarMenu(), HeaderMenuMobile(), HeaderToolbar(), HeaderToolbar(), Toolbar(), ToolbarActions(), ToolbarDescription() (+186 more)
+Nodes (188): ToolbarMenu(), HeaderMenuMobile(), HeaderToolbar(), HeaderToolbar(), Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading() (+180 more)
 
 ### Community 6 - "react"
 Cohesion: 0.03
-Nodes (197): SidebarMenuPrimary(), buildMenu(), buildMenuItemChild(), buildMenuItemChildren(), buildMenuItemRoot(), SidebarMenu(), LayoutContext, LayoutProviderProps (+189 more)
+Nodes (193): SidebarMenuPrimary(), buildMenu(), buildMenuItemChild(), buildMenuItemChildren(), buildMenuItemRoot(), SidebarMenu(), SidebarCommunities(), SidebarFeeds() (+185 more)
 
-### Community 7 - "react"
-Cohesion: 0.03
-Nodes (150): Header(), HeaderLogo(), HeaderLogo(), SidebarSecondaryMobile(), HeaderLogo(), Team, HeaderBrand(), LayoutContext (+142 more)
+### Community 7 - "Button"
+Cohesion: 0.05
+Nodes (126): Footer(), Header(), Main(), SidebarFooter(), SidebarHeader(), items, SidebarMenuSecondary(), SidebarMenu() (+118 more)
 
 ### Community 8 - "List"
-Cohesion: 0.03
-Nodes (58): UnassignProductRequest, PointOfSaleId, ProductId, StockTransferLineRequest, ProductId, Quantity, StockTransferRequest, DestinationPointOfSaleId (+50 more)
+Cohesion: 0.02
+Nodes (87): AssignmentResult, ErrorMessage, Inventory, Success, WasReactivated, AssignProductRequest, PointOfSaleId, ProductId (+79 more)
 
 ### Community 9 - "Guid"
 Cohesion: 0.01
-Nodes (152): CommissionTimelineEvent, ExchangeGiftCardResult, CashDue, ErrorMessage, NewSaleIds, ReturnIds, Success, CreateReturnRequest (+144 more)
+Nodes (164): CommissionTimelineEvent, AcceptCatalogClassificationResponse, AssignmentsAdded, AssignmentsRemoved, JewelryPieceTypeId, ProductId, CatalogClassificationQueueDto, Items (+156 more)
 
 ### Community 10 - "net10.0"
 Cohesion: 0.01
@@ -353,15 +388,15 @@ Nodes (234): Microsoft.Extensions.Diagnostics.Abstractions@10.0.10, contentHash,
 
 ### Community 11 - "HttpClient"
 Cohesion: 0.02
-Nodes (28): LoginRequest, Password, Username, IAiGatewayClient, IService, UnitOfWork, AiCatalogControllerTests, RaceWinningGateway (+20 more)
+Nodes (36): LoginRequest, Password, Username, AcceptCatalogClassificationRequest, ArosIds, ChainIds, MaterialIds, ProductId (+28 more)
 
-### Community 12 - "catalog.tsx"
-Cohesion: 0.02
-Nodes (122): LocationDisplay(), mockUseAuth, renderHeader(), LocationDisplay(), mockUseAuth, mockUseIsMobile, renderMenu(), useCopyToClipboard() (+114 more)
+### Community 12 - "products/edit.tsx"
+Cohesion: 0.03
+Nodes (90): Progress(), useDebouncedCallback(), aiProfileReviewBadgeLabel(), aiProfileReviewBadgeVariant(), LABELS, catalogClassificationBadgeLabel(), catalogClassificationBadgeVariant(), LABELS (+82 more)
 
 ### Community 13 - "JoiabagurPV.Domain.Entities"
 Cohesion: 0.04
-Nodes (12): CatalogClassificationReviewTagBuilder, CatalogClosedVocabularyGuard, PaginationConstants, VatConstants, JoiabagurPV.Domain.Entities, JoiabagurPV.Application.GiftCards, JoiabagurPV.Domain.Interfaces.Repositories, JoiabagurPV.Domain.GiftCards (+4 more)
+Nodes (13): CatalogClosedVocabularyGuard, PaginationConstants, VatConstants, JoiabagurPV.Domain.Entities, JoiabagurPV.Application.GiftCards, JoiabagurPV.Domain.Interfaces.Repositories, JoiabagurPV.Domain.GiftCards, JoiabagurPV.Domain.Interfaces.Services (+5 more)
 
 ### Community 14 - "net10.0"
 Cohesion: 0.01
@@ -369,47 +404,47 @@ Nodes (204): Polly.Core, contentHash, requested, resolved, type, contentHash, re
 
 ### Community 15 - "cn"
 Cohesion: 0.02
-Nodes (140): ContentLoader(), Rating(), RatingProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout() (+132 more)
+Nodes (139): ContentLoader(), Rating(), RatingProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout() (+131 more)
 
 ### Community 16 - "net10.0"
 Cohesion: 0.01
 Nodes (188): contentHash, resolved, type, contentHash, resolved, type, contentHash, resolved (+180 more)
 
 ### Community 17 - "TooltipProvider"
-Cohesion: 0.03
-Nodes (118): ContentHeader(), Header(), HeaderHelp(), HeaderNew(), HeaderUpgrade(), LayoutContext, LayoutProviderProps, LayoutState (+110 more)
+Cohesion: 0.02
+Nodes (135): Header(), HeaderHelp(), HeaderNew(), HeaderUpgrade(), LayoutContext, LayoutProviderProps, LayoutState, useLayout() (+127 more)
 
-### Community 18 - "lucide-react"
+### Community 18 - "Skeleton"
 Cohesion: 0.03
-Nodes (87): VocabularyField(), SidebarSearch(), Sidebar(), HeaderSearch(), LayoutContext, LayoutProviderProps, LayoutState, useLayout() (+79 more)
+Nodes (95): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay() (+87 more)
 
 ### Community 19 - "ProductComponent"
-Cohesion: 0.02
-Nodes (115): ApplyTemplateRequest, TemplateId, ApplyTemplateResultDto, AddedComponents, Assignments, SkippedComponents, ComponentAssignmentDto, ComponentDescription (+107 more)
+Cohesion: 0.03
+Nodes (64): ComponentResponseDto, CostPrice, CreatedAt, Description, Id, IsActive, Kind, SalePrice (+56 more)
 
 ### Community 20 - "Card"
 Cohesion: 0.05
-Nodes (110): ShareProfileUsers(), SidebarPrimary(), Card(), CardContent(), cardContentVariants, CardContext, CardContextType, CardDescription() (+102 more)
+Nodes (113): ShareProfileUsers(), SidebarPrimary(), Card(), CardContent(), cardContentVariants, CardContext, CardContextType, CardDescription() (+105 more)
 
 ### Community 21 - "Input"
-Cohesion: 0.04
-Nodes (94): AccountDeactivatedDialog(), GiveAwardDialog(), ReportUserDialog(), buildButton(), buildNotice(), ShareProfileDialog(), ShareProfileSettings(), ShareProfileViaEmail() (+86 more)
+Cohesion: 0.05
+Nodes (101): AccountDeactivatedDialog(), GiveAwardDialog(), ReportUserDialog(), buildButton(), buildNotice(), ShareProfileDialog(), ShareProfileSettings(), ShareProfileViaEmail() (+93 more)
 
 ### Community 22 - "use-mobile.tsx"
-Cohesion: 0.03
-Nodes (108): Footer(), Main(), SidebarHeader(), items, SidebarMenuSecondary(), SidebarMenu(), Sidebar(), Toolbar() (+100 more)
+Cohesion: 0.02
+Nodes (152): Toolbar(), ToolbarActions(), ToolbarBreadcrumbs(), ToolbarHeading(), ToolbarHeadingProps, Layout10(), Breadcrumb(), LayoutContext (+144 more)
 
 ### Community 23 - "DomainException"
 Cohesion: 0.02
-Nodes (78): ChangePasswordRequest, NewPassword, CreateUserRequest, Email, FirstName, LastName, Password, Role (+70 more)
+Nodes (61): ChangePasswordRequest, NewPassword, CreateUserRequest, Email, FirstName, LastName, Password, Role (+53 more)
 
-### Community 24 - "PointOfSale"
-Cohesion: 0.03
-Nodes (57): CreatePaymentMethodRequest, Code, Description, Name, PaymentMethodDto, Code, CreatedAt, Description (+49 more)
+### Community 24 - "Fact"
+Cohesion: 0.01
+Nodes (112): CreatePaymentMethodRequest, Code, Description, Name, PaymentMethodDto, Code, CreatedAt, Description (+104 more)
 
 ### Community 25 - "MigrationBuilder"
-Cohesion: 0.06
-Nodes (25): InitialCreate, AddPointOfSale, AddPaymentMethods, AddProductManagement, AddInventoryManagement, AddSalesAndSalePhotos, AddImageRecognitionEntities, AddReturnsManagement (+17 more)
+Cohesion: 0.05
+Nodes (26): InitialCreate, AddPointOfSale, AddPaymentMethods, AddProductManagement, AddInventoryManagement, AddSalesAndSalePhotos, AddImageRecognitionEntities, AddReturnsManagement (+18 more)
 
 ### Community 26 - "net10.0"
 Cohesion: 0.01
@@ -421,11 +456,11 @@ Nodes (111): "node_modules/react-dom/cjs/react-dom-client.development.js"(), act
 
 ### Community 28 - "ImageRecognitionService"
 Cohesion: 0.02
-Nodes (43): SaveEmbeddingRequest, PhotoId, ProductId, Sku, Vector, ImageRecognitionService, ModelTrainingBackgroundService, ModelMetadata (+35 more)
+Nodes (58): EmbeddingDto, PhotoId, ProductId, Sku, Vector, EmbeddingsIndexResponse, Count, Embeddings (+50 more)
 
 ### Community 29 - "JoiabagurPV.Infrastructure.Data.Configurations"
-Cohesion: 0.03
-Nodes (54): ComponentTemplateItem, Component, ComponentId, Quantity, Template, TemplateId, JewelryPieceTypeSynonym, PieceType (+46 more)
+Cohesion: 0.02
+Nodes (73): CatalogVocabularySynonym, SynonymText, Term, TermId, CatalogVocabularyTerm, CanonicalCode, DisplayLabel, Domain (+65 more)
 
 ### Community 30 - "JoiabagurPV.API/packages.lock.json"
 Cohesion: 0.03
@@ -436,32 +471,32 @@ Cohesion: 0.02
 Nodes (119): contentHash, dependencies, resolved, type, contentHash, dependencies, resolved, type (+111 more)
 
 ### Community 32 - "react-router-dom.js"
-Cohesion: 0.02
-Nodes (129): addToFifoQueue(), BoundaryShell(), bubbleMiddlewareErrors(), compareIndexes(), composeEventHandlers(), computeScore(), createCookieSessionStorage(), createDeferred2() (+121 more)
+Cohesion: 0.03
+Nodes (86): addToFifoQueue(), compareIndexes(), composeEventHandlers(), computeScore(), createCookieSessionStorage(), createHydratedRouter(), createLineSplittingTransform(), createMemorySessionStorage() (+78 more)
 
-### Community 33 - "Collection"
-Cohesion: 0.09
-Nodes (10): ExcelImportService, AllowedExtensions, MaxFileSizeBytes, Collection, Description, Name, Products, ICollectionRepository (+2 more)
+### Community 33 - "Product"
+Cohesion: 0.03
+Nodes (50): ImportError, Field, Message, RowNumber, Value, CollectionDto, CreatedAt, Description (+42 more)
 
 ### Community 34 - "fluentassertions"
 Cohesion: 0.09
-Nodes (15): GiftCardConstants, IntegrationTestCollection, RepositoryTestCollection, AiGatewayClientTestBodies, IntegrationTestAuth, JoiabagurPV.Tests.UnitTests.Domain, JoiabagurPV.Domain.Constants, JoiabagurPV.Infrastructure.Data (+7 more)
+Nodes (18): GiftCardConstants, IntegrationTestCollection, RepositoryTestCollection, AiGatewayClientTestBodies, IntegrationTestAuth, TestBase, BaseEntityTests, TestEntity (+10 more)
 
 ### Community 35 - "IUnitOfWork.SaveChangesAsync"
 Cohesion: 0.02
-Nodes (49): ProductPhotoDto, CreatedAt, DisplayOrder, FileName, Id, IsPrimary, ProductId, UpdatedAt (+41 more)
+Nodes (103): PriceSyncPreviewDto, Items, AdjustComponentInventoryRequest, Lines, PointOfSaleId, Reason, AssignComponentInventoryRequest, ComponentId (+95 more)
 
 ### Community 36 - "frontend/package.json"
 Cohesion: 0.03
-Nodes (98): dependencies, axios@^1.22.0, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.1.0, @dnd-kit/modifiers@^9.0.0, @headless-tree/core@^1.0.0 (+90 more)
+Nodes (100): dependencies, axios@^1.22.0, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.1.0, @dnd-kit/modifiers@^9.0.0, @ericblade/quagga2@^1.12.1 (+92 more)
 
 ### Community 37 - "JoiabagurPV.Application.Interfaces"
 Cohesion: 0.02
-Nodes (50): CatalogAiServiceCollectionExtensions, IProductAiProfileService, IProfileReviewPolicy, ProfileFields, ProfileFieldSources, DisabledProductAiProfileService, AssignProductRequestValidator, BulkAssignProductsRequestValidator (+42 more)
+Nodes (43): AssignProductRequestValidator, BulkAssignProductsRequestValidator, UnassignProductRequestValidator, AcceptCatalogClassificationRequestValidator, CatalogClassificationQueueRequestValidator, RestoreRejectedCatalogClassificationRequestValidator, ChangePasswordRequestValidator, CreateBulkSalesRequestValidator (+35 more)
 
 ### Community 38 - "JoiabagurPV.Application.DTOs.Returns"
-Cohesion: 0.18
-Nodes (5): SaleAssociationRequest, Quantity, SaleId, CreateReturnRequestValidator, JoiabagurPV.Application.DTOs.Returns
+Cohesion: 0.29
+Nodes (4): SaleAssociationRequest, Quantity, SaleId, JoiabagurPV.Application.DTOs.Returns
 
 ### Community 39 - "dependencies"
 Cohesion: 0.03
@@ -481,15 +516,15 @@ Nodes (79): Microsoft.Extensions.AmbientMetadata.Application@10.8.0, Microsoft.E
 
 ### Community 43 - "layout-39/components/header-mobile.tsx"
 Cohesion: 0.14
-Nodes (19): Aside(), AsideProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), HeaderMobile() (+11 more)
+Nodes (17): Aside(), AsideProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), SidebarContent() (+9 more)
 
-### Community 44 - "sales.types.ts"
-Cohesion: 0.12
-Nodes (20): BulkSaleLineRequest, BulkSaleLineWarning, ClassLabelsResponse, CreateBulkSalesRequest, CreateBulkSalesResponse, CreateSaleRequest, CreateSaleResponse, EmbeddingDto (+12 more)
+### Community 44 - "TestDataGenerator"
+Cohesion: 0.05
+Nodes (10): ProductPhoto, DisplayOrder, FileName, IsPrimary, Product, ProductId, IProductPhotoRepository, ProductPhotoRepository (+2 more)
 
 ### Community 45 - "query"
-Cohesion: 0.07
-Nodes (49): createEntryRouteModules(), createRoutes(), createStaticHandlerDataRoutes(), derive(), encode(), encodeViaTurboStream(), errorResponseToJson(), generateSingleFetchRedirectResponse() (+41 more)
+Cohesion: 0.05
+Nodes (75): Await(), callRouteHandler(), convertDataStrategyResultToDataResult(), createEntryRouteModules(), createRoutes(), createStaticHandler(), callDataStrategy(), loadRouteData() (+67 more)
 
 ### Community 46 - "Settings"
 Cohesion: 0.05
@@ -504,8 +539,8 @@ Cohesion: 0.05
 Nodes (71): attemptEarlyBailoutIfNoScheduledUpdate(), attemptHydrationAtCurrentPriority(), bailoutOffscreenComponent(), buildHydrationDiffNode(), canHydrateHydrationBoundary(), canHydrateInstance(), canHydrateTextInstance(), createFiberFromDehydratedFragment() (+63 more)
 
 ### Community 49 - "createRouter"
-Cohesion: 0.09
-Nodes (67): callLoaderOrAction(), createClientSideRequest(), createDeferred(), createRouter(), abortFetcher(), abortStaleFetchLoads(), callDataStrategy(), callLoadersAndMaybeResolveData() (+59 more)
+Cohesion: 0.08
+Nodes (69): callLoaderOrAction(), createClientSideRequest(), createDeferred(), createRouter(), abortFetcher(), abortStaleFetchLoads(), callDataStrategy(), callLoadersAndMaybeResolveData() (+61 more)
 
 ### Community 50 - "EnrichmentExtraction"
 Cohesion: 0.06
@@ -513,7 +548,7 @@ Nodes (26): ServicePrincipal, EnrichProductInput, EnrichParseError, _backoff_sec
 
 ### Community 51 - "profile-review.tsx"
 Cohesion: 0.06
-Nodes (48): ItemStopwatch, useItemStopwatch(), isTextEntry(), REVIEW_SHORTCUTS, ReviewKeyboardHandlers, useReviewKeyboard(), read(), useVocabularyGaps() (+40 more)
+Nodes (49): VocabularyField(), ItemStopwatch, useItemStopwatch(), isTextEntry(), REVIEW_SHORTCUTS, ReviewKeyboardHandlers, useReviewKeyboard(), read() (+41 more)
 
 ### Community 52 - "setInitialProperties"
 Cohesion: 0.06
@@ -525,11 +560,11 @@ Nodes (32): _blob(), has_span(), list_confidence(), scalar_confidence(), _accept
 
 ### Community 54 - "ProfileReviewService"
 Cohesion: 0.07
-Nodes (24): ProfileFieldDirectionDto, RecordProfileReviewResponse, CorrectedFields, Directions, ProductId, ReviewDurationMs, ReviewStatus, Stratum (+16 more)
+Nodes (18): AiGatewaySerialization, ProfileFieldDirectionDto, CorrectionDirection, Addition, Confirmation, Removal, Substitution, FieldCorrection (+10 more)
 
 ### Community 55 - "sales/new.tsx"
-Cohesion: 0.04
-Nodes (85): App(), EmptyButComputed(), ListState, ThreeStateList(), ThreeStateListProps, Unavailable(), onSubmit(), handleCreate() (+77 more)
+Cohesion: 0.03
+Nodes (102): App(), EmptyButComputed(), ListState, ThreeStateList(), ThreeStateListProps, Unavailable(), onSubmit(), handleCreate() (+94 more)
 
 ### Community 56 - "scheduleUpdateOnFiber"
 Cohesion: 0.06
@@ -540,8 +575,8 @@ Cohesion: 0.05
 Nodes (59): accumulateEnterLeaveListenersForEvent(), accumulateOrCreateContinuousQueuedReplayableEvent(), accumulateTwoPhaseListeners(), acquireSingletonInstance(), assertIsMounted(), attemptContinuousHydration(), attemptExplicitHydrationTarget(), attemptReplayContinuousQueuedEvent() (+51 more)
 
 ### Community 58 - "invariant"
-Cohesion: 0.06
-Nodes (60): compilePath(), convertRouteMatchToUiMatch(), initialize(), shouldBlockNavigation(), createRoutesFromChildren(), createSearchParams(), DataRoutes(), decodePath() (+52 more)
+Cohesion: 0.07
+Nodes (58): convertRouteMatchToUiMatch(), initialize(), shouldBlockNavigation(), createRoutesFromChildren(), createSearchParams(), DataRoutes(), decodePath(), generatePath() (+50 more)
 
 ### Community 59 - "app-routing-setup.tsx"
 Cohesion: 0.07
@@ -553,7 +588,7 @@ Nodes (38): ToolbarBreadcrumbs(), ToolbarHeadingProps, ToolbarPageTitle(), Toolb
 
 ### Community 61 - "createPath"
 Cohesion: 0.05
-Nodes (58): BrowserRouter(), convertFormDataToSearchParams(), convertRoutesToDataRoutes(), convertSearchParamsToFormData(), createBrowserHistory(), createBrowserHref(), createBrowserLocation(), createBrowserRouter() (+50 more)
+Nodes (56): BrowserRouter(), convertFormDataToSearchParams(), convertRoutesToDataRoutes(), convertSearchParamsToFormData(), createBrowserHistory(), createBrowserHref(), createBrowserLocation(), createBrowserRouter() (+48 more)
 
 ### Community 62 - "beginWork"
 Cohesion: 0.08
@@ -568,12 +603,12 @@ Cohesion: 0.04
 Nodes (55): Microsoft.Extensions.Caching.Abstractions@10.0.0, Microsoft.Extensions.DependencyInjection@10.0.10, contentHash, dependencies, requested, resolved, type, contentHash (+47 more)
 
 ### Community 65 - "TabsList"
-Cohesion: 0.11
-Nodes (36): ToolbarMenu(), Toolbar(), ToolbarActions(), ToolbarHeading(), ToolbarPageTitle(), ToolbarWrapper(), HeaderMenu(), useLayout() (+28 more)
+Cohesion: 0.10
+Nodes (36): ToolbarMenu(), Toolbar(), ToolbarActions(), ToolbarHeading(), ToolbarPageTitle(), ToolbarWrapper(), HeaderMenu(), Navbar() (+28 more)
 
 ### Community 66 - "AiProposedProfile"
-Cohesion: 0.07
-Nodes (29): AiProposedProfile, ColorTags, Description, FamilyId, Materials, OccasionTags, PieceType, ProductId (+21 more)
+Cohesion: 0.06
+Nodes (33): AiProposedProfile, ColorTags, Description, FamilyId, Materials, OccasionTags, PieceType, ProductId (+25 more)
 
 ### Community 67 - "schemas/enrich.py"
 Cohesion: 0.09
@@ -584,8 +619,8 @@ Cohesion: 0.07
 Nodes (51): cancelCallback(), checkIfRootIsPrerendering(), clearContainerSparingly(), commitBeforeMutationEffects(), commitDoubleInvokeEffectsInDEV(), commitRoot(), computeExpirationTime(), constructSelectEvent() (+43 more)
 
 ### Community 69 - "ModelMetadata"
-Cohesion: 0.08
-Nodes (27): CatalogMetricsDto, NewProductsPercentage, NewProductsSinceTraining, ProductsWithoutPhotos, ProductsWithPhotos, TotalProducts, ModelHealthDto, AlertLevel (+19 more)
+Cohesion: 0.09
+Nodes (25): CatalogMetricsDto, NewProductsPercentage, NewProductsSinceTraining, ProductsWithoutPhotos, ProductsWithPhotos, TotalProducts, ModelHealthDto, AlertLevel (+17 more)
 
 ### Community 70 - "Microsoft.Extensions.Primitives@9.0.0"
 Cohesion: 0.05
@@ -604,16 +639,16 @@ Cohesion: 0.08
 Nodes (4): main(), main(), update_job_progress(), ModelTrainer
 
 ### Community 74 - "FakeHttpMessageHandler"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (9): AiGatewayTestHost, StubTraceContextAccessor, CurrentTraceId, FakeHttpMessageHandler, LastRequest, RequestBodies, RequestCount, Requests (+1 more)
 
 ### Community 75 - "AiGatewayClient.EnrichAsync"
-Cohesion: 0.08
-Nodes (15): AiGatewayOutcome, CircuitOpen, NotImplemented, Rejected, ServerError, Timeout, Transport, Unauthorized (+7 more)
+Cohesion: 0.07
+Nodes (12): ExceptionHandlingMiddleware, AiGatewayConfigurationException, AiGatewayException, AiNotImplementedException, AiRequestRejectedException, StatusCode, AiUnavailableException, AiGatewayAttemptTracker (+4 more)
 
 ### Community 76 - "ReturnDto"
-Cohesion: 0.05
-Nodes (38): CreateReturnResult, ErrorMessage, NewStockQuantity, Return, Success, ReturnDto, AssociatedSales, Category (+30 more)
+Cohesion: 0.11
+Nodes (18): ReturnDto, AssociatedSales, Category, CategoryName, CreatedAt, HasPhoto, Id, PointOfSaleId (+10 more)
 
 ### Community 77 - "jpv-ai"
 Cohesion: 0.05
@@ -621,7 +656,7 @@ Nodes (39): context, dockerfile, APP_ENV, JWT_SECRET, PGADMIN_DEFAULT_EMAIL, PGA
 
 ### Community 78 - "layout-29/components/sidebar-secondary.tsx"
 Cohesion: 0.10
-Nodes (33): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), Navbar(), SidebarContent() (+25 more)
+Nodes (31): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Navbar(), SidebarContent(), SidebarHeader() (+23 more)
 
 ### Community 80 - "FluentValidation"
 Cohesion: 0.05
@@ -631,29 +666,29 @@ Nodes (39): FluentValidation@11.11.0, FluentValidation.DependencyInjectionExtens
 Cohesion: 0.05
 Nodes (39): Serilog@3.1.1, Serilog.Extensions.Logging@8.0.0, Serilog.Extensions.Hosting, Serilog.Extensions.Logging, Serilog.Formatting.Compact, Serilog.Settings.Configuration, Serilog.Sinks.Console, Serilog.Sinks.Debug (+31 more)
 
-### Community 82 - "point-of-sale.service.ts"
-Cohesion: 0.05
-Nodes (21): PaymentMethodFormDialogProps, TierRow, columnHelper, getDefaultDateRange(), ENDPOINTS, salesReportService, CommissionTier, CommissionTierInput (+13 more)
+### Community 82 - "vitest"
+Cohesion: 0.03
+Nodes (68): LocationDisplay(), mockUseAuth, renderHeader(), LocationDisplay(), mockUseAuth, mockUseIsMobile, renderMenu(), mockLogin (+60 more)
 
-### Community 83 - "Skeleton"
-Cohesion: 0.05
-Nodes (72): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay() (+64 more)
+### Community 83 - "inventory.service.ts"
+Cohesion: 0.08
+Nodes (35): MOVEMENT_TYPE_LABELS, INVENTORY_ENDPOINTS, AssignmentError, AssignmentResult, AssignProductRequest, BatchStockAdjustmentLineRequest, BatchStockAdjustmentLineResult, BatchStockAdjustmentRequest (+27 more)
 
 ### Community 84 - "reconcileChildFibersImpl"
 Cohesion: 0.17
 Nodes (38): coerceRef(), createChildReconciler(), createChild(), deleteChild(), deleteRemainingChildren(), mapRemainingChildren(), placeChild(), placeSingleChild() (+30 more)
 
 ### Community 85 - "ProductAiProfile"
-Cohesion: 0.06
-Nodes (30): ProductAiProfileService, ProposalBatch, ProductAiProfile, AiConfidence, ColorTagsJson, FieldConfidenceJson, FieldSourceJson, GeneratedByModel (+22 more)
+Cohesion: 0.08
+Nodes (23): ProductAiProfileService, ProposalBatch, ProductAiProfile, AiConfidence, ColorTagsJson, FieldConfidenceJson, FieldSourceJson, GeneratedByModel (+15 more)
 
 ### Community 86 - "@playwright/test"
 Cohesion: 0.06
 Nodes (7): mockPos, mockPos, mockPaymentMethods, mockPointsOfSale, mockUsers, @playwright/test@^1.57.0, @playwright/test
 
 ### Community 87 - "auth-provider.tsx"
-Cohesion: 0.07
-Nodes (38): UserAssignmentsDialogProps, UserFormDialogProps, AuthContext, AuthProviderProps, AUTH_ENDPOINTS, authService, tokenStorage, USER_ENDPOINTS (+30 more)
+Cohesion: 0.04
+Nodes (54): PaymentMethodFormDialogProps, columnHelper, getDefaultDateRange(), UserAssignmentsDialogProps, UserFormDialogProps, AuthContext, AuthProviderProps, AUTH_ENDPOINTS (+46 more)
 
 ### Community 88 - "steps"
 Cohesion: 0.06
@@ -667,17 +702,17 @@ Nodes (18): AiGatewayOptions, AgentTimeoutMs, AssistTimeoutMs, BaseUrl, BreakerB
 Cohesion: 0.06
 Nodes (34): Microsoft.IdentityModel.Tokens@8.3.1, Microsoft.IdentityModel.Tokens, contentHash, dependencies, resolved, type, contentHash, dependencies (+26 more)
 
-### Community 91 - "component-assignment-section.tsx"
-Cohesion: 0.06
-Nodes (41): findingKindForPiece(), ComponentInventoryPage(), adjust(), assign(), loadRows(), unassign(), FINDING_KINDS, pos (+33 more)
+### Community 91 - "Scripts"
+Cohesion: 0.08
+Nodes (40): BoundaryShell(), bubbleMiddlewareErrors(), createDeferred2(), createRequestInit(), data(), dedupe(), dedupeHrefs(), dedupeLinkDescriptors() (+32 more)
 
 ### Community 92 - ""node_modules/react/cjs/react.development.js""
 Cohesion: 0.09
 Nodes (22): "node_modules/react/cjs/react.development.js"(), aggregateErrors(), checkKeyStringCoercion(), cloneAndReplaceKey(), defineKeyPropWarningGetter(), elementRefGetterWithDeprecationWarning(), enqueueTask(), escape() (+14 more)
 
-### Community 93 - "PointOfSaleCommissionTier"
-Cohesion: 0.10
-Nodes (21): CommissionTierDto, CommissionPercent, Id, MaxAmountInclusive, MinAmountInclusive, CommissionTierInputDto, CommissionPercent, MaxAmountInclusive (+13 more)
+### Community 93 - "layout-1/components/mega-menu.tsx"
+Cohesion: 0.23
+Nodes (25): MegaMenu(), MegaMenuFooter(), MegaMenuSubDefault(), buildItems(), MegaMenuSubHighlighted(), buildItems(), MegaMenuSubAccount(), MegaMenuSubAuth() (+17 more)
 
 ### Community 94 - "SaleDto"
 Cohesion: 0.05
@@ -685,11 +720,11 @@ Nodes (39): CreateSaleResult, ErrorMessage, IsLowStock, RemainingStock, Sale, Su
 
 ### Community 95 - "sortable.tsx"
 Cohesion: 0.06
-Nodes (31): @dnd-kit/sortable@^10.0.0, ColumnContext, dropAnimationConfig, ItemContext, Kanban(), KanbanBoard(), KanbanBoardProps, KanbanColumn() (+23 more)
+Nodes (31): @dnd-kit/core@^6.3.1, ColumnContext, dropAnimationConfig, ItemContext, Kanban(), KanbanBoard(), KanbanBoardProps, KanbanColumn() (+23 more)
 
 ### Community 96 - "menubar.tsx"
-Cohesion: 0.14
-Nodes (27): NavbarMenu(), buildMenu(), buildSubMenu(), NavbarLinks(), NavbarMenu(), buildMenu(), buildSubMenu(), Navbar() (+19 more)
+Cohesion: 0.16
+Nodes (24): NavbarMenu(), buildMenu(), buildSubMenu(), NavbarLinks(), NavbarMenu(), buildMenu(), buildSubMenu(), Navbar() (+16 more)
 
 ### Community 97 - "with"
 Cohesion: 0.07
@@ -700,12 +735,12 @@ Cohesion: 0.15
 Nodes (9): ProfileReviewOptions, MinimumFieldConfidence, QuotaPerStratum, SamplingSeed, TagAutoApproveThreshold, AiGatewayRegistrationTests, FixedTraceContextAccessor, CurrentTraceId (+1 more)
 
 ### Community 99 - "RecordProfileReviewRequest"
-Cohesion: 0.03
-Nodes (76): AiCatalogController, BulkApproveProfilesRequest, Fields, ProductIds, Stratum, BulkApproveProfilesResponse, Approved, Field (+68 more)
+Cohesion: 0.04
+Nodes (57): BulkApproveProfilesResponse, Approved, Field, Stratum, ProfileReviewFieldDto, AlreadyCorrected, Confidence, Field (+49 more)
 
 ### Community 100 - "PointOfSale"
-Cohesion: 0.10
-Nodes (16): PointOfSale, Address, AllowAdminSale, AllowComponentSelection, AllowManualPriceEdit, Code, CommissionTiers, Email (+8 more)
+Cohesion: 0.05
+Nodes (31): CreateReturnRequest, Category, PhotoBase64, PhotoFileName, PointOfSaleId, ProductId, Quantity, Reason (+23 more)
 
 ### Community 101 - "completeWork"
 Cohesion: 0.11
@@ -716,16 +751,16 @@ Cohesion: 0.06
 Nodes (30): build, container_name, depends_on, environment, networks, ports, restart, context (+22 more)
 
 ### Community 103 - "EnrichBatchRequest"
-Cohesion: 0.21
+Cohesion: 0.22
 Nodes (10): EnrichBatchProfileResult, EnrichBatchRequest, Force, ProductIds, ReviewMode, EnrichBatchResponse, ProfileReviewMode, AutoBulk (+2 more)
 
 ### Community 104 - "CatalogClassificationQueueItemDto"
-Cohesion: 0.05
-Nodes (38): CatalogClassificationComponentTagDto, Description, Id, Origin, CatalogClassificationQueueItemDto, ArosTags, ChainTags, Description (+30 more)
+Cohesion: 0.08
+Nodes (26): CatalogClassificationComponentTagDto, Description, Id, Origin, CatalogClassificationQueueItemDto, ArosTags, ChainTags, Description (+18 more)
 
 ### Community 105 - "GiftCardDetailDto"
-Cohesion: 0.03
-Nodes (66): GiftCardsController, ExchangeGiftCardRequest, NewProducts, PaymentMethodId, PointOfSaleId, Reason, ReturnCategory, ReturnLines (+58 more)
+Cohesion: 0.12
+Nodes (16): GiftCardDetailDto, AccountedRemainder, Code, ExpiryDate, HolderName, Id, IssuanceSaleDate, IssuanceSaleId (+8 more)
 
 ### Community 106 - "data-grid-table.tsx"
 Cohesion: 0.26
@@ -736,48 +771,40 @@ Cohesion: 0.07
 Nodes (30): Microsoft.Extensions.Http.Diagnostics@10.8.0, Microsoft.Extensions.Resilience@10.8.0, Microsoft.Extensions.Http.Diagnostics, Microsoft.Extensions.Resilience, contentHash, dependencies, resolved, type (+22 more)
 
 ### Community 108 - "layout-36/page.tsx"
-Cohesion: 0.13
-Nodes (19): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), MenuItem, SidebarCalendarMenu(), SidebarCalendar() (+11 more)
+Cohesion: 0.14
+Nodes (18): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), MenuItem, SidebarCalendarMenu(), SidebarHeader() (+10 more)
 
 ### Community 109 - "stepper.tsx"
 Cohesion: 0.10
 Nodes (28): StepIndicators, StepItemContext, StepItemContextValue, Stepper(), focusFirst(), focusLast(), focusNext(), focusPrev() (+20 more)
 
-### Community 110 - "AiCallScope"
-Cohesion: 0.06
-Nodes (31): AiCallScope, Kind, PointOfSaleId, Role, UserId, AiCallScopeKind, AllPointsOfSale, Catalog (+23 more)
+### Community 110 - "AiEnrichRequest"
+Cohesion: 0.08
+Nodes (24): AiEnrichProductInput, Description, Name, ProductId, RawAttributes, Sku, AiEnrichRequest, Locale (+16 more)
 
-### Community 111 - "ReturnsControllerTests"
-Cohesion: 0.04
-Nodes (18): EligibleSalesResponse, EligibleSales, TotalAvailableForReturn, StockValidationService, ProductAiProfileSchemaTests, ProductCatalogClassificationSchemaTests, ReturnsControllerTests, CreateReturnApiResponse (+10 more)
-
-### Community 112 - "SalesHistoryFilterRequest"
-Cohesion: 0.10
-Nodes (9): BulkSaleLineRequest, ComponentId, DeclinedFinding, PhotoBase64, PhotoFileName, Price, ProductId, Quantity (+1 more)
+### Community 111 - "Theory"
+Cohesion: 0.09
+Nodes (8): ProductAiProfileSchemaTests, ProductCatalogClassificationSchemaTests, SaleComponentSelectionSchemaTests, TestDatabaseFixture, ConnectionString, DbContext, ScopeFactory, UnitOfWork
 
 ### Community 113 - "kanban.tsx"
 Cohesion: 0.07
-Nodes (28): @dnd-kit/core@^6.3.1, @dnd-kit/utilities@^3.2.2, @radix-ui/react-slot@^1.1.1, ColumnContext, dropAnimationConfig, ItemContext, Kanban(), KanbanBoard() (+20 more)
+Nodes (28): @dnd-kit/sortable@^10.0.0, @dnd-kit/utilities@^3.2.2, @radix-ui/react-slot@^1.1.1, ColumnContext, dropAnimationConfig, ItemContext, Kanban(), KanbanBoard() (+20 more)
 
 ### Community 114 - "useDataRouterState"
-Cohesion: 0.14
-Nodes (22): DefaultErrorComponent(), getDataRouterConsoleError(), useActionData(), useBlocker(), useCurrentRouteId(), useDataRouterContext(), useDataRouterState(), useErrorBoundaryProps() (+14 more)
+Cohesion: 0.10
+Nodes (29): DefaultErrorComponent(), ErrorWrapper(), getDataRouterConsoleError(), getRouteComponents(), RemixRootDefaultErrorBoundary(), render(), RSCDefaultRootErrorBoundary(), RSCDefaultRootErrorBoundaryImpl() (+21 more)
 
 ### Community 115 - "with"
 Cohesion: 0.07
 Nodes (28): defaults, run, jobs, test, name, on, pull_request, push (+20 more)
 
 ### Community 116 - "MemoryStream"
-Cohesion: 0.10
-Nodes (19): ExcelColumnConfig, DataType, Description, IsRequired, MaxValue, MinValue, Name, Width (+11 more)
+Cohesion: 0.27
+Nodes (5): ExcelTemplateConfig, Columns, ExampleRows, Instructions, SheetName
 
 ### Community 118 - "CatalogVocabularyMatcher.MatchAll"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (8): CatalogClassificationProposal, CatalogClassificationRuleEngine, CatalogPieceTypeEligibility, CatalogTextNormalizer, CatalogVocabularyMatcher, CatalogVocabularyPhrase, CatalogVocabularyPhraseBuilder, CatalogVocabularyMatcherTests
-
-### Community 119 - "InventoryMovementReportService"
-Cohesion: 0.17
-Nodes (4): InventoryMovementReportService, MovementDetailProjection, MovementSummaryProjection, InventoryMovementReportServiceTests
 
 ### Community 120 - "renderRootConcurrent"
 Cohesion: 0.14
@@ -788,8 +815,8 @@ Cohesion: 0.07
 Nodes (26): name, runs-on, steps, env, AWS_REGION, CLOUDFRONT_DISTRIBUTION_ID, S3_BUCKET, VITE_API_BASE_URL (+18 more)
 
 ### Community 122 - "ScanningPage"
-Cohesion: 0.11
-Nodes (9): @ericblade/quagga2@^1.12.1, jsqr@^1.4.0, ScanningPage(), handleRetry(), BarcodeScanningService, decodeLoop(), DecodeResult, @ericblade/quagga2 (+1 more)
+Cohesion: 0.14
+Nodes (5): ScanningPage(), handleRetry(), BarcodeScanningService, decodeLoop(), DecodeResult
 
 ### Community 123 - "PosCommissionCalculator.BuildSaleCommissionMap"
 Cohesion: 0.26
@@ -799,13 +826,13 @@ Nodes (3): CommissionTierBracket, PosCommissionCalculator, PosCommissionCalculat
 Cohesion: 0.08
 Nodes (25): Microsoft.Extensions.Configuration@10.0.10, Microsoft.Extensions.Hosting.Abstractions@10.0.10, Microsoft.Extensions.Options.ConfigurationExtensions@10.0.10, contentHash, dependencies, resolved, type, contentHash (+17 more)
 
-### Community 125 - "InventoryMovementReportFilterRequest"
-Cohesion: 0.11
-Nodes (19): InventoryMovementReportController, InventoryMovementReportFilterRequest, EndDate, OutputModel, Page, PageSize, PointOfSaleId, ProductSearch (+11 more)
+### Community 125 - "InventoryMovementReportResponse"
+Cohesion: 0.19
+Nodes (9): InventoryMovementReportController, InventoryMovementReportResponse, Items, Page, PageSize, TotalCount, TotalPages, IInventoryMovementReportService (+1 more)
 
-### Community 126 - "ImportResult"
-Cohesion: 0.07
-Nodes (28): StockImportResult, AssignmentsCreatedCount, Errors, Message, StockUpdatedCount, Success, TotalRows, Warnings (+20 more)
+### Community 126 - "StockImportResult"
+Cohesion: 0.25
+Nodes (8): StockImportResult, AssignmentsCreatedCount, Errors, Message, StockUpdatedCount, Success, TotalRows, Warnings
 
 ### Community 127 - "steps"
 Cohesion: 0.08
@@ -824,12 +851,12 @@ Cohesion: 0.05
 Nodes (40): ComponentReportsController, MarginReportDto, CurrentPage, Items, PageSize, SumCostPrice, SumMargin, SumSalePrice (+32 more)
 
 ### Community 131 - "DashboardStatsDto"
-Cohesion: 0.06
-Nodes (31): DashboardStatsDto, MonthlyReturnsCount, MonthlyReturnsTotal, MonthlyRevenue, MonthlyRevenueNet, PaymentMethodDistribution, PreviousYearMonthlyRevenue, ReturnCategoryDistribution (+23 more)
+Cohesion: 0.07
+Nodes (30): DashboardStatsDto, MonthlyReturnsCount, MonthlyReturnsTotal, MonthlyRevenue, MonthlyRevenueNet, PaymentMethodDistribution, PreviousYearMonthlyRevenue, ReturnCategoryDistribution (+22 more)
 
 ### Community 132 - "createClientRoutes"
-Cohesion: 0.15
-Nodes (18): createClientRoutes(), fetchServerAction(), fetchServerHandler(), fetchServerLoader(), getLazyRoute(), prefetchModule(), prefetchRouteModuleChunks(), prefetchStylesAndCallHandler() (+10 more)
+Cohesion: 0.12
+Nodes (22): compilePath(), createClientRoutes(), fetchServerAction(), fetchServerHandler(), fetchServerLoader(), getLazyRoute(), prefetchModule(), prefetchRouteModuleChunks() (+14 more)
 
 ### Community 133 - "CurrentUserService"
 Cohesion: 0.10
@@ -852,8 +879,8 @@ Cohesion: 0.10
 Nodes (21): synonyms, agate, amber, cz, lapis lazuli, lapislázuli, moonstone, nácar (+13 more)
 
 ### Community 138 - "CatalogClassificationService.AnalyzeBatchAsync"
-Cohesion: 0.14
-Nodes (9): AnalyzeClassificationBatchRequest, Force, ProductIds, AnalyzeClassificationBatchResponse, AnalyzeClassificationProductResult, ICatalogClassificationService, CatalogClassificationService, AnalyzeClassificationBatchRequestValidator (+1 more)
+Cohesion: 0.16
+Nodes (9): AnalyzeClassificationBatchRequest, Force, ProductIds, AnalyzeClassificationBatchResponse, AnalyzeClassificationProductResult, ICatalogClassificationService, AnalyzeClassificationBatchRequestValidator, FakeCatalogClassificationComponentEnsurer (+1 more)
 
 ### Community 139 - "TrainingDatasetResponse"
 Cohesion: 0.11
@@ -865,11 +892,11 @@ Nodes (20): InventoryMovementDetailRow, Id, InventoryId, MovementDate, MovementT
 
 ### Community 141 - "SalesReportResponse"
 Cohesion: 0.05
-Nodes (34): SalesReportItemDto, CollectionName, HasPhoto, HasReturn, Id, Notes, OperatorName, OriginalProductPrice (+26 more)
+Nodes (39): SalesReportItemDto, CollectionName, HasPhoto, HasReturn, Id, Notes, OperatorName, OriginalProductPrice (+31 more)
 
 ### Community 142 - "layout-26/components/context.tsx"
-Cohesion: 0.24
-Nodes (10): Aside(), LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), SidebarHeader(), Sidebar() (+2 more)
+Cohesion: 0.20
+Nodes (11): Aside(), LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), SidebarHeader(), SidebarSearch() (+3 more)
 
 ### Community 143 - "acquireResource"
 Cohesion: 0.16
@@ -895,33 +922,29 @@ Nodes (16): CentralizedStockDto, Breakdown, ProductId, ProductName, ProductSku, 
 Cohesion: 0.10
 Nodes (19): InventoryMovementDto, CreatedAt, Id, InventoryId, MovementDate, MovementType, MovementTypeName, PointOfSaleId (+11 more)
 
-### Community 149 - "layout-38/components/sidebar-content.tsx"
-Cohesion: 0.12
-Nodes (23): AI_MODELS, AIModelSelector(), AIModelSelectorProps, LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout() (+15 more)
+### Community 149 - "layout-33/components/header.tsx"
+Cohesion: 0.18
+Nodes (18): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), Navbar(), SidebarContent() (+10 more)
 
 ### Community 150 - "ProductCatalogClassification"
-Cohesion: 0.13
-Nodes (15): ProductCatalogClassification, ArosComponentIdsJson, ChainComponentIdsJson, JewelryPieceTypeId, MaterialsJson, ProductId, ProposedSnapshotJson, ReviewDurationMs (+7 more)
-
-### Community 151 - "chunk-ANYMWHWL.js"
 Cohesion: 0.09
-Nodes (15): "node_modules/react-dom/cjs/react-dom.development.js"(), createPortal$1(), testStringCoercion(), p(), R(), "node_modules/scheduler/cjs/scheduler.development.js"(), advanceTimers(), compare() (+7 more)
+Nodes (19): CatalogClassificationService, ProductCatalogClassification, ArosComponentIdsJson, ChainComponentIdsJson, JewelryPieceTypeId, MaterialsJson, ProductId, ProposedSnapshotJson (+11 more)
 
 ### Community 152 - "UserPointOfSaleDto"
 Cohesion: 0.12
 Nodes (17): UserMinimalDto, Email, FirstName, Id, LastName, Role, Username, UserPointOfSaleDto (+9 more)
 
 ### Community 153 - "ProductComponentKind"
-Cohesion: 0.13
-Nodes (13): ComponentEnsureOutcome, ICatalogClassificationComponentEnsurer, CatalogClassificationComponentEnsurer, EnsureFailedException, FindingAssociation, ProductComponentKind, Aros, Cadena (+5 more)
+Cohesion: 0.12
+Nodes (13): ComponentEnsureOutcome, ICatalogClassificationComponentEnsurer, CatalogClassificationComponentEnsurer, EnsureFailedException, CatalogClassificationReviewTagBuilder, FindingAssociation, ProductComponentKind, Aros (+5 more)
 
 ### Community 154 - "CatalogVocabularyQueryService.GetVocabularyAsync"
 Cohesion: 0.20
 Nodes (7): CatalogPieceTypeOptionDto, CatalogVocabularyDto, CatalogVocabularyTermOptionDto, ICatalogVocabularyQueryService, CatalogClassificationSelectablePieceTypes, CatalogVocabularyQueryService, CatalogVocabularyQueryServiceTests
 
 ### Community 155 - "GiftCardListItemDto"
-Cohesion: 0.11
-Nodes (17): GiftCardListItemDto, AccountedRemainder, Code, CreatedAt, ExpiryDate, HolderName, Id, NominalAmount (+9 more)
+Cohesion: 0.18
+Nodes (11): GiftCardListItemDto, AccountedRemainder, Code, CreatedAt, ExpiryDate, HolderName, Id, NominalAmount (+3 more)
 
 ### Community 156 - "JoiabagurPV.Application"
 Cohesion: 0.12
@@ -944,28 +967,28 @@ Cohesion: 0.12
 Nodes (16): synonyms, extra-mini, grandes, l, m, mediana, medianas, pequena (+8 more)
 
 ### Community 161 - "ActionResult"
-Cohesion: 0.04
-Nodes (29): BaseController, DashboardController, ReturnsController, SalesController, ReturnsHistoryFilterRequest, EndDate, Page, PageSize (+21 more)
+Cohesion: 0.07
+Nodes (13): DashboardController, GiftCardsController, ReturnsController, SalesController, IdempotencyStore, ICurrentUserService, IsAdmin, IsAuthenticated (+5 more)
 
-### Community 163 - "catalog.tsx"
-Cohesion: 0.12
-Nodes (20): useDebouncedCallback(), aiProfileReviewBadgeLabel(), aiProfileReviewBadgeVariant(), LABELS, catalogClassificationBadgeLabel(), catalogClassificationBadgeVariant(), LABELS, activeCatalogQuery() (+12 more)
+### Community 163 - "UploadTrainedModelFormRequest"
+Cohesion: 0.08
+Nodes (23): UploadTrainedModelFormRequest, ModelTopologyJson, TotalPhotosUsed, TotalProductsUsed, TrainingAccuracy, TrainingDurationSeconds, ValidationAccuracy, Version (+15 more)
 
 ### Community 164 - "layout-19/components/navbar.tsx"
-Cohesion: 0.16
-Nodes (15): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderSearch(), Navbar() (+7 more)
+Cohesion: 0.20
+Nodes (11): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderSearch(), Sidebar() (+3 more)
 
 ### Community 165 - "CurrentUserResponse"
 Cohesion: 0.14
 Nodes (14): AssignedPointOfSaleDto, AssignedAt, Code, IsActive, Name, PointOfSaleId, CurrentUserResponse, AssignedPointOfSales (+6 more)
 
 ### Community 166 - "ImageRecognitionController"
-Cohesion: 0.03
-Nodes (55): ImageRecognitionController, UploadTrainedModelFormRequest, ModelTopologyJson, TotalPhotosUsed, TotalProductsUsed, TrainingAccuracy, TrainingDurationSeconds, ValidationAccuracy (+47 more)
+Cohesion: 0.07
+Nodes (19): ImageRecognitionController, ModelMetadataDto, AccuracyMetrics, IsActive, ModelPath, TotalPhotosUsed, TotalProductsUsed, TrainedAt (+11 more)
 
 ### Community 167 - "MovementHistoryFilter"
-Cohesion: 0.13
-Nodes (15): MovementHistoryFilter, EndDate, Page, PageSize, PointOfSaleId, ProductId, StartDate, PaginatedMovementResult (+7 more)
+Cohesion: 0.29
+Nodes (7): MovementHistoryFilter, EndDate, Page, PageSize, PointOfSaleId, ProductId, StartDate
 
 ### Community 168 - "SalesReportFilterRequest"
 Cohesion: 0.11
@@ -976,8 +999,8 @@ Cohesion: 0.14
 Nodes (7): initialState, StoreClientAction, StoreClientContext, StoreClientContextValue, StoreClientProvider(), storeClientReducer(), StoreClientState
 
 ### Community 170 - "layout-27/components/header-logo.tsx"
-Cohesion: 0.17
-Nodes (15): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderLogo(), HeaderTitle() (+7 more)
+Cohesion: 0.19
+Nodes (10): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, Header(), Sidebar(), Wrapper(), Layout27() (+2 more)
 
 ### Community 171 - "describeNode"
 Cohesion: 0.30
@@ -1000,12 +1023,8 @@ Cohesion: 0.14
 Nodes (14): Microsoft.OpenApi@2.0.0, Microsoft.OpenApi, contentHash, dependencies, requested, resolved, type, Microsoft.AspNetCore.OpenApi (+6 more)
 
 ### Community 176 - "GiftCardAllocation.Allocate"
-Cohesion: 0.22
-Nodes (8): GiftCardAllocation, MutableLineState, LineIndex, LineTotal, Uncovered, GiftCardAllocationApply, GiftCardAllocationLineState, GiftCardAllocationTests
-
-### Community 177 - "CatalogVocabularyTerm"
-Cohesion: 0.07
-Nodes (16): CatalogVocabularySynonym, SynonymText, Term, TermId, CatalogVocabularyTerm, CanonicalCode, DisplayLabel, Domain (+8 more)
+Cohesion: 0.24
+Nodes (7): GiftCardAllocation, MutableLineState, LineIndex, LineTotal, Uncovered, GiftCardAllocationApply, GiftCardAllocationLineState
 
 ### Community 178 - "SaleComponentPrice.Resolve"
 Cohesion: 0.24
@@ -1016,8 +1035,12 @@ Cohesion: 0.14
 Nodes (14): JoiabagurPV.Tests, System.IdentityModel.Tokens.Jwt (8.3.1), Bogus (35.5.1), coverlet.collector (6.0.4), FluentAssertions (7.0.0), Microsoft.AspNetCore.Mvc.Testing (10.0.0-*), Microsoft.Extensions.Configuration (10.0.10), Microsoft.NET.Test.Sdk (17.14.1) (+6 more)
 
 ### Community 180 - "config.yaml"
-Cohesion: 0.14
-Nodes (13): guidance, guidance, context, operations, apply, archive, rules, design (+5 more)
+Cohesion: 0.13
+Nodes (14): guidance, guidance, context, operations, apply, archive, rules, design (+6 more)
+
+### Community 181 - "ReturnPhoto"
+Cohesion: 0.06
+Nodes (14): IStockImportService, AllowedExtensions, MaxFileSizeBytes, ReturnPhoto, FileName, FilePath, FileSize, MimeType (+6 more)
 
 ### Community 182 - "BulkAssignmentResult"
 Cohesion: 0.17
@@ -1060,8 +1083,8 @@ Cohesion: 0.18
 Nodes (11): Polly.Core@8.4.2, Polly.Extensions, Polly.RateLimiting, contentHash, dependencies, resolved, type, contentHash (+3 more)
 
 ### Community 194 - "InventoryDto"
-Cohesion: 0.12
-Nodes (16): AssignmentResult, ErrorMessage, Inventory, Success, WasReactivated, InventoryDto, CreatedAt, Id (+8 more)
+Cohesion: 0.18
+Nodes (11): InventoryDto, CreatedAt, Id, IsActive, LastUpdatedAt, PointOfSaleId, PointOfSaleName, ProductId (+3 more)
 
 ### Community 195 - "chart.tsx"
 Cohesion: 0.27
@@ -1072,16 +1095,16 @@ Cohesion: 0.27
 Nodes (11): VocabularyFieldProps, CLOSED_VOCABULARIES, COLOR_TAG_OPTIONS, EXAMPLE_QUERIES, hasClosedVocabulary(), MATERIAL_OPTIONS, MaterialOption, OCCASION_TAG_OPTIONS (+3 more)
 
 ### Community 197 - "inventory-movement-summary.tsx"
-Cohesion: 0.15
-Nodes (12): columnHelper, detailMovementTypeLabel(), fmtDate(), fmtNum(), InventoryMovementSummaryPage(), SortState, InventoryMovementDetailRow, InventoryMovementOutputModel (+4 more)
+Cohesion: 0.12
+Nodes (15): columnHelper, detailMovementTypeLabel(), fmtDate(), fmtNum(), InventoryMovementSummaryPage(), SortState, ENDPOINTS, inventoryMovementReportService (+7 more)
 
 ### Community 198 - "layout-14/components/wrapper.tsx"
-Cohesion: 0.24
-Nodes (13): LayoutContext, LayoutProviderProps, LayoutState, useLayout(), HeaderBreadcrumbs(), Header(), Sidebar(), ToolbarMenuMobile() (+5 more)
+Cohesion: 0.15
+Nodes (18): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), HeaderBreadcrumbs(), Header(), Sidebar() (+10 more)
 
-### Community 199 - "SalesController.CreateBulkSales"
-Cohesion: 0.19
-Nodes (6): IdempotencyStore, IssueGiftCardResult, Card, ErrorMessage, IsForbidden, Success
+### Community 199 - "IssueGiftCardResult"
+Cohesion: 0.40
+Nodes (5): IssueGiftCardResult, Card, ErrorMessage, IsForbidden, Success
 
 ### Community 200 - "ProfileFieldStratumCorrectionDto"
 Cohesion: 0.12
@@ -1103,9 +1126,9 @@ Nodes (8): color_tags, terms, materials, terms, size_label, terms, stone_type, t
 Cohesion: 0.31
 Nodes (4): test_catalog_route_still_rejects_a_token_missing_the_other_claims(), test_catalog_token_without_pos_is_accepted_on_enrich(), test_request_without_token_is_rejected(), test_valid_token_is_accepted()
 
-### Community 205 - "RecordCatalogClassificationReviewResponse"
-Cohesion: 0.18
-Nodes (9): RecordCatalogClassificationReviewResponse, CorrectedFields, ProductId, ReviewDurationMs, ReviewStatus, RestoreRejectedCatalogClassificationRequest, ProductId, ReviewDurationMs (+1 more)
+### Community 205 - "AiCatalogController"
+Cohesion: 0.10
+Nodes (14): AiCatalogController, BulkApproveProfilesRequest, Fields, ProductIds, Stratum, ProfileReviewQueueRequest, Page, PageSize (+6 more)
 
 ### Community 206 - "Microsoft.IdentityModel.Protocols.OpenIdConnect"
 Cohesion: 0.22
@@ -1123,25 +1146,29 @@ Nodes (9): EligibleSaleDto, AvailableForReturn, DaysRemaining, OriginalQuantity,
 Cohesion: 0.33
 Nodes (3): ProfileReviewSampling, StratumDraw, Exhausted
 
-### Community 210 - "layout-23/components/toolbar.tsx"
-Cohesion: 0.56
-Nodes (7): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), ToolbarSidebarToggle(), Layout23Page()
+### Community 210 - "layout-23/components/header-logo.tsx"
+Cohesion: 0.13
+Nodes (23): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderLogo(), HeaderMenu() (+15 more)
 
 ### Community 211 - "layout-26/components/toolbar.tsx"
 Cohesion: 0.56
 Nodes (7): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), ToolbarSidebarToggle(), Layout26Page()
 
-### Community 213 - "query"
-Cohesion: 0.09
-Nodes (41): Await(), callDataStrategyImpl(), callRouteHandler(), callRouteMiddleware(), convertDataStrategyResultToDataResult(), createStaticHandler(), callDataStrategy(), loadRouteData() (+33 more)
+### Community 212 - "HttpPost"
+Cohesion: 0.10
+Nodes (9): AuthController, CatalogClassificationController, ComponentInventoryController, CatalogClassificationQueueRequest, Page, PageSize, RestoreRejectedCatalogClassificationRequest, ProductId (+1 more)
+
+### Community 213 - "runClientMiddlewarePipeline"
+Cohesion: 0.22
+Nodes (9): callDataStrategyImpl(), callRouteMiddleware(), defaultDataStrategy(), defaultDataStrategyWithMiddleware(), isDataStrategyResult(), isDataStrategyResults(), runClientMiddlewarePipeline(), errorHandler() (+1 more)
 
 ### Community 214 - "JoiabagurPV.Infrastructure/Extensions/ServiceCollectionExtensions.cs"
 Cohesion: 0.12
 Nodes (4): ServiceCollectionExtensions, JoiabagurPV.Infrastructure.Services, JoiabagurPV.API.Middleware, JoiabagurPV.Infrastructure.Extensions
 
 ### Community 215 - "layout-39/page.tsx"
-Cohesion: 0.47
-Nodes (7): Pattern(), Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout39Page()
+Cohesion: 0.19
+Nodes (13): Pattern(), ToolbarSearch(), Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), GithubButton() (+5 more)
 
 ### Community 216 - "PosCommissionReportService.cs"
 Cohesion: 0.22
@@ -1159,21 +1186,21 @@ Nodes (7): SaleMovementResult, ErrorMessage, Inventory, Movement, QuantityAfter,
 Cohesion: 0.25
 Nodes (7): StockValidationResult, AvailableQuantity, ErrorMessage, IsLowStock, IsValid, RequestedQuantity, WarningMessage
 
-### Community 220 - "Product"
-Cohesion: 0.04
-Nodes (25): CollectionDto, CreatedAt, Description, Id, Name, ProductCount, UpdatedAt, IProductService (+17 more)
+### Community 220 - "JoiabagurPV.Application.DTOs.Ai"
+Cohesion: 0.11
+Nodes (7): CatalogAiServiceCollectionExtensions, IProductAiProfileService, IProfileReviewPolicy, ProfileFields, ProfileFieldSources, DisabledProductAiProfileService, JoiabagurPV.Application.DTOs.Ai
 
-### Community 221 - "JsonSerializerOptions"
-Cohesion: 0.28
-Nodes (3): AiGatewaySerialization, CatalogClassificationDraftIds, EmptyJson
+### Community 221 - "layout-11/components/context.tsx"
+Cohesion: 0.18
+Nodes (13): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderMenu(), SidebarSearch() (+5 more)
 
 ### Community 222 - "ProductRowData"
 Cohesion: 0.25
 Nodes (8): ProductRowData, CollectionName, Description, Name, Price, PriceRaw, RowNumber, Sku
 
-### Community 224 - "TestBase"
-Cohesion: 0.29
-Nodes (3): TestBase, BaseEntityTests, TestEntity
+### Community 224 - "layout-30/components/header-logo.tsx"
+Cohesion: 0.21
+Nodes (12): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderLogo(), HeaderSearch() (+4 more)
 
 ### Community 225 - "Moq"
 Cohesion: 0.25
@@ -1183,9 +1210,9 @@ Nodes (8): Castle.Core@5.1.1, contentHash, dependencies, requested, resolved, ty
 Cohesion: 0.61
 Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout11Page()
 
-### Community 227 - "layout-27/page.tsx"
-Cohesion: 0.18
-Nodes (18): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Toolbar(), ToolbarActions(), ToolbarDescription() (+10 more)
+### Community 227 - "layout-18/page.tsx"
+Cohesion: 0.61
+Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout18Page()
 
 ### Community 229 - "scrollspy-menu.tsx"
 Cohesion: 0.36
@@ -1199,9 +1226,9 @@ Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), 
 Cohesion: 0.29
 Nodes (6): MovementType, Adjustment, Import, Return, Sale, Transfer
 
-### Community 232 - "AcceptCatalogClassificationResponse"
-Cohesion: 0.40
-Nodes (5): AcceptCatalogClassificationResponse, AssignmentsAdded, AssignmentsRemoved, JewelryPieceTypeId, ProductId
+### Community 232 - "ControllerBase"
+Cohesion: 0.11
+Nodes (4): BaseController, ComponentTemplatesController, FilesController, HealthController
 
 ### Community 233 - "layout-32/page.tsx"
 Cohesion: 0.61
@@ -1223,6 +1250,18 @@ Nodes (7): style_tags, synonyms, terms, bohemio, clásico, romántico, étnico
 Cohesion: 0.29
 Nodes (7): JoiabagurPV.API, Microsoft.EntityFrameworkCore.Design (10.0.1), Microsoft.AspNetCore.Authentication.JwtBearer (10.0.0), Microsoft.AspNetCore.OpenApi (10.0.0), Scalar.AspNetCore (2.11.6), Serilog.AspNetCore (8.0.3), Microsoft.NET.Sdk.Web
 
+### Community 239 - "layout-25/components/context.tsx"
+Cohesion: 0.20
+Nodes (12): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderMenu(), Wrapper() (+4 more)
+
+### Community 240 - "layout-35/components/header-logo.tsx"
+Cohesion: 0.25
+Nodes (11): LayoutContext, LayoutProvider(), LayoutProviderProps, LayoutState, useLayout(), Header(), HeaderLogo(), Logo() (+3 more)
+
+### Community 241 - "AiCallScope"
+Cohesion: 0.16
+Nodes (9): AiCallScope, Kind, PointOfSaleId, Role, UserId, AiCallScopeKind, AllPointsOfSale, Catalog (+1 more)
+
 ### Community 242 - "StockAdjustmentResult"
 Cohesion: 0.29
 Nodes (6): StockAdjustmentResult, ErrorMessage, Inventory, QuantityAfter, QuantityBefore, Success
@@ -1238,6 +1277,10 @@ Nodes (5): framer-motion@^11.15.0, Digit(), SlidingNumber(), SlidingNumberProps,
 ### Community 246 - "load_prompt"
 Cohesion: 0.33
 Nodes (3): load_prompt(), test_prompt_piece_type_list_matches_the_closed_vocabulary(), test_prompt_version_matches_the_loaded_prompt_file()
+
+### Community 247 - "RecordCatalogClassificationReviewRequest"
+Cohesion: 0.14
+Nodes (12): RecordCatalogClassificationReviewRequest, ArosIds, ChainIds, JewelryPieceTypeId, MaterialIds, ProductId, ReviewDurationMs, StoneIds (+4 more)
 
 ### Community 248 - "PaginatedInventoryResult"
 Cohesion: 0.33
@@ -1263,45 +1306,161 @@ Nodes (4): Toolbar(), ToolbarActions(), ToolbarHeading(), Layout38Page()
 Cohesion: 0.40
 Nodes (6): getBreadcrumb(), findBreadcrumb(), getCurrentItem(), hasActiveChild(), isActive(), isItemActive()
 
+### Community 255 - "ExcelColumnConfig"
+Cohesion: 0.17
+Nodes (12): ExcelColumnConfig, DataType, Description, IsRequired, MaxValue, MinValue, Name, Width (+4 more)
+
 ### Community 256 - "PaginatedMovementResult"
 Cohesion: 0.40
 Nodes (5): PaginatedMovementResult, Items, Page, PageSize, TotalCount
 
-### Community 257 - "GithubButton"
-Cohesion: 0.47
-Nodes (5): GithubButton(), handleClick(), handleKeyDown(), navigateToRepo(), githubButtonVariants
+### Community 258 - "RecordProfileReviewRequest"
+Cohesion: 0.18
+Nodes (11): RecordProfileReviewRequest, ColorTags, Materials, OccasionTags, PieceType, ProductId, ReviewDurationMs, SizeLabel (+3 more)
+
+### Community 259 - "InventoryMovementReportFilterRequest"
+Cohesion: 0.18
+Nodes (10): InventoryMovementReportFilterRequest, EndDate, OutputModel, Page, PageSize, PointOfSaleId, ProductSearch, SortBy (+2 more)
 
 ### Community 261 - "defaultOnDefaultTransitionIndicator"
 Cohesion: 0.67
 Nodes (3): defaultOnDefaultTransitionIndicator(), handleNavigateComplete(), startFakeNavigation()
 
+### Community 262 - "PointsOfSalePage"
+Cohesion: 0.20
+Nodes (3): PointsOfSalePage(), fetchPointsOfSale(), handleToggleStatus()
+
 ### Community 263 - "JoiabagurPV.Domain.Enums"
 Cohesion: 0.06
-Nodes (10): SystemProductKind, GiftCard, CatalogClassificationDraftFactory, JoiabagurPV.Domain.Enums, JoiabagurPV.Application.Configuration, JoiabagurPV.Application.DTOs.Components, JoiabagurPV.Domain.Interfaces.Services, JoiabagurPV.Application.Services (+2 more)
+Nodes (12): PointOfSaleSaleEligibility, SystemProductKind, GiftCard, CatalogClassificationDraftFactory, GiftCardAllocationTests, JoiabagurPV.Domain.Exceptions, JoiabagurPV.Domain.Enums, JoiabagurPV.Application.Configuration (+4 more)
+
+### Community 265 - "ExchangeGiftCardRequest"
+Cohesion: 0.20
+Nodes (8): ExchangeGiftCardRequest, NewProducts, PaymentMethodId, PointOfSaleId, Reason, ReturnCategory, ReturnLines, ExchangeGiftCardRequestValidator
 
 ### Community 266 - "findChildren"
 Cohesion: 1.00
 Nodes (3): getChildren(), findChildren(), hasActiveChildAtLevel()
 
+### Community 267 - "SalesHistoryFilterRequest"
+Cohesion: 0.20
+Nodes (9): SalesHistoryFilterRequest, EndDate, Page, PageSize, PaymentMethodId, PointOfSaleId, ProductId, StartDate (+1 more)
+
+### Community 283 - ""node_modules/scheduler/cjs/scheduler.development.js""
+Cohesion: 0.51
+Nodes (10): "node_modules/scheduler/cjs/scheduler.development.js"(), advanceTimers(), compare(), handleTimeout(), peek(), performWorkUntilDeadline(), pop(), push() (+2 more)
+
+### Community 284 - "ReturnsHistoryFilterRequest"
+Cohesion: 0.22
+Nodes (7): ReturnsHistoryFilterRequest, EndDate, Page, PageSize, PointOfSaleId, ProductId, StartDate
+
+### Community 285 - "AiGatewayOutcome"
+Cohesion: 0.22
+Nodes (8): AiGatewayOutcome, CircuitOpen, NotImplemented, Rejected, ServerError, Timeout, Transport, Unauthorized
+
+### Community 286 - "CatalogQueryParameters"
+Cohesion: 0.22
+Nodes (8): CatalogQueryParameters, ClassificationFilter, IncludeInactive, Page, PageSize, Query, SortBy, SortDirection
+
+### Community 287 - "ReturnsHistoryResponse"
+Cohesion: 0.22
+Nodes (8): ReturnsHistoryResponse, HasNextPage, HasPreviousPage, Page, PageSize, Returns, TotalCount, TotalPages
+
+### Community 288 - "BulkSaleLineRequest"
+Cohesion: 0.22
+Nodes (8): BulkSaleLineRequest, ComponentId, DeclinedFinding, PhotoBase64, PhotoFileName, Price, ProductId, Quantity
+
+### Community 289 - "datefield.tsx"
+Cohesion: 0.31
+Nodes (8): react-aria-components@^1.5.0, DateField(), DateInput(), DateInputProps, DateSegment(), TimeField(), inputVariants, react-aria-components
+
+### Community 290 - "layout-28/page.tsx"
+Cohesion: 0.50
+Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout28Page()
+
+### Community 291 - "GiftCardDtos.cs"
+Cohesion: 0.25
+Nodes (7): GiftCardExchangeLineRequest, Quantity, SaleId, GiftCardOperationDto, Detail, OccurredAt, Type
+
+### Community 293 - "layout-19/page.tsx"
+Cohesion: 0.61
+Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout19Page()
+
+### Community 294 - "layout-27/page.tsx"
+Cohesion: 0.61
+Nodes (6): Toolbar(), ToolbarActions(), ToolbarDescription(), ToolbarHeading(), ToolbarPageTitle(), Layout27Page()
+
+### Community 295 - ""node_modules/react-dom/cjs/react-dom.development.js""
+Cohesion: 0.29
+Nodes (3): "node_modules/react-dom/cjs/react-dom.development.js"(), createPortal$1(), testStringCoercion()
+
+### Community 296 - "GiftCardByCodeDto"
+Cohesion: 0.29
+Nodes (7): GiftCardByCodeDto, Code, ExpiryDate, Id, NominalAmount, PointOfSaleId, SpendableBalance
+
+### Community 297 - "ReturnSaleDto"
+Cohesion: 0.29
+Nodes (7): ReturnSaleDto, PaymentMethodName, Quantity, SaleDate, SaleId, Subtotal, UnitPrice
+
+### Community 298 - "ReturnCategory"
+Cohesion: 0.29
+Nodes (5): ReturnCategory, Defectuoso, NoSatisfecho, Otro, TamañoIncorrecto
+
+### Community 299 - "UsersPage"
+Cohesion: 0.33
+Nodes (3): UsersPage(), fetchUsers(), handleDialogClose()
+
+### Community 300 - "GiftCardCoverageLinkDto"
+Cohesion: 0.33
+Nodes (6): GiftCardCoverageLinkDto, CoverageAmount, ProductName, ProductSku, SaleDate, SaleId
+
+### Community 301 - "GiftCardListResponse"
+Cohesion: 0.33
+Nodes (6): GiftCardListResponse, Items, Page, PageSize, TotalCount, TotalPages
+
+### Community 302 - "PaginatedMovementResult"
+Cohesion: 0.33
+Nodes (6): PaginatedMovementResult, Items, Page, PageSize, TotalCount, TotalPages
+
+### Community 303 - "CreateReturnResult"
+Cohesion: 0.33
+Nodes (5): CreateReturnResult, ErrorMessage, NewStockQuantity, Return, Success
+
+### Community 304 - "CatalogVocabularyDomain"
+Cohesion: 0.33
+Nodes (5): CatalogVocabularyDomain, Chain, Material, Stone, Thread
+
+### Community 305 - "GiftCardExchangeNewProductRequest"
+Cohesion: 0.40
+Nodes (5): GiftCardExchangeNewProductRequest, ComponentId, DeclinedFinding, ProductId, Quantity
+
+### Community 306 - "ReassignGiftCardResult"
+Cohesion: 0.40
+Nodes (5): ReassignGiftCardResult, Card, ErrorMessage, IsForbidden, Success
+
+### Community 307 - "CreateReturnApiResponse"
+Cohesion: 0.67
+Nodes (3): CreateReturnApiResponse, NewStockQuantity, ReturnData
+
 ## Knowledge Gaps
-- **1626 isolated node(s):** `IsActive`, `ProductId`, `ReviewDurationMs`, `AssignmentsAdded`, `AssignmentsRemoved` (+1621 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 4251 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1626 isolated node(s):** `IsActive`, `IsActive`, `Page`, `PageSize`, `IsActive` (+1621 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 4252 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `react-router-dom`, `DropdownMenu`, `react`, `react`, `catalog.tsx`, `TooltipProvider`, `lucide-react`, `Card`, `Input`, `use-mobile.tsx`, `radio-group.tsx`, `layout-39/components/header-mobile.tsx`, `sales/new.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `Skeleton`, `sortable.tsx`, `menubar.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `stepper.tsx`, `kanban.tsx`, `layout-26/components/context.tsx`, `layout-38/components/sidebar-content.tsx`, `catalog.tsx`, `layout-19/components/navbar.tsx`, `layout-27/components/header-logo.tsx`, `drawer.tsx`, `ui/avatar-group.tsx`, `chart.tsx`, `layout-14/components/wrapper.tsx`, `scrollspy-menu.tsx`, `GithubButton`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `InputWrapper`, `layout-18/components/navbar.tsx`, `DropdownMenu`, `Button`, `products/edit.tsx`, `cn`, `TooltipProvider`, `Skeleton`, `Card`, `Input`, `use-mobile.tsx`, `frontend/package.json`, `radio-group.tsx`, `layout-39/components/header-mobile.tsx`, `profile-review.tsx`, `sales/new.tsx`, `app-routing-setup.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `vitest`, `auth-provider.tsx`, `layout-1/components/mega-menu.tsx`, `sortable.tsx`, `menubar.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `stepper.tsx`, `kanban.tsx`, `layout-26/components/context.tsx`, `layout-33/components/header.tsx`, `layout-19/components/navbar.tsx`, `topbar/context.tsx`, `layout-27/components/header-logo.tsx`, `returns/new.tsx`, `drawer.tsx`, `ui/avatar-group.tsx`, `chart.tsx`, `inventory-movement-summary.tsx`, `layout-14/components/wrapper.tsx`, `layout-23/components/header-logo.tsx`, `layout-26/components/toolbar.tsx`, `layout-39/page.tsx`, `layout-11/components/context.tsx`, `layout-30/components/header-logo.tsx`, `layout-11/page.tsx`, `layout-18/page.tsx`, `layout-22/page.tsx`, `layout-32/page.tsx`, `layout-25/components/context.tsx`, `layout-35/components/header-logo.tsx`, `sliding-number.tsx`, `layout-38/page.tsx`, `scrollspy.tsx`, `layout-28/page.tsx`, `layout-19/page.tsx`, `layout-27/page.tsx`, `navbar/navbar.tsx`, `use-slider-input.ts`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `"node_modules/react-dom/cjs/react-dom-client.development.js"()` (e.g. with `basicStateReducer()` and `defaultOnDefaultTransitionIndicator()`) actually correct?**
   _`"node_modules/react-dom/cjs/react-dom-client.development.js"()` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `IsActive`, `ProductId`, `ReviewDurationMs` to the rest of the system?**
+- **What connects `IsActive`, `IsActive`, `Page` to the rest of the system?**
   _1626 weakly-connected nodes found - possible missing edges._
 - **Should `IActionResult` be split into smaller, more focused modules?**
-  _Cohesion score 0.04316546762589928 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `react-router-dom`, `DropdownMenu`, `react`, `catalog.tsx`, `cn`, `TooltipProvider`, `lucide-react`, `Card`, `Input`, `use-mobile.tsx`, `frontend/package.json`, `radio-group.tsx`, `layout-39/components/header-mobile.tsx`, `profile-review.tsx`, `sales/new.tsx`, `app-routing-setup.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `point-of-sale.service.ts`, `Skeleton`, `auth-provider.tsx`, `component-assignment-section.tsx`, `sortable.tsx`, `menubar.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `stepper.tsx`, `kanban.tsx`, `layout-26/components/context.tsx`, `layout-38/components/sidebar-content.tsx`, `catalog.tsx`, `layout-19/components/navbar.tsx`, `topbar/context.tsx`, `layout-27/components/header-logo.tsx`, `returns/new.tsx`, `drawer.tsx`, `ui/avatar-group.tsx`, `chart.tsx`, `inventory-movement-summary.tsx`, `layout-14/components/wrapper.tsx`, `layout-23/components/toolbar.tsx`, `layout-26/components/toolbar.tsx`, `layout-39/page.tsx`, `layout-11/page.tsx`, `layout-27/page.tsx`, `layout-22/page.tsx`, `layout-32/page.tsx`, `sliding-number.tsx`, `layout-38/page.tsx`, `scrollspy.tsx`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Should `CancellationToken` be split into smaller, more focused modules?**
-  _Cohesion score 0.03560746332431278 - nodes in this community are weakly interconnected._
-- **Why does `Button()` connect `TooltipProvider` to `react-router-dom`, `DropdownMenu`, `react`, `react`, `catalog.tsx`, `cn`, `lucide-react`, `Card`, `Input`, `use-mobile.tsx`, `layout-39/components/header-mobile.tsx`, `profile-review.tsx`, `sales/new.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `point-of-sale.service.ts`, `Skeleton`, `component-assignment-section.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `ScanningPage`, `layout-26/components/context.tsx`, `layout-38/components/sidebar-content.tsx`, `catalog.tsx`, `layout-19/components/navbar.tsx`, `layout-27/components/header-logo.tsx`, `returns/new.tsx`, `inventory-movement-summary.tsx`, `layout-14/components/wrapper.tsx`, `layout-23/components/toolbar.tsx`, `layout-26/components/toolbar.tsx`, `layout-39/page.tsx`, `layout-11/page.tsx`, `layout-27/page.tsx`, `layout-22/page.tsx`, `layout-32/page.tsx`, `layout-38/page.tsx`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _Cohesion score 0.0727522306108442 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `InputWrapper`, `layout-18/components/navbar.tsx`, `DropdownMenu`, `react`, `Button`, `products/edit.tsx`, `TooltipProvider`, `Skeleton`, `Card`, `Input`, `use-mobile.tsx`, `radio-group.tsx`, `layout-39/components/header-mobile.tsx`, `sales/new.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `layout-1/components/mega-menu.tsx`, `sortable.tsx`, `menubar.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `stepper.tsx`, `kanban.tsx`, `layout-26/components/context.tsx`, `layout-33/components/header.tsx`, `drawer.tsx`, `ui/avatar-group.tsx`, `chart.tsx`, `layout-14/components/wrapper.tsx`, `layout-23/components/header-logo.tsx`, `layout-39/page.tsx`, `layout-11/components/context.tsx`, `scrollspy-menu.tsx`, `layout-25/components/context.tsx`, `layout-35/components/header-logo.tsx`, `datefield.tsx`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Should `InputWrapper` be split into smaller, more focused modules?**
+  _Cohesion score 0.04297924297924298 - nodes in this community are weakly interconnected._
+- **Why does `Button()` connect `Button` to `InputWrapper`, `layout-18/components/navbar.tsx`, `DropdownMenu`, `react`, `products/edit.tsx`, `cn`, `TooltipProvider`, `Skeleton`, `Card`, `Input`, `use-mobile.tsx`, `layout-39/components/header-mobile.tsx`, `profile-review.tsx`, `sales/new.tsx`, `layout-13/components/toolbar.tsx`, `TabsList`, `layout-29/components/sidebar-secondary.tsx`, `vitest`, `auth-provider.tsx`, `layout-1/components/mega-menu.tsx`, `data-grid-table.tsx`, `layout-36/page.tsx`, `ScanningPage`, `layout-26/components/context.tsx`, `layout-33/components/header.tsx`, `returns/new.tsx`, `inventory-movement-summary.tsx`, `layout-14/components/wrapper.tsx`, `layout-23/components/header-logo.tsx`, `layout-26/components/toolbar.tsx`, `layout-39/page.tsx`, `layout-30/components/header-logo.tsx`, `layout-11/page.tsx`, `layout-18/page.tsx`, `layout-22/page.tsx`, `layout-32/page.tsx`, `layout-25/components/context.tsx`, `layout-35/components/header-logo.tsx`, `layout-38/page.tsx`, `PointsOfSalePage`, `layout-28/page.tsx`, `layout-19/page.tsx`, `layout-27/page.tsx`, `UsersPage`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
