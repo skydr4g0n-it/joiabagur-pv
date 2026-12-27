@@ -48,18 +48,23 @@ rules:
     - Proactively flag likely conflicts with existing openspec/specs, domain
       constraints in context, and related features in code; call out edge cases for
       the new idea and suggest mitigations, spikes, or questions for the user.
+    - Run an interactive clarification pass on goals, scope, constraints, edge
+      cases, and acceptance criteria. Iterate until ambiguity is resolved or the
+      user explicitly says to proceed.
+    - After clarification, list optional improvements or alternatives (one-line
+      trade-off each). Ask the user to accept or reject each; carry only accepted
+      items forward when formalizing.
+    - Do not offer to capture a change or move to propose until clarification and
+      the accept/reject pass are complete, unless the user only wants to keep
+      exploring.
   proposal:
-    - Before writing any proposal artifact, run an interactive clarification
-      pass, asking focused questions about goals, scope, constraints, edge
-      cases, and acceptance criteria. Wait for answers; iterate with follow-ups
-      until remaining ambiguity is resolved or the user explicitly says to
-      proceed.
-    - After clarification, propose a short list of optional improvements or
-      alternatives (each with a one-line trade-off). Ask the user to accept or
-      reject each item; do not include rejected items in the proposal.
-    - Only after clarification and the accept/reject pass are complete, create
-      proposal.md (and related artifacts). Do not draft or write proposal files
-      earlier.
+    - Before creating or updating any proposal artifact, run `openspec
+      instructions proposal --change "<name>" --json` and apply the returned
+      `rules` and `context`.
+    - When writing artifacts, if this chat has no recorded clarification plus
+      accept/reject on optional improvements, stop and complete that work first
+      (explore in the same chat or a short pass here). Accepted items only in
+      the proposal; rejected items must not appear.
     - Proposals must not contain code — only design documents (proposal.md,
       tasks.md, design.md, spec deltas).
     - Check Documentos/epicas.md for existing user stories before proposing new
