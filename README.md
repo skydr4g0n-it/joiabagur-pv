@@ -11,6 +11,7 @@
 4. [Especificación de la API](#4-especificación-de-la-api)
 5. [Historias de usuario](#5-historias-de-usuario)
 6. [Tickets de trabajo](#6-tickets-de-trabajo)
+7. [Grafo de código (Graphify)](#7-grafo-de-código-graphify)
 
 ---
 
@@ -89,6 +90,9 @@ El usuario aterriza en la pantalla de login; tras autenticarse, accede al dashbo
 4. **Tests**
    - Backend: `cd backend/src/JoiabagurPV.Tests` y `dotnet test`.
    - Frontend: `cd frontend` y `npm run test`.
+
+5. **Grafo de código (opcional, recomendado para agentes IA)**  
+   Tras clonar, instalar Graphify y ejecutar `scripts/setup-graphify-git.ps1` (o `.sh`). Solo se versiona `graphify-out/graph.json`; el pre-commit actualiza el grafo en el mismo commit que el código. Detalle: [Documentos/Guias/graphify.md](Documentos/Guias/graphify.md).
 
 Para despliegue en AWS (EC2, nginx, Docker API+SPA, RDS, S3, ECR, OIDC) y CI/CD, ver [Documentos/Guias/deploy-aws-production.md](Documentos/Guias/deploy-aws-production.md). Migración desde App Runner/CloudFront: [Documentos/Guias/deploy-aws-ec2-migration.md](Documentos/Guias/deploy-aws-ec2-migration.md).
 
@@ -383,6 +387,18 @@ Se documentan tres tickets principales a partir de las especificaciones OpenSpec
 
 ---
 
+## 7. Grafo de código (Graphify)
+
+El repositorio mantiene un grafo de dependencias y símbolos en **`graphify-out/graph.json`** (único archivo de `graphify-out/` versionado). Caché, HTML e informes permanecen en local.
+
+- **Primer clone:** `uv tool install graphifyy` y `scripts/setup-graphify-git.ps1` (o `.sh`).
+- **Al commitear código:** el hook **pre-commit** ejecuta `graphify update .` y deja `graph.json` en el mismo commit.
+- **Agentes IA:** ver `.cursor/rules/graphify.mdc`.
+
+Guía completa: **[Documentos/Guias/graphify.md](Documentos/Guias/graphify.md)**.
+
+---
+
 ## Documentación adicional
 
 - [Épicas del MVP](Documentos/epicas.md): épicas, user stories y orden de implementación.
@@ -391,4 +407,5 @@ Se documentan tres tickets principales a partir de las especificaciones OpenSpec
 - [Modelo C4](Documentos/modelo-c4.md): niveles de contexto y componentes.
 - [Testing Backend](Documentos/testing-backend.md) y [Testing Frontend](Documentos/testing-frontend.md).
 - [Guía de deploy AWS](Documentos/Guias/deploy-aws-production.md).
+- [Grafo de código con Graphify](Documentos/Guias/graphify.md): git, hooks y uso del agente.
 - [Procedimiento de User Stories](Documentos/Procedimientos/Procedimiento-UserStories.md) y [Procedimiento de Tickets de Trabajo](Documentos/Procedimientos/Procedimiento-TicketsTrabajo.md).
