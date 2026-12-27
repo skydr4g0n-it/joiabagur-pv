@@ -1,6 +1,5 @@
 # One-time setup per clone: use shared .githooks and register Graphify merge driver.
 # Requires: uv tool install graphifyy  (command: graphify)
-# Documented in Documentos/Guias/graphify.md
 
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")

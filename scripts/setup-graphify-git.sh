@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
 # One-time setup per clone: shared .githooks + Graphify merge driver.
-# Documented in Documentos/Guias/graphify.md
 set -eu
 cd "$(dirname "$0")/.."
 
