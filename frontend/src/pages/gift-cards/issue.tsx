@@ -35,6 +35,10 @@ import { filterPointsOfSaleForSaleRegistration } from '@/lib/point-of-sale-sale-
 import { pointOfSaleService } from '@/services/point-of-sale.service';
 import { paymentMethodService } from '@/services/payment-method.service';
 import { giftCardService } from '@/services/gift-card.service';
+import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
+import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
 import { ROUTES } from '@/routing/routes';
 import { formatCurrency } from '@/lib/format-currency';
 import {
@@ -88,6 +92,11 @@ export function GiftCardIssuePage() {
   });
 
   const selectedPosId = form.watch('pointOfSaleId');
+  const selectedPos = pointsOfSale.find((p) => p.id === selectedPosId);
+  const { registerBlocksOperations, showRegisterClosedAlert } = useCashRegisterStatus(
+    selectedPosId,
+    selectedPos?.allowCashRegister === true
+  );
 
   const loadPaymentMethodsForPos = async (posId: string) => {
     const assignments = await paymentMethodService.getPointOfSalePaymentMethods(posId);
@@ -411,7 +420,15 @@ export function GiftCardIssuePage() {
                   )}
                 />
 
-                <Button type="submit" disabled={submitting} className="w-full">
+                {showRegisterClosedAlert && (
+                  <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Caja cerrada</AlertTitle>
+                    <AlertDescription>{CASH_REGISTER_CLOSED_MESSAGE}</AlertDescription>
+                  </Alert>
+                )}
+
+                <Button type="submit" disabled={submitting || registerBlocksOperations} className="w-full">
                   {submitting ? (
                     <>
                       <Loader2 className="mr-2 size-4 animate-spin" />

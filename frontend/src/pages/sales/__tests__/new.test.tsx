@@ -13,6 +13,7 @@ import * as productService from '@/services/product.service';
 import * as posService from '@/services/point-of-sale.service';
 import * as paymentService from '@/services/payment-method.service';
 import * as inventoryService from '@/services/inventory.service';
+import { cashRegisterService } from '@/services/cash-register.service';
 
 // Mock services
 vi.mock('@/services/sales.service');
@@ -20,6 +21,11 @@ vi.mock('@/services/product.service');
 vi.mock('@/services/point-of-sale.service');
 vi.mock('@/services/payment-method.service');
 vi.mock('@/services/inventory.service');
+vi.mock('@/services/cash-register.service', () => ({
+  cashRegisterService: {
+    getStatus: vi.fn(),
+  },
+}));
 
 vi.mock('@/providers/cart-provider', () => ({
   CartProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -65,6 +71,8 @@ const mockPointsOfSale = [
     isActive: true,
     allowManualPriceEdit: false,
     allowAdminSale: true,
+    allowComponentSelection: false,
+    allowCashRegister: false,
   },
   {
     id: 'pos-2',
@@ -73,6 +81,8 @@ const mockPointsOfSale = [
     isActive: true,
     allowManualPriceEdit: true,
     allowAdminSale: false,
+    allowComponentSelection: false,
+    allowCashRegister: false,
   },
   {
     id: 'pos-3',
@@ -81,6 +91,8 @@ const mockPointsOfSale = [
     isActive: false,
     allowManualPriceEdit: false,
     allowAdminSale: true,
+    allowComponentSelection: false,
+    allowCashRegister: false,
   },
 ];
 
@@ -454,5 +466,33 @@ describe('ManualSalesPage', () => {
     await waitFor(() => {
       expect(salesService.salesService.createSale).toHaveBeenCalled();
     });
+  });
+
+  it('should block sale submit when the register is closed', async () => {
+    const user = userEvent.setup();
+    const cashPos = { ...mockPointsOfSale[0], allowCashRegister: true };
+    vi.mocked(posService.pointOfSaleService.getPointsOfSale).mockResolvedValue([cashPos]);
+    vi.mocked(cashRegisterService.getStatus).mockResolvedValue({
+      allowCashRegister: true,
+      isOpen: false,
+      currentCash: 0,
+      expectedCash: null,
+      lastCloseAmount: 0,
+      hasLeftoverOpenSession: false,
+    });
+
+    renderWithProviders(<ManualSalesPage />);
+
+    await waitFor(() => expect(screen.getByText('Test POS 1')).toBeInTheDocument());
+
+    const searchInput = screen.getByPlaceholderText(/buscar producto/i);
+    await user.type(searchInput, 'SKU-001');
+    await user.click(await screen.findByText('Test Product 1'));
+
+    await waitFor(() => expect(screen.getByText(/10 unidades/i)).toBeInTheDocument());
+
+    const registerButton = screen.getByRole('button', { name: /registrar venta/i });
+    expect(registerButton).toBeDisabled();
+    expect(screen.getByText(/hay que abrir la caja antes de continuar/i)).toBeInTheDocument();
   });
 });

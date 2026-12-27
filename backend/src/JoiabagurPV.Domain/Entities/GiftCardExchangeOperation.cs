@@ -7,7 +7,14 @@ public class GiftCardExchangeOperation : BaseEntity
 {
     public Guid GiftCardId { get; set; }
 
-    public required string IdempotencyKey { get; set; }
+    public Guid PointOfSaleId { get; set; }
+
+    public Guid PaymentMethodId { get; set; }
+
+    /// <summary>
+    /// Present when the client sent an idempotency key; otherwise null.
+    /// </summary>
+    public string? IdempotencyKey { get; set; }
 
     public decimal CashDue { get; set; }
 
@@ -22,4 +29,8 @@ public class GiftCardExchangeOperation : BaseEntity
     public required string ReturnIdsCsv { get; set; }
 
     public virtual GiftCard GiftCard { get; set; } = null!;
+
+    public virtual PointOfSale PointOfSale { get; set; } = null!;
+
+    public virtual PaymentMethod PaymentMethod { get; set; } = null!;
 }

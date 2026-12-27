@@ -17,6 +17,7 @@ public class PointOfSaleService : IPointOfSaleService
     private readonly IUserPointOfSaleRepository _userPointOfSaleRepository;
     private readonly IPaymentMethodRepository _paymentMethodRepository;
     private readonly IPaymentMethodService _paymentMethodService;
+    private readonly ICashRegisterRepository _cashRegisterRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<PointOfSaleService> _logger;
 
@@ -25,6 +26,7 @@ public class PointOfSaleService : IPointOfSaleService
         IUserPointOfSaleRepository userPointOfSaleRepository,
         IPaymentMethodRepository paymentMethodRepository,
         IPaymentMethodService paymentMethodService,
+        ICashRegisterRepository cashRegisterRepository,
         IUnitOfWork unitOfWork,
         ILogger<PointOfSaleService> logger)
     {
@@ -32,6 +34,7 @@ public class PointOfSaleService : IPointOfSaleService
         _userPointOfSaleRepository = userPointOfSaleRepository;
         _paymentMethodRepository = paymentMethodRepository;
         _paymentMethodService = paymentMethodService;
+        _cashRegisterRepository = cashRegisterRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -79,7 +82,8 @@ public class PointOfSaleService : IPointOfSaleService
             IsActive = true,
             AllowManualPriceEdit = request.AllowManualPriceEdit,
             AllowAdminSale = request.AllowAdminSale,
-            AllowComponentSelection = request.AllowComponentSelection
+            AllowComponentSelection = request.AllowComponentSelection,
+            AllowCashRegister = request.AllowCashRegister
         };
 
         await _pointOfSaleRepository.AddAsync(pointOfSale);
@@ -122,9 +126,16 @@ public class PointOfSaleService : IPointOfSaleService
             throw new UnauthorizedAccessException("Solo un administrador puede cambiar la selección de componentes.");
         }
 
+        if (!request.AllowCashRegister && pointOfSale.AllowCashRegister
+            && await _cashRegisterRepository.IsSessionOpenAsync(pointOfSaleId))
+        {
+            throw new DomainException("No se puede desactivar la gestión de caja mientras hay una sesión abierta.");
+        }
+
         pointOfSale.AllowManualPriceEdit = request.AllowManualPriceEdit;
         pointOfSale.AllowAdminSale = request.AllowAdminSale;
         pointOfSale.AllowComponentSelection = request.AllowComponentSelection;
+        pointOfSale.AllowCashRegister = request.AllowCashRegister;
 
         await _pointOfSaleRepository.UpdateAsync(pointOfSale);
         await _unitOfWork.SaveChangesAsync();
@@ -184,6 +195,7 @@ public class PointOfSaleService : IPointOfSaleService
             AllowManualPriceEdit = pointOfSale.AllowManualPriceEdit,
             AllowAdminSale = pointOfSale.AllowAdminSale,
             AllowComponentSelection = pointOfSale.AllowComponentSelection,
+            AllowCashRegister = pointOfSale.AllowCashRegister,
             CreatedAt = pointOfSale.CreatedAt,
             UpdatedAt = pointOfSale.UpdatedAt
         };

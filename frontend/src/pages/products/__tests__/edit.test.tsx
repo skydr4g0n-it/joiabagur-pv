@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ProductEditPage } from '../edit';
 import { productService } from '@/services/product.service';
+import { catalogClassificationService } from '@/services/catalog-classification.service';
 import apiClient from '@/services/api.service';
 
 vi.mock('@/services/product.service', () => ({
@@ -24,6 +25,13 @@ vi.mock('@/providers/auth-provider', () => ({
 vi.mock('@/services/api.service', () => ({
   default: {
     get: vi.fn(),
+  },
+}));
+
+vi.mock('@/services/catalog-classification.service', () => ({
+  catalogClassificationService: {
+    getVocabulary: vi.fn(),
+    analyzeProduct: vi.fn(),
   },
 }));
 
@@ -49,9 +57,18 @@ function renderEditPage(productId: string = 'test-id') {
   );
 }
 
+const emptyVocabulary = {
+  pieceTypes: [],
+  materials: [],
+  stones: [],
+  chainTerms: [],
+  threadTerms: [],
+};
+
 describe('ProductEditPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(catalogClassificationService.getVocabulary).mockResolvedValue(emptyVocabulary);
   });
 
   it('should show loading state initially', () => {

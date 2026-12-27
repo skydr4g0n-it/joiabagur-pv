@@ -129,6 +129,7 @@ public class PointOfSaleMother
     public PointOfSaleMother Inactive() { _pos.IsActive = false; return this; }
     public PointOfSaleMother WithAllowManualPriceEdit(bool allow = true) { _pos.AllowManualPriceEdit = allow; return this; }
     public PointOfSaleMother WithAllowAdminSale(bool allow = true) { _pos.AllowAdminSale = allow; return this; }
+    public PointOfSaleMother WithAllowCashRegister(bool allow = true) { _pos.AllowCashRegister = allow; return this; }
 
     public async Task<PointOfSale> CreateAsync()
     {

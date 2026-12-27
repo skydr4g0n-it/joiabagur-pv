@@ -45,4 +45,6 @@ public class CreatePointOfSaleRequest
     /// Whether the sale screen offers a finding choice. Defaults to false. Independent of manual price edit.
     /// </summary>
     public bool AllowComponentSelection { get; set; }
+
+    public bool AllowCashRegister { get; set; }
 }

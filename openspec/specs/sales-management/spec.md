@@ -3,7 +3,9 @@
 ## Purpose
 
 Register sales at the POS via manual product selection with stock, payment method, and price-policy validation in one atomic flow.
+
 ## Requirements
+
 ### Requirement: Sales Registration by Manual Selection
 The system SHALL allow operators to register sales by manual product selection. The system SHALL NOT offer an AI-assisted image-recognition entry method. Manual registration SHALL validate stock availability, payment method assignment, operator authorization, and point-of-sale price policy before creating sale records. An optional documentation photo on a manual sale remains allowed by the sales API. The recognition capture page is not an entry point.
 
@@ -681,3 +683,23 @@ Each bulk sale line SHALL carry the same component choice as a single sale. Comp
 - **WHEN** the user submits the checkout
 - **THEN** the system persists no sale, no product movement, and no component movement
 
+### Requirement: Sales require an open cash register when enabled
+When a point of sale has `AllowCashRegister = true` and no open cash session, the system SHALL reject single sale creation and bulk checkout. The message SHALL be "Hay que abrir la caja antes de continuar." When the flag is false, sales SHALL keep the current authorization rules.
+
+#### Scenario: Single sale rejected while the register is closed
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and no open session
+- **WHEN** the operator creates a single sale at POS A
+- **THEN** the system returns 400 Bad Request
+- **AND** the message is "Hay que abrir la caja antes de continuar."
+- **AND** no sale is stored
+
+#### Scenario: Bulk checkout rejected while the register is closed
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and no open session
+- **WHEN** the operator submits a bulk checkout at POS A
+- **THEN** the system returns 400 Bad Request
+- **AND** no sale line is stored
+
+#### Scenario: Sale succeeds while the register is open
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and an open session
+- **WHEN** the operator creates a valid sale at POS A
+- **THEN** the system creates the sale

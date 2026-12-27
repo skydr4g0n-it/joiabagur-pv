@@ -14,6 +14,24 @@ import { ApiError, ApiResponse } from '@/types/api.types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
+function parseCashRegisterDiscrepancy(
+  status: number | undefined,
+  data: unknown,
+): ApiError['cashRegisterDiscrepancy'] {
+  if (status !== 409 || !data || typeof data !== 'object') {
+    return undefined;
+  }
+  const record = data as Record<string, unknown>;
+  const expected =
+    record.expectedAmount ?? record.ExpectedAmount;
+  const counted =
+    record.countedAmount ?? record.CountedAmount;
+  if (typeof expected !== 'number' || typeof counted !== 'number') {
+    return undefined;
+  }
+  return { expectedAmount: expected, countedAmount: counted };
+}
+
 // Token storage keys (must match auth.service.ts)
 const ACCESS_TOKEN_KEY = 'jpv_access_token';
 
@@ -154,10 +172,17 @@ apiClient.interceptors.response.use(
       }
     }
 
+    const responseData = error.response?.data;
+    const cashRegisterDiscrepancy = parseCashRegisterDiscrepancy(
+      error.response?.status,
+      responseData,
+    );
+
     const apiError: ApiError = {
       message,
       statusCode: error.response?.status || 500,
-      errors: error.response?.data?.errors,
+      errors: responseData?.errors,
+      cashRegisterDiscrepancy,
     };
 
     return Promise.reject(apiError);

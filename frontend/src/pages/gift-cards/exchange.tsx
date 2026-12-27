@@ -3,7 +3,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Search, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Loader2, Search, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
+import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
+import type { PointOfSale } from '@/types/point-of-sale.types';
 
 import { giftCardService } from '@/services/gift-card.service';
 import { productService } from '@/services/product.service';
@@ -65,6 +68,11 @@ export function GiftCardExchangePage() {
   const [findingOptions, setFindingOptions] = useState<FindingOption[]>([]);
   const [defaultFindingId, setDefaultFindingId] = useState<string | null>(null);
   const [findingChoice, setFindingChoice] = useState<FindingChoice | null>(null);
+  const [posMeta, setPosMeta] = useState<PointOfSale | null>(null);
+  const { registerBlocksOperations, showRegisterClosedAlert } = useCashRegisterStatus(
+    card?.pointOfSaleId,
+    posMeta?.allowCashRegister === true
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -95,14 +103,13 @@ export function GiftCardExchangePage() {
         ),
       )
       .catch(() => setPaymentMethods([]));
-    pointOfSaleService
-      .getPointsOfSale()
-      .then((list) =>
-        setSelectionEnabled(
-          list.find((pos) => pos.id === card.pointOfSaleId)?.allowComponentSelection ?? false,
-        ),
-      )
-      .catch(() => setSelectionEnabled(false));
+    void pointOfSaleService.getPointOfSale(card.pointOfSaleId).then((pos) => {
+      setPosMeta(pos);
+      setSelectionEnabled(pos.allowComponentSelection ?? false);
+    }).catch(() => {
+      setPosMeta(null);
+      setSelectionEnabled(false);
+    });
   }, [card]);
 
   const selectedLink = useMemo(
@@ -394,10 +401,19 @@ export function GiftCardExchangePage() {
               </SelectContent>
             </Select>
           </div>
+          {showRegisterClosedAlert && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Caja cerrada</AlertTitle>
+              <AlertDescription>{CASH_REGISTER_CLOSED_MESSAGE}</AlertDescription>
+            </Alert>
+          )}
+
           <Button
             className="w-full"
             disabled={
               submitting ||
+              registerBlocksOperations ||
               checkoutBlockedByFinding({
                 selectionEnabled,
                 options: findingOptions,

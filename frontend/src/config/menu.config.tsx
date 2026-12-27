@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   RotateCcw,
   Gift,
+  Banknote,
   FileText,
   Settings,
   CreditCard,
@@ -55,6 +56,11 @@ export const MENU_ADMINISTRATOR: MenuConfig = [
     title: 'Ventas',
     icon: ShoppingCart,
     path: ROUTES.SALES.ROOT,
+  },
+  {
+    title: 'Caja',
+    icon: Banknote,
+    path: ROUTES.CASH,
   },
   {
     title: 'Devoluciones',
@@ -118,6 +124,11 @@ export const MENU_OPERATOR: MenuConfig = [
     title: 'Ventas',
     icon: ShoppingCart,
     path: ROUTES.SALES.ROOT,
+  },
+  {
+    title: 'Caja',
+    icon: Banknote,
+    path: ROUTES.CASH,
   },
   {
     title: 'Devoluciones',

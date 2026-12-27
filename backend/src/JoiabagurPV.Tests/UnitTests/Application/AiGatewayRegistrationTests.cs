@@ -42,10 +42,20 @@ public class AiGatewayRegistrationTests
         return settings;
     }
 
+    /// <summary>
+    /// Legacy LLM enrich is only registered when rule-based catalog classification is disabled.
+    /// </summary>
+    private static Dictionary<string, string?> LegacyEnabledGateway(params (string Key, string? Value)[] extra)
+    {
+        var settings = EnabledGateway(extra);
+        settings[$"{CatalogClassificationOptions.SectionName}:Enabled"] = "false";
+        return settings;
+    }
+
     [Fact]
     public void AddAiGateway_WhenSecretMissing_FailsOnStart()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "http://localhost:8001")));
 
         ValidateStartup(provider).Should().Throw<OptionsValidationException>()
@@ -55,7 +65,7 @@ public class AiGatewayRegistrationTests
     [Fact]
     public void AddAiGateway_WhenSecretTooShortForHs256_FailsOnStart()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "http://localhost:8001"),
             ("AiGateway:JwtSecret", "short")));
 
@@ -66,7 +76,7 @@ public class AiGatewayRegistrationTests
     [Fact]
     public void AddAiGateway_WhenBaseUrlIsNotAbsolute_FailsOnStart()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "localhost:8001"),
             ("AiGateway:JwtSecret", ValidSecret)));
 
@@ -77,7 +87,7 @@ public class AiGatewayRegistrationTests
     [Fact]
     public void AddAiGateway_WithValidConfiguration_ResolvesTheClient()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "http://localhost:8001"),
             ("AiGateway:JwtSecret", ValidSecret)));
 
@@ -101,7 +111,7 @@ public class AiGatewayRegistrationTests
     [Fact]
     public void AddAiGateway_RegistersTheEnrichmentClientWithItsOwnConfiguredBudget()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "http://localhost:8001"),
             ("AiGateway:JwtSecret", ValidSecret),
             ("AiGateway:EnrichTimeoutMs", "45000")));
@@ -119,13 +129,28 @@ public class AiGatewayRegistrationTests
     [Fact]
     public void AddAiGateway_WhenEnrichBudgetIsNotPositive_FailsOnStart()
     {
-        using var provider = BuildProvider(EnabledGateway(
+        using var provider = BuildProvider(LegacyEnabledGateway(
             ("AiGateway:BaseUrl", "http://localhost:8001"),
             ("AiGateway:JwtSecret", ValidSecret),
             ("AiGateway:EnrichTimeoutMs", "0")));
 
         ValidateStartup(provider).Should().Throw<OptionsValidationException>()
             .WithMessage("*enrichment time budget*");
+    }
+
+    [Fact]
+    public void AddAiGateway_WhenCatalogClassificationEnabled_DoesNotRegisterLegacyClient()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            [$"{CatalogClassificationOptions.SectionName}:Enabled"] = "true",
+            ["AiGateway:Enabled"] = "true",
+            ["AiGateway:BaseUrl"] = "http://localhost:8001",
+            ["AiGateway:JwtSecret"] = ValidSecret,
+        });
+
+        provider.GetService<IStartupValidator>().Should().BeNull();
+        provider.GetService<IAiGatewayClient>().Should().BeNull();
     }
 
     private sealed class FixedTraceContextAccessor : ITraceContextAccessor

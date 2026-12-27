@@ -817,22 +817,22 @@
     "semantic_hash": "b99c8e20612657efb05d50f073bee4d4"
   },
   "backend/src/JoiabagurPV.Application/DTOs/PointOfSales/CreatePointOfSaleRequest.cs": {
-    "mtime": 1796751912.9781637,
-    "seen": 1797943692.3346574,
-    "ast_hash": "73515524fb4a5c7d46bed42619109632",
-    "semantic_hash": "73515524fb4a5c7d46bed42619109632"
+    "mtime": 1798392336.6720426,
+    "seen": 1798392566.7905087,
+    "ast_hash": "fb71e4b79bdeca9d398044e100493501",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/DTOs/PointOfSales/PointOfSaleDto.cs": {
-    "mtime": 1796751914.169528,
-    "seen": 1797943692.3347557,
-    "ast_hash": "649813416dd3906de1d6e0dd08133845",
-    "semantic_hash": "649813416dd3906de1d6e0dd08133845"
+    "mtime": 1798392332.6336706,
+    "seen": 1798392566.7905111,
+    "ast_hash": "63c080e7b3531978f8c227991041fca6",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/DTOs/PointOfSales/UpdatePointOfSaleRequest.cs": {
-    "mtime": 1796751913.6249838,
-    "seen": 1797943692.3348532,
-    "ast_hash": "0421f60c1e08bd86a9303ce43765c858",
-    "semantic_hash": "0421f60c1e08bd86a9303ce43765c858"
+    "mtime": 1798392332.63571,
+    "seen": 1798392566.7905135,
+    "ast_hash": "a06cef9c0840535e872fcc9ef16249e5",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/DTOs/Products/CreateProductRequest.cs": {
     "mtime": 1797331408.292809,
@@ -1051,10 +1051,10 @@
     "semantic_hash": "82b295cce410abd527d4d30dd8486574"
   },
   "backend/src/JoiabagurPV.Application/Extensions/ServiceCollectionExtensions.cs": {
-    "mtime": 1797941609.7961712,
-    "seen": 1797943692.3385386,
-    "ast_hash": "be7ecbf2a15e80b42633b3d4cbf70998",
-    "semantic_hash": "be7ecbf2a15e80b42633b3d4cbf70998"
+    "mtime": 1798392332.6336706,
+    "seen": 1798392566.7905989,
+    "ast_hash": "18a277a2ce375cdeb94e359efc2f559e",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/GiftCards/GiftCardAllocation.cs": {
     "mtime": 1797941609.7961712,
@@ -1525,10 +1525,10 @@
     "semantic_hash": "85fef8a98cc77a39ae6fe8be80645012"
   },
   "backend/src/JoiabagurPV.Application/Services/GiftCardService.cs": {
-    "mtime": 1797941609.7582178,
-    "seen": 1797943692.348167,
-    "ast_hash": "226766e63ce4e7c8bc2424fe3cbe8fab",
-    "semantic_hash": "226766e63ce4e7c8bc2424fe3cbe8fab"
+    "mtime": 1798396705.2135775,
+    "seen": 1798397731.6748965,
+    "ast_hash": "245d307e3f5135922098120c56dedbee",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/Services/ImageCompressionService.cs": {
     "mtime": 1768688633.2577882,
@@ -1603,10 +1603,10 @@
     "semantic_hash": "faec3d6f43daf00165d8280bed02bfa0"
   },
   "backend/src/JoiabagurPV.Application/Services/PointOfSaleService.cs": {
-    "mtime": 1796751919.6174457,
-    "seen": 1797943692.3496592,
-    "ast_hash": "74cd4f7975a32f1bdcaedfc9bd111c53",
-    "semantic_hash": "74cd4f7975a32f1bdcaedfc9bd111c53"
+    "mtime": 1798392337.0592973,
+    "seen": 1798392566.7908192,
+    "ast_hash": "1a733a4381a5ca85efc47e61ba224ffa",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/Services/PosCommissionReportService.cs": {
     "mtime": 1797941609.7367024,
@@ -1681,10 +1681,10 @@
     "semantic_hash": "dde8985128ff7f1a5fb20d219ddc1cb2"
   },
   "backend/src/JoiabagurPV.Application/Services/ReturnService.cs": {
-    "mtime": 1797941609.7397385,
-    "seen": 1797943692.3509517,
-    "ast_hash": "18fd66e4cf0aa0aa327ea69aea178f87",
-    "semantic_hash": "18fd66e4cf0aa0aa327ea69aea178f87"
+    "mtime": 1798396705.1817334,
+    "seen": 1798397731.6749191,
+    "ast_hash": "1baa8dbe1c5cebb6748f2fbd5fcb588c",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/Services/SaleComponentPrice.cs": {
     "mtime": 1796751814.6979032,
@@ -1693,10 +1693,10 @@
     "semantic_hash": "85d74a115464194568d37bb5a52407d3"
   },
   "backend/src/JoiabagurPV.Application/Services/SalesService.cs": {
-    "mtime": 1797941609.7437675,
-    "seen": 1797943692.3511636,
-    "ast_hash": "ee9ca77c77801d956b0c48dd570d8b88",
-    "semantic_hash": "ee9ca77c77801d956b0c48dd570d8b88"
+    "mtime": 1798396705.0857244,
+    "seen": 1798397731.674921,
+    "ast_hash": "39b2968815ee0f38876683354a2b1830",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Application/Services/StockImportService.cs": {
     "mtime": 1774032947.302669,
@@ -1957,10 +1957,10 @@
     "semantic_hash": "35cf27ec60b931625abf05dc4ceaebd3"
   },
   "backend/src/JoiabagurPV.Domain/Entities/GiftCardExchangeOperation.cs": {
-    "mtime": 1797941609.752887,
-    "seen": 1797943692.3557343,
-    "ast_hash": "3c7401c3a6c8b6b1663774beccbf1449",
-    "semantic_hash": "3c7401c3a6c8b6b1663774beccbf1449"
+    "mtime": 1798392209.2242532,
+    "seen": 1798392566.7909641,
+    "ast_hash": "26b07d5fc12ecb9195eb10d46a4a7492",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Domain/Entities/GiftCardReassignment.cs": {
     "mtime": 1797941609.752887,
@@ -2011,10 +2011,10 @@
     "semantic_hash": "5b0e518ceb517615eea1a8b2490c3d0b"
   },
   "backend/src/JoiabagurPV.Domain/Entities/PointOfSale.cs": {
-    "mtime": 1796751517.9172165,
-    "seen": 1797943692.3566554,
-    "ast_hash": "9c20c80acc750c639fc6a5948fa049b8",
-    "semantic_hash": "9c20c80acc750c639fc6a5948fa049b8"
+    "mtime": 1798392209.1001256,
+    "seen": 1798392566.790985,
+    "ast_hash": "fd95326f826d4f33637c56df4518bc37",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Domain/Entities/PointOfSaleCommissionTier.cs": {
     "mtime": 1792926099.8300745,
@@ -2365,10 +2365,10 @@
     "semantic_hash": "46b0780bd56312ea2d1bab391f179e89"
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/ApplicationDbContext.cs": {
-    "mtime": 1796751540.2443497,
-    "seen": 1797943692.3628185,
-    "ast_hash": "b135b96b0464c93bc04410acc4fb9e73",
-    "semantic_hash": "b135b96b0464c93bc04410acc4fb9e73"
+    "mtime": 1798392216.071188,
+    "seen": 1798392566.7911239,
+    "ast_hash": "ea1f349f8c806d4146e67cd2c441db6f",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/CatalogVocabularySynonymConfiguration.cs": {
     "mtime": 1795347906.6923184,
@@ -2425,10 +2425,10 @@
     "semantic_hash": "f969b95ad0a0e5c9eaf93385b04c338a"
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/GiftCardExchangeOperationConfiguration.cs": {
-    "mtime": 1797941609.7582178,
-    "seen": 1797943692.3639205,
-    "ast_hash": "4bc9c6c1d99d6b0cd0bdc79d5d8db598",
-    "semantic_hash": "4bc9c6c1d99d6b0cd0bdc79d5d8db598"
+    "mtime": 1798392216.2029407,
+    "seen": 1798392566.791153,
+    "ast_hash": "eea46a8b48e466dcd929b9b305a9afbf",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/GiftCardReassignmentConfiguration.cs": {
     "mtime": 1797941609.7582178,
@@ -2485,10 +2485,10 @@
     "semantic_hash": "19da85caf4478e0825ee7c24915417ed"
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/PointOfSaleConfiguration.cs": {
-    "mtime": 1796751530.6511948,
-    "seen": 1797943692.3649201,
-    "ast_hash": "15ae18eba89056c54a318227d0736f68",
-    "semantic_hash": "15ae18eba89056c54a318227d0736f68"
+    "mtime": 1798392216.0683124,
+    "seen": 1798392566.7911758,
+    "ast_hash": "b279f4859fc7bffa9b567cd6435d564b",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/PointOfSalePaymentMethodConfiguration.cs": {
     "mtime": 1768688633.2968695,
@@ -2869,10 +2869,10 @@
     "semantic_hash": "7293676b7d95965aa26be125d750a153"
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Migrations/ApplicationDbContextModelSnapshot.cs": {
-    "mtime": 1796753894.6215973,
-    "seen": 1797943692.3714094,
-    "ast_hash": "bdbfc3462d3aace24b9744c65337ee6d",
-    "semantic_hash": "bdbfc3462d3aace24b9744c65337ee6d"
+    "mtime": 1798392243.2749553,
+    "seen": 1798392566.7914388,
+    "ast_hash": "d04eaeff5240f33e12e2f0f128ac8d0a",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Infrastructure/Data/Repositories/CollectionRepository.cs": {
     "mtime": 1793007069.4851308,
@@ -3043,10 +3043,10 @@
     "semantic_hash": "001338f2b55458de6afbdb0c21f380eb"
   },
   "backend/src/JoiabagurPV.Infrastructure/Extensions/ServiceCollectionExtensions.cs": {
-    "mtime": 1797941609.7961712,
-    "seen": 1797943692.374446,
-    "ast_hash": "aef9ab9cc4a28575dd8192eed91ef0ea",
-    "semantic_hash": "aef9ab9cc4a28575dd8192eed91ef0ea"
+    "mtime": 1798392332.6300714,
+    "seen": 1798392566.7915,
+    "ast_hash": "b58e3c0cf0712efd435231a28861f6f8",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Infrastructure/JoiabagurPV.Infrastructure.csproj": {
     "mtime": 1797337356.9304187,
@@ -3181,10 +3181,10 @@
     "semantic_hash": "d8fe7dd150f712aff2596094da3ce255"
   },
   "backend/src/JoiabagurPV.Tests/IntegrationTests/PointOfSalesControllerTests.cs": {
-    "mtime": 1795001745.3716457,
-    "seen": 1797943692.3768315,
-    "ast_hash": "4ad49afcc8858fa58110034ac3853810",
-    "semantic_hash": "4ad49afcc8858fa58110034ac3853810"
+    "mtime": 1798392443.8042862,
+    "seen": 1798392566.791549,
+    "ast_hash": "c651870f2580f66c30705a8beea98103",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/IntegrationTests/PosCommissionGiftCardTests.cs": {
     "mtime": 1797941609.7698014,
@@ -3313,10 +3313,10 @@
     "semantic_hash": "eaf75f52ffebb36c205834e42ccbe4d1"
   },
   "backend/src/JoiabagurPV.Tests/TestHelpers/AiGatewayTestHost.cs": {
-    "mtime": 1794927445.2360666,
-    "seen": 1797943692.3789518,
-    "ast_hash": "3a1193d9ed06de2c4e4ac4a2e2f45483",
-    "semantic_hash": "3a1193d9ed06de2c4e4ac4a2e2f45483"
+    "mtime": 1798394941.554022,
+    "seen": 1798395438.547611,
+    "ast_hash": "af48a292331d643f8b04fd8bf4457fa9",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/TestHelpers/CatalogClassificationDraftFactory.cs": {
     "mtime": 1795517517.885371,
@@ -3361,10 +3361,10 @@
     "semantic_hash": "29c960124a248e94d5241335381f6ba9"
   },
   "backend/src/JoiabagurPV.Tests/TestHelpers/Mothers/TestDataMother.cs": {
-    "mtime": 1794306566.551431,
-    "seen": 1797943692.3797405,
-    "ast_hash": "9d60ff102ff90b74bba10443d17ebc42",
-    "semantic_hash": "9d60ff102ff90b74bba10443d17ebc42"
+    "mtime": 1798392409.288502,
+    "seen": 1798392566.7916043,
+    "ast_hash": "eb52b4c1bdf7301b582fde5ddcc75921",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/TestHelpers/SchemaAssert.cs": {
     "mtime": 1794927298.9566817,
@@ -3403,10 +3403,10 @@
     "semantic_hash": "36fe2838ec0ce7597620c9655ab5d84a"
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/AiGatewayRegistrationTests.cs": {
-    "mtime": 1794927556.704731,
-    "seen": 1797943692.3804538,
-    "ast_hash": "fd95b18ac659d0b5b09c41ec72e3f3eb",
-    "semantic_hash": "fd95b18ac659d0b5b09c41ec72e3f3eb"
+    "mtime": 1798394941.9464285,
+    "seen": 1798395438.547631,
+    "ast_hash": "ef39c3b8e45959df616de86397ad8fb7",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/AuthenticationServiceTests.cs": {
     "mtime": 1773260631.6214373,
@@ -3523,10 +3523,10 @@
     "semantic_hash": "291f90500588d8423ccba1baac0251aa"
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/PointOfSaleServiceTests.cs": {
-    "mtime": 1796752061.5217497,
-    "seen": 1797943692.38245,
-    "ast_hash": "82a3487bad619d5c551869bb25c9c1d2",
-    "semantic_hash": "82a3487bad619d5c551869bb25c9c1d2"
+    "mtime": 1798392383.6295955,
+    "seen": 1798392566.7916572,
+    "ast_hash": "e11b95b7bf2a6a0415a7f9be91ba4805",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/PosCommissionCalculatorTests.cs": {
     "mtime": 1793007069.5267224,
@@ -3547,10 +3547,10 @@
     "semantic_hash": "02e861caba20e70afd2b5012cf2d92ed"
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/ProductServiceTests.cs": {
-    "mtime": 1797420237.960844,
-    "seen": 1797943692.382917,
-    "ast_hash": "1f3acc35e5a183e433da36c1c7552386",
-    "semantic_hash": "1f3acc35e5a183e433da36c1c7552386"
+    "mtime": 1798394941.617343,
+    "seen": 1798395438.5476606,
+    "ast_hash": "3b5e690bf8489a9d384355a3fbc3e8f2",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/ProfileReviewPolicyTests.cs": {
     "mtime": 1794927185.7124763,
@@ -3565,10 +3565,10 @@
     "semantic_hash": "1f8d15c4c94552f043c0027cbc4a05f2"
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/ReturnServiceTests.cs": {
-    "mtime": 1797941609.7961712,
-    "seen": 1797943692.383234,
-    "ast_hash": "2e6d5f67ddd481673a305bbaf135ff7b",
-    "semantic_hash": "2e6d5f67ddd481673a305bbaf135ff7b"
+    "mtime": 1798392386.7893677,
+    "seen": 1798392566.7916708,
+    "ast_hash": "3eab919d96ff5d41415c79d9999f00b0",
+    "semantic_hash": ""
   },
   "backend/src/JoiabagurPV.Tests/UnitTests/Application/SaleComponentPriceTests.cs": {
     "mtime": 1796752064.633471,
@@ -7227,10 +7227,10 @@
     "semantic_hash": "f9b1c02f1d26ad1efc5a86248f421e2e"
   },
   "frontend/src/components/layouts/layout-8/components/main.tsx": {
-    "mtime": 1774380273.934075,
-    "seen": 1797943692.4445791,
-    "ast_hash": "0694bf215ef8079d1009fb743255b71f",
-    "semantic_hash": "0694bf215ef8079d1009fb743255b71f"
+    "mtime": 1798393220.1264699,
+    "seen": 1798394126.3342266,
+    "ast_hash": "e33dc80568f347663db64d3fcda02f2f",
+    "semantic_hash": ""
   },
   "frontend/src/components/layouts/layout-8/components/sidebar-footer.tsx": {
     "mtime": 1793007069.5562215,
@@ -8031,10 +8031,10 @@
     "semantic_hash": "d5a87f7a944849de425b4e5c4735eafd"
   },
   "frontend/src/config/menu.config.tsx": {
-    "mtime": 1797326779.7154624,
-    "seen": 1797943692.458559,
-    "ast_hash": "dc805205124387d9c534a0cdc0bcf9b2",
-    "semantic_hash": "dc805205124387d9c534a0cdc0bcf9b2"
+    "mtime": 1798393211.981513,
+    "seen": 1798394126.3345523,
+    "ast_hash": "b5c398310ed02a4b5119120872918bec",
+    "semantic_hash": ""
   },
   "frontend/src/config/types.ts": {
     "mtime": 1768688633.7467692,
@@ -8319,16 +8319,16 @@
     "semantic_hash": "6333396c4702518cee9bd481c7c74148"
   },
   "frontend/src/pages/gift-cards/exchange.tsx": {
-    "mtime": 1796752714.1515224,
-    "seen": 1797943692.4632766,
-    "ast_hash": "ff5cea4e82e89604aabb6f7d09578447",
-    "semantic_hash": "ff5cea4e82e89604aabb6f7d09578447"
+    "mtime": 1798396716.9158437,
+    "seen": 1798397731.6759198,
+    "ast_hash": "dff03d3c31ad30dec9fa5fd46cb72899",
+    "semantic_hash": ""
   },
   "frontend/src/pages/gift-cards/issue.tsx": {
-    "mtime": 1794306603.5827045,
-    "seen": 1797943692.4633708,
-    "ast_hash": "c6a0356b50d6e3d2754b906d245c2e16",
-    "semantic_hash": "c6a0356b50d6e3d2754b906d245c2e16"
+    "mtime": 1798396716.8322766,
+    "seen": 1798397731.675921,
+    "ast_hash": "17808e329329cdbb847fdbe7f41b6593",
+    "semantic_hash": ""
   },
   "frontend/src/pages/gift-cards/list.tsx": {
     "mtime": 1797941609.7582178,
@@ -8679,22 +8679,22 @@
     "semantic_hash": "98aaf68656fb8bb843948b9e22aed93e"
   },
   "frontend/src/pages/points-of-sale/components/point-of-sale-form.tsx": {
-    "mtime": 1797326791.3997493,
-    "seen": 1797943692.4691365,
-    "ast_hash": "2b8e24888138b1a325d9c6062d650b3b",
-    "semantic_hash": "2b8e24888138b1a325d9c6062d650b3b"
+    "mtime": 1798393220.214218,
+    "seen": 1798394126.3348198,
+    "ast_hash": "3d32cf8c1afc4113989bbc97b4187d45",
+    "semantic_hash": ""
   },
   "frontend/src/pages/points-of-sale/edit.tsx": {
-    "mtime": 1797326769.2937143,
-    "seen": 1797943692.4692364,
-    "ast_hash": "4db5be2fe008eb2a2485cc270f2a0b3f",
-    "semantic_hash": "4db5be2fe008eb2a2485cc270f2a0b3f"
+    "mtime": 1798393222.6670544,
+    "seen": 1798394126.334822,
+    "ast_hash": "83e6c645cda64ab90fc60af2b32efad5",
+    "semantic_hash": ""
   },
   "frontend/src/pages/points-of-sale/form-pages.test.tsx": {
-    "mtime": 1797326791.3997493,
-    "seen": 1797943692.4693317,
-    "ast_hash": "43b587e03bd31eb2e37b6490612d97fc",
-    "semantic_hash": "43b587e03bd31eb2e37b6490612d97fc"
+    "mtime": 1798393277.2115645,
+    "seen": 1798394126.3348246,
+    "ast_hash": "05b903505f173f663d0da299bb80127e",
+    "semantic_hash": ""
   },
   "frontend/src/pages/points-of-sale/index.tsx": {
     "mtime": 1797326780.3480835,
@@ -8703,10 +8703,10 @@
     "semantic_hash": "beab6af06cc0d113e1f3d7c2ac3e3293"
   },
   "frontend/src/pages/points-of-sale/new.tsx": {
-    "mtime": 1797326769.293203,
-    "seen": 1797943692.4695506,
-    "ast_hash": "eb430509bdc0cad779e9bc58b53a5523",
-    "semantic_hash": "eb430509bdc0cad779e9bc58b53a5523"
+    "mtime": 1798393220.0064454,
+    "seen": 1798394126.3348293,
+    "ast_hash": "8a2eef135e1e6a83a004bd910e886685",
+    "semantic_hash": ""
   },
   "frontend/src/pages/points-of-sale/points-of-sale.test.tsx": {
     "mtime": 1797326799.9167206,
@@ -8739,10 +8739,10 @@
     "semantic_hash": "a7282c8ae6a8fa35f51a839b3c524693"
   },
   "frontend/src/pages/products/__tests__/edit.test.tsx": {
-    "mtime": 1795002559.5353377,
-    "seen": 1797943692.4701707,
-    "ast_hash": "bebb6c66e6eff7996c6602db954b4111",
-    "semantic_hash": "bebb6c66e6eff7996c6602db954b4111"
+    "mtime": 1798394947.3703654,
+    "seen": 1798395438.5487797,
+    "ast_hash": "d9a361eb486fc12e84c345bf00360d13",
+    "semantic_hash": ""
   },
   "frontend/src/pages/products/catalog.tsx": {
     "mtime": 1797437908.7253015,
@@ -8841,10 +8841,10 @@
     "semantic_hash": "8edfe422b3e784ff84c0807696321835"
   },
   "frontend/src/pages/products/edit.test.tsx": {
-    "mtime": 1795349530.8654196,
-    "seen": 1797943692.4721613,
-    "ast_hash": "791ccbc18f7e0edec22a6ee63cc80d5a",
-    "semantic_hash": "791ccbc18f7e0edec22a6ee63cc80d5a"
+    "mtime": 1798394947.4979799,
+    "seen": 1798395438.5488024,
+    "ast_hash": "848b5f145ac927e2cfddd80bddcbe3c1",
+    "semantic_hash": ""
   },
   "frontend/src/pages/products/edit.tsx": {
     "mtime": 1797331428.0469847,
@@ -8937,10 +8937,10 @@
     "semantic_hash": "ed6b5ef81c94e148d93e8c6a582b47bf"
   },
   "frontend/src/pages/returns/new.tsx": {
-    "mtime": 1797941609.7961712,
-    "seen": 1797943692.4738705,
-    "ast_hash": "d7442729f1a6a1e47f99d693713495b2",
-    "semantic_hash": "d7442729f1a6a1e47f99d693713495b2"
+    "mtime": 1798396716.9168286,
+    "seen": 1798397731.6760068,
+    "ast_hash": "7babf14550d49ce1d24c1e6f6cf893c8",
+    "semantic_hash": ""
   },
   "frontend/src/pages/sales/__tests__/cart-gift-card.test.tsx": {
     "mtime": 1797941609.7417536,
@@ -8961,10 +8961,10 @@
     "semantic_hash": "01d79b7dfb41273bcda7a88b5ec1e040"
   },
   "frontend/src/pages/sales/__tests__/new.test.tsx": {
-    "mtime": 1794306781.4179182,
-    "seen": 1797943692.4742875,
-    "ast_hash": "47f758c8b09bc312ecd0b506645bae31",
-    "semantic_hash": "47f758c8b09bc312ecd0b506645bae31"
+    "mtime": 1798393289.7133834,
+    "seen": 1798394126.3349352,
+    "ast_hash": "1f3bcfa921831a5d96ca2a8f58ed091a",
+    "semantic_hash": ""
   },
   "frontend/src/pages/sales/__tests__/sales-index.test.tsx": {
     "mtime": 1794998684.4777465,
@@ -8979,10 +8979,10 @@
     "semantic_hash": "454f0b9c32e1d54265f8d1f7f37a35e0"
   },
   "frontend/src/pages/sales/cart.tsx": {
-    "mtime": 1796979407.4363618,
-    "seen": 1797943692.474582,
-    "ast_hash": "e54a3e2f23b9bba5f1f0597e554f319a",
-    "semantic_hash": "e54a3e2f23b9bba5f1f0597e554f319a"
+    "mtime": 1798396716.7927809,
+    "seen": 1798397731.6760128,
+    "ast_hash": "dca7c1b5da3dc28a8e44744245d4c581",
+    "semantic_hash": ""
   },
   "frontend/src/pages/sales/history.tsx": {
     "mtime": 1773091753.0594907,
@@ -8997,10 +8997,10 @@
     "semantic_hash": "9048b057585928371c76024225c2a3fd"
   },
   "frontend/src/pages/sales/new.tsx": {
-    "mtime": 1796752674.550874,
-    "seen": 1797943692.4748871,
-    "ast_hash": "bf0f97c68630d97f13645fd473b84694",
-    "semantic_hash": "bf0f97c68630d97f13645fd473b84694"
+    "mtime": 1798396714.0503314,
+    "seen": 1798397731.6760154,
+    "ast_hash": "455f4c4479e7969a1421031a5b6cd55b",
+    "semantic_hash": ""
   },
   "frontend/src/pages/sales/scan.tsx": {
     "mtime": 1793201989.176465,
@@ -9075,10 +9075,10 @@
     "semantic_hash": "15d50aa1cf8f7e156f40a89710a2af2c"
   },
   "frontend/src/routing/app-routing-setup.tsx": {
-    "mtime": 1797326779.893373,
-    "seen": 1797943692.4761648,
-    "ast_hash": "5371d4c4a8cc5ed2a83e37f9b6a40c21",
-    "semantic_hash": "5371d4c4a8cc5ed2a83e37f9b6a40c21"
+    "mtime": 1798393220.1264699,
+    "seen": 1798394126.3349807,
+    "ast_hash": "5ea8ce6d6b75a8a940dce7519f0d7e25",
+    "semantic_hash": ""
   },
   "frontend/src/routing/app-routing.tsx": {
     "mtime": 1768688633.885352,
@@ -9087,10 +9087,10 @@
     "semantic_hash": "a074d84407db47834f70ae8de28a0f4d"
   },
   "frontend/src/routing/routes.tsx": {
-    "mtime": 1797326769.1146624,
-    "seen": 1797943692.4763682,
-    "ast_hash": "55c32795ae062a0d8b440386d3fafce8",
-    "semantic_hash": "55c32795ae062a0d8b440386d3fafce8"
+    "mtime": 1798393208.8375225,
+    "seen": 1798394126.3349855,
+    "ast_hash": "59286a21b9144e945ab3c0d391667801",
+    "semantic_hash": ""
   },
   "frontend/src/services/__tests__/barcode-scanning.service.test.ts": {
     "mtime": 1784792975.9364455,
@@ -9111,10 +9111,10 @@
     "semantic_hash": "3b69c7675410e76c0d4aa431994cd98d"
   },
   "frontend/src/services/api.service.ts": {
-    "mtime": 1768694579.4476259,
-    "seen": 1797943692.476835,
-    "ast_hash": "70b079403988601ea47086fc115f1a37",
-    "semantic_hash": "70b079403988601ea47086fc115f1a37"
+    "mtime": 1798397123.95063,
+    "seen": 1798397731.6760325,
+    "ast_hash": "112507ffca36757f18ea90c37519ef9c",
+    "semantic_hash": ""
   },
   "frontend/src/services/auth.service.test.ts": {
     "mtime": 1794998684.3661034,
@@ -9378,10 +9378,10 @@
     "semantic_hash": "e4173130cc53f483234840224d95c5c8"
   },
   "frontend/src/types/api.types.ts": {
-    "mtime": 1768688633.919322,
-    "seen": 1797943692.4800744,
-    "ast_hash": "06750c48b53d1dd1dbb4384f21935d7c",
-    "semantic_hash": "06750c48b53d1dd1dbb4384f21935d7c"
+    "mtime": 1798397120.7862017,
+    "seen": 1798397731.67607,
+    "ast_hash": "4a0e535cac4b45b2ee0050e8e5115082",
+    "semantic_hash": ""
   },
   "frontend/src/types/auth.types.ts": {
     "mtime": 1768694579.4476259,
@@ -9444,10 +9444,10 @@
     "semantic_hash": "36fc4bc1ce2d807f01dfee161d552661"
   },
   "frontend/src/types/point-of-sale.types.ts": {
-    "mtime": 1796752590.5660512,
-    "seen": 1797943692.4811392,
-    "ast_hash": "b66b1f0ae4a8fe9e098bbdb11aaf3b23",
-    "semantic_hash": "b66b1f0ae4a8fe9e098bbdb11aaf3b23"
+    "mtime": 1798393208.9582973,
+    "seen": 1798394126.3351498,
+    "ast_hash": "a7d5f77ec64c277d1c29baa6e62bc593",
+    "semantic_hash": ""
   },
   "frontend/src/types/product.types.ts": {
     "mtime": 1797420302.2543714,
@@ -10856,9 +10856,9 @@
     "semantic_hash": ""
   },
   "Documentos/epicas.md": {
-    "mtime": 1796752297.5812652,
-    "seen": 1797946729.8899298,
-    "ast_hash": "7d1d2c13f271a84eb803e62e0c3aa875",
+    "mtime": 1798393359.5964859,
+    "seen": 1798394126.335762,
+    "ast_hash": "e96efeaf773dcceb73522911ab8029c9",
     "semantic_hash": ""
   },
   "Documentos/modelo-c4.md": {
@@ -10868,9 +10868,9 @@
     "semantic_hash": ""
   },
   "Documentos/modelo-de-datos.md": {
-    "mtime": 1797326965.8801222,
-    "seen": 1797946729.889932,
-    "ast_hash": "1caedbfe3f311b77dce42318955c2aaf",
+    "mtime": 1798393359.5265107,
+    "seen": 1798394126.3357666,
+    "ast_hash": "8fa7fc457ceeebecd902731ceb3dc00e",
     "semantic_hash": ""
   },
   "Documentos/prompts.md": {
@@ -12494,9 +12494,9 @@
     "semantic_hash": ""
   },
   "openspec/specs/frontend/spec.md": {
-    "mtime": 1797331564.322026,
-    "seen": 1797946729.8902378,
-    "ast_hash": "c228073ad4a5eb6ef88c690352b46253",
+    "mtime": 1798402733.690772,
+    "seen": 1798402880.8901386,
+    "ast_hash": "fdb3fce108662611a98ceb7db75adcb5",
     "semantic_hash": ""
   },
   "openspec/specs/frontend/troubleshooting.md": {
@@ -12506,9 +12506,9 @@
     "semantic_hash": ""
   },
   "openspec/specs/gift-cards/spec.md": {
-    "mtime": 1796759282.6052032,
-    "seen": 1797946729.890416,
-    "ast_hash": "77c4dad079bfd245a0ceb8e7513e5998",
+    "mtime": 1798402733.690772,
+    "seen": 1798402880.890141,
+    "ast_hash": "0fd1f274002bc39d09e16a606fbbe1ca",
     "semantic_hash": ""
   },
   "openspec/specs/image-recognition/spec.md": {
@@ -12536,9 +12536,9 @@
     "semantic_hash": ""
   },
   "openspec/specs/point-of-sale-management/spec.md": {
-    "mtime": 1797331579.6081426,
-    "seen": 1797946729.8904212,
-    "ast_hash": "27be09b40e19d5da26d6f44d85b4f791",
+    "mtime": 1798402733.690772,
+    "seen": 1798402880.8901467,
+    "ast_hash": "ca72169fe93d6fd75fb83426437d12d3",
     "semantic_hash": ""
   },
   "openspec/specs/pos-commission-tiers/spec.md": {
@@ -12554,15 +12554,15 @@
     "semantic_hash": ""
   },
   "openspec/specs/returns-management/spec.md": {
-    "mtime": 1796759282.6271574,
-    "seen": 1797946729.8904245,
-    "ast_hash": "3940cb83110dd5d344271ad26feaab39",
+    "mtime": 1798402733.706995,
+    "seen": 1798402880.8901503,
+    "ast_hash": "82a0ef605703dded336f1f6ccf8c488f",
     "semantic_hash": ""
   },
   "openspec/specs/sales-management/spec.md": {
-    "mtime": 1797331563.664621,
-    "seen": 1797946729.8904257,
-    "ast_hash": "b1d5284cc036ee9e892dfd35b7ed1734",
+    "mtime": 1798402733.706995,
+    "seen": 1798402880.8901515,
+    "ast_hash": "800409a98a57c3736fa69015ce61233e",
     "semantic_hash": ""
   },
   "openspec/specs/sales-reports/spec.md": {
@@ -12671,6 +12671,294 @@
     "mtime": 1794992405.810228,
     "seen": 1798110796.8741622,
     "ast_hash": "23ccd49f5c86d490f73b77c041f5b8ef",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.API/Controllers/PointOfSaleCashRegisterController.cs": {
+    "mtime": 1798402390.8763726,
+    "seen": 1798402485.0469704,
+    "ast_hash": "8e98b03e801771333deeb96debf9d524",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Application/DTOs/CashRegister/CashRegisterDtos.cs": {
+    "mtime": 1798398303.9812958,
+    "seen": 1798402485.0470574,
+    "ast_hash": "c572a128a8ffb1d0566aaf52cdffac09",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Application/Interfaces/ICashRegisterService.cs": {
+    "mtime": 1798402386.3989916,
+    "seen": 1798402485.0472333,
+    "ast_hash": "09734a11b546b2baf88c1bb5047a6400",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Application/Services/CashRegisterGate.cs": {
+    "mtime": 1798396705.0857244,
+    "seen": 1798397731.674868,
+    "ast_hash": "5cb640abf359525e2ebcc970f3b4e3df",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Application/Services/CashRegisterService.cs": {
+    "mtime": 1798402390.8724065,
+    "seen": 1798402485.047343,
+    "ast_hash": "29e79953ff77ffbcd7f6d6f65ca48137",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/CashRegister/CashMovementRules.cs": {
+    "mtime": 1798392319.2496526,
+    "seen": 1798392566.7909172,
+    "ast_hash": "0d95a59894929acde1d2095f23522799",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Constants/CashRegisterConstants.cs": {
+    "mtime": 1798392289.5130754,
+    "seen": 1798392566.7909286,
+    "ast_hash": "8fe859530bb32741061a3fc51e267e64",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Entities/CashDiscrepancy.cs": {
+    "mtime": 1798392209.1001256,
+    "seen": 1798392566.7909372,
+    "ast_hash": "7530be102f6801d7b9cd017e9d7c7bfd",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Entities/CashMovement.cs": {
+    "mtime": 1798392209.1001256,
+    "seen": 1798392566.7909415,
+    "ast_hash": "e520fc1ccc78e4c5a1e5ca746e97bc39",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Enums/CashMovementType.cs": {
+    "mtime": 1798392209.0970862,
+    "seen": 1798392566.7910256,
+    "ast_hash": "748c3aa17f0d66ad172776df2e6aac0c",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Exceptions/CashRegisterDiscrepancyException.cs": {
+    "mtime": 1798392289.5130754,
+    "seen": 1798392566.7910483,
+    "ast_hash": "add916541270bd4bdc88ab5e2021af74",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Domain/Interfaces/Repositories/ICashRegisterRepository.cs": {
+    "mtime": 1798402386.3989916,
+    "seen": 1798402485.0476952,
+    "ast_hash": "40ed88c24ac5ffeecb866c9dba562621",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/CashDiscrepancyConfiguration.cs": {
+    "mtime": 1798392216.058634,
+    "seen": 1798392566.7911263,
+    "ast_hash": "74826c8f5f0dafe070017de448a01371",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Infrastructure/Data/Configurations/CashMovementConfiguration.cs": {
+    "mtime": 1798392215.8405323,
+    "seen": 1798392566.7911289,
+    "ast_hash": "f54d4f84e73e1d52d271b05652270fef",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Infrastructure/Data/Migrations/20261227172403_AddCashRegister.Designer.cs": {
+    "mtime": 1798392243.2749553,
+    "seen": 1798392566.7914343,
+    "ast_hash": "0c7507ceab299662d5442ea31b44abde",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Infrastructure/Data/Migrations/20261227172403_AddCashRegister.cs": {
+    "mtime": 1798392243.2720184,
+    "seen": 1798392566.791437,
+    "ast_hash": "78c211a9100beaff7939c4f5bcf8af6e",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Infrastructure/Data/Repositories/CashRegisterRepository.cs": {
+    "mtime": 1798402386.4279675,
+    "seen": 1798402485.0479724,
+    "ast_hash": "b6fd05eb7df9f2d6914ff16c92ec2344",
+    "semantic_hash": ""
+  },
+  "backend/src/JoiabagurPV.Tests/IntegrationTests/CashRegisterTests.cs": {
+    "mtime": 1798398319.0020292,
+    "seen": 1798402485.048058,
+    "ast_hash": "c0d3edf4d0428721f492b10f450f47ae",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/cash-register.spec.ts": {
+    "mtime": 1798393289.7029145,
+    "seen": 1798394126.3328524,
+    "ast_hash": "810de92658c990418abefc56e81a1b4e",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/cash-register/cash-register-banner.tsx": {
+    "mtime": 1798402376.3737469,
+    "seen": 1798402485.048341,
+    "ast_hash": "5fc7514defb1c642720718c703ece867",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/layouts/cash-register-banner.test.tsx": {
+    "mtime": 1798402430.3073416,
+    "seen": 1798402485.048346,
+    "ast_hash": "ce9d54b781f9e248e801e05de58e9b68",
+    "semantic_hash": ""
+  },
+  "frontend/src/hooks/use-cash-register-status.ts": {
+    "mtime": 1798402381.123329,
+    "seen": 1798402485.049972,
+    "ast_hash": "08e7612c2f18399529a76de3a84d5812",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/cash.test.tsx": {
+    "mtime": 1798402433.76549,
+    "seen": 1798402485.0500767,
+    "ast_hash": "a7aaa0a97a9bc55eb959b8fcb0d86e30",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/index.tsx": {
+    "mtime": 1798402455.6951993,
+    "seen": 1798402485.0500789,
+    "ast_hash": "b41367ba230def78431552e7464693f3",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/cash-register.service.ts": {
+    "mtime": 1798402394.6571617,
+    "seen": 1798402485.0504198,
+    "ast_hash": "4acd8e8bb73e37757f83cdc13fed9a33",
+    "semantic_hash": ""
+  },
+  "frontend/src/types/cash-register.types.ts": {
+    "mtime": 1798398303.9828074,
+    "seen": 1798402485.0505176,
+    "ast_hash": "424776f05f954ab8016b7df07ff1d88e",
+    "semantic_hash": ""
+  },
+  "Documentos/Guias/caja.md": {
+    "mtime": 1798396711.4356425,
+    "seen": 1798397731.6761503,
+    "ast_hash": "f139f79c6c2b7e357d10dd9dcc57b697",
+    "semantic_hash": ""
+  },
+  "Documentos/Historias/HU-EP8-008.md": {
+    "mtime": 1798393359.4917536,
+    "seen": 1798394126.3354986,
+    "ast_hash": "392b3a85043e4287ea0d352efe661018",
+    "semantic_hash": ""
+  },
+  "Documentos/Historias/HU-EP8-009.md": {
+    "mtime": 1798393359.5145037,
+    "seen": 1798394126.3355017,
+    "ast_hash": "47b86b4fafc021e054fdd056a3747f08",
+    "semantic_hash": ""
+  },
+  "Documentos/Historias/HU-EP8-010.md": {
+    "mtime": 1798393359.5145037,
+    "seen": 1798394126.3355043,
+    "ast_hash": "6f5f1b90c3220501be26bb847b5ec24f",
+    "semantic_hash": ""
+  },
+  "Documentos/Historias/HU-EP8-011.md": {
+    "mtime": 1798396711.4356425,
+    "seen": 1798397731.676214,
+    "ast_hash": "711dfc4503684ef41d6b7aa3a154d22d",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/cash-count-resolution.test.ts": {
+    "mtime": 1798397662.6882873,
+    "seen": 1798397731.675908,
+    "ast_hash": "f1871cceed52a5f731046e884be8d992",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/cash-count-resolution.ts": {
+    "mtime": 1798397662.6347084,
+    "seen": 1798397731.6759093,
+    "ast_hash": "794df7a287a13178476ca897d822b5a1",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/cash-register-discrepancy.test.ts": {
+    "mtime": 1798397131.4538708,
+    "seen": 1798397731.6760297,
+    "ast_hash": "597d99ad74fecc7d33fff74c40f14662",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/cash-register-status-events.ts": {
+    "mtime": 1798402380.8883088,
+    "seen": 1798402485.0500095,
+    "ast_hash": "42fdc3d9b921cf5f6ae38c29df938453",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/cash-movement-discrepancy.test.ts": {
+    "mtime": 1798398303.9812958,
+    "seen": 1798402485.0500703,
+    "ast_hash": "b4f66ec668119c4b69c2cf09e81754cd",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/cash/cash-movement-discrepancy.ts": {
+    "mtime": 1798398303.9056563,
+    "seen": 1798402485.0500736,
+    "ast_hash": "0e82c8932ca0dafe677fb2d7bf35e1b6",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/.openspec.yaml": {
+    "mtime": 1798391318.8114755,
+    "seen": 1798402880.8893244,
+    "ast_hash": "12e165452b1a1e80f0260bd009fffd96",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/design.md": {
+    "mtime": 1798391414.142848,
+    "seen": 1798402880.890106,
+    "ast_hash": "b441dad67028afb5d7a479970fee9f44",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/proposal.md": {
+    "mtime": 1798391339.206946,
+    "seen": 1798402880.8901074,
+    "ast_hash": "807c113bde40cf85c4c547ae10a5dfb7",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/cash-register/spec.md": {
+    "mtime": 1798391368.4314785,
+    "seen": 1798402880.8901086,
+    "ast_hash": "21b6c5f47f7daf6924f722f14c1dba24",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/frontend/spec.md": {
+    "mtime": 1798396711.4356425,
+    "seen": 1798402880.8901098,
+    "ast_hash": "18acd69b73cb5f1716e8c46c6cb12745",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/gift-cards/spec.md": {
+    "mtime": 1798391376.820304,
+    "seen": 1798402880.890111,
+    "ast_hash": "4ba07f63c78022f2b2ff38463d7131b7",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/point-of-sale-management/spec.md": {
+    "mtime": 1798391374.5781467,
+    "seen": 1798402880.890112,
+    "ast_hash": "8b94ff42075bd6bbe6817c3a7adb7cb6",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/returns-management/spec.md": {
+    "mtime": 1798391377.8026824,
+    "seen": 1798402880.890113,
+    "ast_hash": "a4819349d8b7fbfab6042465ecef5fa6",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/specs/sales-management/spec.md": {
+    "mtime": 1798391375.707188,
+    "seen": 1798402880.890114,
+    "ast_hash": "1e5ab16f6a078ebfabacc7e390600fd6",
+    "semantic_hash": ""
+  },
+  "openspec/changes/archive/2026-12-27-add-pos-cash-register/tasks.md": {
+    "mtime": 1798395417.2164285,
+    "seen": 1798402880.890115,
+    "ast_hash": "babc42f23e434a5f8386399009115b4b",
+    "semantic_hash": ""
+  },
+  "openspec/specs/cash-register/spec.md": {
+    "mtime": 1798402733.6751044,
+    "seen": 1798402880.8901234,
+    "ast_hash": "3cdcc4a0da38c0b8888456f64d44374d",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

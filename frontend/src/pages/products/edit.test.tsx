@@ -36,6 +36,7 @@ vi.mock('@/services/product.service', () => ({
 
 vi.mock('@/services/catalog-classification.service', () => ({
   catalogClassificationService: {
+    getVocabulary: vi.fn(),
     analyzeProduct: vi.fn(),
   },
 }));
@@ -84,6 +85,14 @@ const mockCollections: Collection[] = [
   },
 ];
 
+const emptyCatalogVocabulary = {
+  pieceTypes: [],
+  materials: [],
+  stones: [],
+  chainTerms: [],
+  threadTerms: [],
+};
+
 const mockExistingProduct: Product = {
   id: 'prod-123',
   sku: 'JOY-001',
@@ -113,6 +122,7 @@ describe('ProductEditPage', () => {
     vi.clearAllMocks();
     vi.mocked(productService.getCollections).mockResolvedValue(mockCollections);
     vi.mocked(productService.getProduct).mockResolvedValue(mockExistingProduct);
+    vi.mocked(catalogClassificationService.getVocabulary).mockResolvedValue(emptyCatalogVocabulary);
   });
 
   describe('Form Pre-population (Task 12.8)', () => {

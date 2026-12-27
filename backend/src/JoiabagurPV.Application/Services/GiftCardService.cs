@@ -7,6 +7,7 @@ using JoiabagurPV.Domain.Common;
 using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Enums;
+using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using JoiabagurPV.Domain.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ public class GiftCardService : IGiftCardService
     private readonly IDashboardService _dashboardService;
     private readonly GiftCardCodeGenerator _codeGenerator;
     private readonly IComponentInventoryService _componentInventoryService;
+    private readonly ICashRegisterRepository _cashRegisterRepository;
 
     private const int ExchangeWindowDays = 30;
 
@@ -46,7 +48,8 @@ public class GiftCardService : IGiftCardService
         IUnitOfWork unitOfWork,
         IDashboardService dashboardService,
         GiftCardCodeGenerator codeGenerator,
-        IComponentInventoryService componentInventoryService)
+        IComponentInventoryService componentInventoryService,
+        ICashRegisterRepository cashRegisterRepository)
     {
         _giftCardRepository = giftCardRepository;
         _saleRepository = saleRepository;
@@ -62,6 +65,7 @@ public class GiftCardService : IGiftCardService
         _dashboardService = dashboardService;
         _codeGenerator = codeGenerator;
         _componentInventoryService = componentInventoryService;
+        _cashRegisterRepository = cashRegisterRepository;
     }
 
     public async Task<IssueGiftCardResult> IssueAsync(
@@ -95,6 +99,15 @@ public class GiftCardService : IGiftCardService
         var issueEligibilityError = PointOfSaleSaleEligibility.ValidateForSale(pos, isAdmin);
         if (issueEligibilityError != null)
             return new IssueGiftCardResult { Success = false, ErrorMessage = issueEligibilityError };
+
+        try
+        {
+            await CashRegisterGate.EnsureOpenIfEnabledAsync(pos, _cashRegisterRepository);
+        }
+        catch (DomainException ex)
+        {
+            return new IssueGiftCardResult { Success = false, ErrorMessage = ex.Message };
+        }
 
         try
         {
@@ -354,6 +367,15 @@ public class GiftCardService : IGiftCardService
         if (exchangePos == null)
             return new ExchangeGiftCardResult { Success = false, ErrorMessage = "Punto de venta no encontrado." };
 
+        try
+        {
+            await CashRegisterGate.EnsureOpenIfEnabledAsync(exchangePos, _cashRegisterRepository);
+        }
+        catch (DomainException ex)
+        {
+            return new ExchangeGiftCardResult { Success = false, ErrorMessage = ex.Message };
+        }
+
         var newProducts = new List<(Product Product, int Quantity, SaleComponentPlan Plan)>();
         foreach (var np in request.NewProducts)
         {
@@ -536,17 +558,16 @@ public class GiftCardService : IGiftCardService
 
             var cashDue = Math.Max(0m, newTotal - returnedTotal - newlyApplied + totalReleased);
 
-            if (!string.IsNullOrWhiteSpace(idempotencyKey))
+            await _giftCardRepository.AddExchangeOperationAsync(new GiftCardExchangeOperation
             {
-                await _giftCardRepository.AddExchangeOperationAsync(new GiftCardExchangeOperation
-                {
-                    GiftCardId = card.Id,
-                    IdempotencyKey = idempotencyKey,
-                    CashDue = cashDue,
-                    NewSaleIdsCsv = string.Join(',', newSaleIds),
-                    ReturnIdsCsv = string.Join(',', returnIds)
-                });
-            }
+                GiftCardId = card.Id,
+                PointOfSaleId = request.PointOfSaleId,
+                PaymentMethodId = request.PaymentMethodId,
+                IdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey,
+                CashDue = cashDue,
+                NewSaleIdsCsv = string.Join(',', newSaleIds),
+                ReturnIdsCsv = string.Join(',', returnIds)
+            });
 
             await _unitOfWork.SaveChangesAsync();
             await _unitOfWork.CommitTransactionAsync();

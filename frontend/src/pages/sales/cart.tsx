@@ -36,7 +36,11 @@ import {
 } from '@/components/ui/dialog';
 
 import { useCart } from '@/providers/cart-provider';
+import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
 import { salesService } from '@/services/sales.service';
+import { pointOfSaleService } from '@/services/point-of-sale.service';
+import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
+import type { PointOfSale } from '@/types/point-of-sale.types';
 import { inventoryService } from '@/services/inventory.service';
 import { giftCardService } from '@/services/gift-card.service';
 import { paymentMethodService } from '@/services/payment-method.service';
@@ -69,8 +73,22 @@ export function SalesCartPage() {
     clearCart,
   } = useCart();
 
+  const [posMeta, setPosMeta] = useState<PointOfSale | null>(null);
   const [stockMap, setStockMap] = useState<Record<string, StockStatus>>({});
   const [stockLoading, setStockLoading] = useState(false);
+  const { registerBlocksOperations, showRegisterClosedAlert } = useCashRegisterStatus(
+    pointOfSaleId ?? undefined,
+    posMeta?.allowCashRegister === true
+  );
+
+  useEffect(() => {
+    if (!pointOfSaleId) {
+      setPosMeta(null);
+      return;
+    }
+    void pointOfSaleService.getPointOfSale(pointOfSaleId).then(setPosMeta).catch(() => setPosMeta(null));
+  }, [pointOfSaleId]);
+
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [globalNote, setGlobalNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -206,7 +224,8 @@ export function SalesCartPage() {
   const findingShort = lines.some(
     (line) => line.componentAvailable != null && line.componentAvailable < line.quantity,
   );
-  const canCheckout = lineCount > 0 && !hasInsufficientStock && !findingShort && !stockLoading;
+  const canCheckout =
+    lineCount > 0 && !hasInsufficientStock && !findingShort && !stockLoading && !registerBlocksOperations;
 
   const handleRemoveLine = (line: CartLine) => {
     removeLine(line.id);
@@ -531,6 +550,14 @@ export function SalesCartPage() {
                 </span>
               </div>
             </div>
+
+            {showRegisterClosedAlert && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Caja cerrada</AlertTitle>
+                <AlertDescription>{CASH_REGISTER_CLOSED_MESSAGE}</AlertDescription>
+              </Alert>
+            )}
 
             <Button
               className="w-full"

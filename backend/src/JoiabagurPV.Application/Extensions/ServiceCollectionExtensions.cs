@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
 
         // Register point of sale management services
         services.AddScoped<IPointOfSaleService, PointOfSaleService>();
+        services.AddScoped<ICashRegisterService, CashRegisterService>();
         services.AddScoped<IPointOfSaleCommissionTierService, PointOfSaleCommissionTierService>();
         services.AddScoped<IPosCommissionReportService, PosCommissionReportService>();
 

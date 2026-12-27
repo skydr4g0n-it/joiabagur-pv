@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, RotateCcw, Camera, X, AlertCircle, CheckCircle2, Package } from 'lucide-react';
+import { ArrowLeft, Search, RotateCcw, Camera, X, AlertCircle, AlertTriangle, CheckCircle2, Package } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,9 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
+import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
 
 import { useAuth } from '@/providers/auth-provider';
 import { returnsService } from '@/services/returns.service';
@@ -65,6 +67,11 @@ export function NewReturnPage() {
   const [photoFileName, setPhotoFileName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const selectedPos = pointsOfSale.find((p) => p.id === selectedPosId);
+  const { registerBlocksOperations, showRegisterClosedAlert } = useCashRegisterStatus(
+    selectedPosId,
+    selectedPos?.allowCashRegister === true
+  );
 
   // Load points of sale on mount
   useEffect(() => {
@@ -617,10 +624,18 @@ export function NewReturnPage() {
                     </div>
                   )}
 
+                  {showRegisterClosedAlert && (
+                    <Alert variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTitle>Caja cerrada</AlertTitle>
+                      <AlertDescription>{CASH_REGISTER_CLOSED_MESSAGE}</AlertDescription>
+                    </Alert>
+                  )}
+
                   <Button
                     className="w-full"
                     size="lg"
-                    disabled={submitting || totalQuantity === 0}
+                    disabled={submitting || totalQuantity === 0 || registerBlocksOperations}
                     onClick={handleSubmit}
                   >
                     {submitting ? (

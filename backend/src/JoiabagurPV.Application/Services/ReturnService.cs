@@ -2,6 +2,7 @@ using JoiabagurPV.Application.DTOs.Returns;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Common;
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using JoiabagurPV.Domain.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,8 @@ public class ReturnService : IReturnService
     private readonly IDashboardService _dashboardService;
     private readonly IGiftCardRepository _giftCardRepository;
     private readonly IComponentInventoryService _componentInventoryService;
+    private readonly IPointOfSaleRepository _pointOfSaleRepository;
+    private readonly ICashRegisterRepository _cashRegisterRepository;
 
     private const int ReturnWindowDays = 30;
 
@@ -40,7 +43,9 @@ public class ReturnService : IReturnService
         IUnitOfWork unitOfWork,
         IDashboardService dashboardService,
         IGiftCardRepository giftCardRepository,
-        IComponentInventoryService componentInventoryService)
+        IComponentInventoryService componentInventoryService,
+        IPointOfSaleRepository pointOfSaleRepository,
+        ICashRegisterRepository cashRegisterRepository)
     {
         _returnRepository = returnRepository ?? throw new ArgumentNullException(nameof(returnRepository));
         _returnSaleRepository = returnSaleRepository ?? throw new ArgumentNullException(nameof(returnSaleRepository));
@@ -54,6 +59,8 @@ public class ReturnService : IReturnService
         _dashboardService = dashboardService ?? throw new ArgumentNullException(nameof(dashboardService));
         _giftCardRepository = giftCardRepository ?? throw new ArgumentNullException(nameof(giftCardRepository));
         _componentInventoryService = componentInventoryService ?? throw new ArgumentNullException(nameof(componentInventoryService));
+        _pointOfSaleRepository = pointOfSaleRepository ?? throw new ArgumentNullException(nameof(pointOfSaleRepository));
+        _cashRegisterRepository = cashRegisterRepository ?? throw new ArgumentNullException(nameof(cashRegisterRepository));
     }
 
     /// <inheritdoc/>
@@ -109,6 +116,25 @@ public class ReturnService : IReturnService
                         ErrorMessage = "El operador no está asignado a este punto de venta."
                     };
                 }
+            }
+
+            var returnPos = await _pointOfSaleRepository.GetByIdAsync(request.PointOfSaleId);
+            if (returnPos == null)
+            {
+                return new CreateReturnResult
+                {
+                    Success = false,
+                    ErrorMessage = "Punto de venta no encontrado."
+                };
+            }
+
+            try
+            {
+                await CashRegisterGate.EnsureOpenIfEnabledAsync(returnPos, _cashRegisterRepository);
+            }
+            catch (DomainException ex)
+            {
+                return new CreateReturnResult { Success = false, ErrorMessage = ex.Message };
             }
 
             // Validate product exists and is active

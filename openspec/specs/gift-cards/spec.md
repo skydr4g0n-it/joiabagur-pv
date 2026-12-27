@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-gift-cards. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Gift card issuance
 The system SHALL let an admin or an operator issue one gift card as a sale of the system product at the chosen face value. The sale SHALL use a payment method assigned to the card's point of sale and SHALL NOT require manual price edit to be enabled. The sale SHALL NOT create an inventory movement. An administrator SHALL issue only at a point of sale that is active and has `AllowAdminSale = true`. An operator SHALL issue only at an assigned active point of sale, whether or not `AllowAdminSale` is true.
 
@@ -391,3 +393,23 @@ The system SHALL render the card code as Code128 and as a QR from the issuance r
 - **THEN** the system shows that the gift card was already used
 - **AND** does not add the card to checkout
 
+### Requirement: Gift card issuance and exchange require an open cash register
+When a point of sale has `AllowCashRegister = true` and no open cash session, the system SHALL reject gift-card issuance and gift-card exchange. The message SHALL be "Hay que abrir la caja antes de continuar." Reassignment SHALL stay allowed while the register is closed.
+
+#### Scenario: Issuance rejected while the register is closed
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and no open session
+- **WHEN** the operator issues a gift card on POS A
+- **THEN** the system returns 400 Bad Request
+- **AND** the message is "Hay que abrir la caja antes de continuar."
+- **AND** no card or issuance sale is stored
+
+#### Scenario: Exchange rejected while the register is closed
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and no open session
+- **WHEN** the operator exchanges a linked product on POS A
+- **THEN** the system returns 400 Bad Request
+- **AND** no return or new sale is stored
+
+#### Scenario: Reassignment allowed while the register is closed
+- **GIVEN** a card on POS A with AllowCashRegister true and no open session
+- **WHEN** an administrator reassigns the card to POS B
+- **THEN** the card's current POS is POS B

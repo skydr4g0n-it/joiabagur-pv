@@ -28,6 +28,7 @@ export function PointOfSaleCreatePage() {
         allowManualPriceEdit: data.allowManualPriceEdit,
         allowAdminSale: data.allowAdminSale,
         allowComponentSelection: data.allowComponentSelection,
+        allowCashRegister: data.allowCashRegister,
       });
       toast.success('Punto de venta creado correctamente');
       navigate(ROUTES.POINTS_OF_SALE.ROOT);

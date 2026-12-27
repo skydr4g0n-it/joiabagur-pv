@@ -11,7 +11,12 @@ public class GiftCardExchangeOperationConfiguration : IEntityTypeConfiguration<G
         builder.ToTable("GiftCardExchangeOperations");
 
         builder.Property(e => e.IdempotencyKey)
-            .HasMaxLength(128)
+            .HasMaxLength(128);
+
+        builder.Property(e => e.PointOfSaleId)
+            .IsRequired();
+
+        builder.Property(e => e.PaymentMethodId)
             .IsRequired();
 
         builder.Property(e => e.NewSaleIdsCsv)
@@ -26,11 +31,22 @@ public class GiftCardExchangeOperationConfiguration : IEntityTypeConfiguration<G
             .HasPrecision(18, 2);
 
         builder.HasIndex(e => new { e.GiftCardId, e.IdempotencyKey })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("\"IdempotencyKey\" IS NOT NULL");
 
         builder.HasOne(e => e.GiftCard)
             .WithMany()
             .HasForeignKey(e => e.GiftCardId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(e => e.PointOfSale)
+            .WithMany()
+            .HasForeignKey(e => e.PointOfSaleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.PaymentMethod)
+            .WithMany()
+            .HasForeignKey(e => e.PaymentMethodId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

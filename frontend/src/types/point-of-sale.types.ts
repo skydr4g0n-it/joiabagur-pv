@@ -14,6 +14,7 @@ export interface PointOfSale {
   allowManualPriceEdit: boolean;
   allowAdminSale: boolean;
   allowComponentSelection: boolean;
+  allowCashRegister: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -27,6 +28,7 @@ export interface CreatePointOfSaleRequest {
   allowManualPriceEdit?: boolean;
   allowAdminSale?: boolean;
   allowComponentSelection?: boolean;
+  allowCashRegister?: boolean;
 }
 
 export interface UpdatePointOfSaleRequest {
@@ -38,6 +40,7 @@ export interface UpdatePointOfSaleRequest {
   allowManualPriceEdit: boolean;
   allowAdminSale: boolean;
   allowComponentSelection: boolean;
+  allowCashRegister: boolean;
 }
 
 export interface PointOfSaleStatusRequest {

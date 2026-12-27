@@ -44,9 +44,12 @@ public class ProductServiceTests
         _catalogClassificationsMock = new Mock<IRepository<ProductCatalogClassification>>();
         _catalogClassificationsMock.Setup(r => r.GetAll()).Returns(Array.Empty<ProductCatalogClassification>().BuildMock());
         _jewelryPieceTypesMock = new Mock<IRepository<JewelryPieceType>>();
-        _jewelryPieceTypesMock.Setup(r => r.GetAll()).Returns(Array.Empty<JewelryPieceType>().AsQueryable());
+        _jewelryPieceTypesMock.Setup(r => r.GetAll()).Returns(Array.Empty<JewelryPieceType>().BuildMock());
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _loggerMock = new Mock<ILogger<ProductService>>();
+        _fileStorageServiceMock
+            .Setup(s => s.GetUrlAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .ReturnsAsync("https://test.example/products/blob");
 
         _sut = new ProductService(
             _productRepositoryMock.Object,
@@ -370,6 +373,10 @@ public class ProductServiceTests
 
         result.Items.Should().ContainSingle(item => item.Id == pendingProduct.Id);
         result.TotalCount.Should().Be(1);
+
+        _catalogClassificationsMock
+            .Setup(r => r.GetAll())
+            .Returns(Array.Empty<ProductCatalogClassification>().BuildMock());
     }
 
     [Fact]

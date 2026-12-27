@@ -36,6 +36,7 @@ export const pointOfSaleSchema = z.object({
   allowManualPriceEdit: z.boolean(),
   allowAdminSale: z.boolean(),
   allowComponentSelection: z.boolean(),
+  allowCashRegister: z.boolean(),
 });
 
 export type PointOfSaleFormData = z.infer<typeof pointOfSaleSchema>;
@@ -50,6 +51,7 @@ const createDefaultValues: PointOfSaleFormData = {
   allowManualPriceEdit: false,
   allowAdminSale: true,
   allowComponentSelection: false,
+  allowCashRegister: false,
 };
 
 export function pointOfSaleToFormData(pointOfSale: PointOfSale): PointOfSaleFormData {
@@ -63,6 +65,7 @@ export function pointOfSaleToFormData(pointOfSale: PointOfSale): PointOfSaleForm
     allowManualPriceEdit: pointOfSale.allowManualPriceEdit,
     allowAdminSale: pointOfSale.allowAdminSale,
     allowComponentSelection: pointOfSale.allowComponentSelection ?? false,
+    allowCashRegister: pointOfSale.allowCashRegister ?? false,
   };
 }
 
@@ -234,6 +237,29 @@ export function PointOfSaleForm({
                   En un colgante, una pulsera o unos pendientes se elige el componente o ninguno, y el
                   precio suma su diferencia. Apagado, no hay selector y se descuenta el componente
                   asociado al precio oficial.
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={isSubmitting}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="allowCashRegister"
+          render={({ field }) => (
+            <FormItem className="flex items-center justify-between rounded-lg border p-3">
+              <div className="space-y-0.5">
+                <FormLabel>Gestión de caja</FormLabel>
+                <FormDescription>
+                  Hay que abrir la caja para vender, emitir o canjear tarjetas y registrar devoluciones.
+                  Al cerrar se cuenta el efectivo.
                 </FormDescription>
               </div>
               <FormControl>

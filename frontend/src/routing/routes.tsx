@@ -48,6 +48,7 @@ export const ROUTES = {
     HISTORY: '/returns/history',
     DETAIL: (id: string) => `/returns/${id}`,
   },
+  CASH: '/cash',
   GIFT_CARDS: {
     ROOT: '/gift-cards',
     ISSUE: '/gift-cards/issue',

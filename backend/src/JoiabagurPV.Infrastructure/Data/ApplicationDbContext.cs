@@ -158,6 +158,16 @@ public class ApplicationDbContext : DbContext
     public DbSet<GiftCardExchangeOperation> GiftCardExchangeOperations { get; set; }
 
     /// <summary>
+    /// Gets or sets the CashMovements DbSet.
+    /// </summary>
+    public DbSet<CashMovement> CashMovements { get; set; }
+
+    /// <summary>
+    /// Gets or sets the CashDiscrepancies DbSet.
+    /// </summary>
+    public DbSet<CashDiscrepancy> CashDiscrepancies { get; set; }
+
+    /// <summary>
     /// Gets or sets the ProductAiProfiles DbSet.
     /// </summary>
     public DbSet<ProductAiProfile> ProductAiProfiles { get; set; }

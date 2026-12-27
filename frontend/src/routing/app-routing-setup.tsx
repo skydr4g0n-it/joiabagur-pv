@@ -28,6 +28,7 @@ const SalesHistoryPage = lazy(() => import('@/pages/sales/history'));
 const ReturnsPage = lazy(() => import('@/pages/returns'));
 const NewReturnPage = lazy(() => import('@/pages/returns/new'));
 const ReturnsHistoryPage = lazy(() => import('@/pages/returns/history'));
+const CashRegisterPage = lazy(() => import('@/pages/cash'));
 const GiftCardsListPage = lazy(() => import('@/pages/gift-cards/list'));
 const GiftCardIssuePage = lazy(() => import('@/pages/gift-cards/issue'));
 const GiftCardDetailPage = lazy(() => import('@/pages/gift-cards/detail'));
@@ -86,6 +87,7 @@ export function AppRoutingSetup() {
             <Route path={ROUTES.SALES.NEW_SCAN} element={<ScanSalesPage />} />
             <Route path={ROUTES.SALES.CART} element={<SalesCartPage />} />
             <Route path={ROUTES.SALES.HISTORY} element={<SalesHistoryPage />} />
+            <Route path={ROUTES.CASH} element={<CashRegisterPage />} />
             <Route path={ROUTES.RETURNS.ROOT} element={<ReturnsPage />} />
             <Route path={ROUTES.RETURNS.NEW} element={<NewReturnPage />} />
             <Route path={ROUTES.RETURNS.HISTORY} element={<ReturnsHistoryPage />} />

@@ -53,6 +53,10 @@ public class PointOfSaleConfiguration : IEntityTypeConfiguration<PointOfSale>
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(pos => pos.AllowCashRegister)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.HasIndex(pos => pos.IsActive);
 
         // Relationships

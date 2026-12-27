@@ -18,6 +18,11 @@ export interface ApiError {
   message: string;
   statusCode: number;
   errors?: Record<string, string[]>;
+  /** Set when the API returns 409 for cash open/close count mismatch. */
+  cashRegisterDiscrepancy?: {
+    expectedAmount: number;
+    countedAmount: number;
+  };
 }
 
 /**

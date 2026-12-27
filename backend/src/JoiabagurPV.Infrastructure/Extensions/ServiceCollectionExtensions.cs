@@ -71,6 +71,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInventoryMovementRepository, InventoryMovementRepository>();
         services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddScoped<IGiftCardRepository, GiftCardRepository>();
+        services.AddScoped<ICashRegisterRepository, CashRegisterRepository>();
         services.AddScoped<ISalePhotoRepository, SalePhotoRepository>();
         services.AddScoped<IReturnRepository, ReturnRepository>();
         services.AddScoped<IReturnSaleRepository, ReturnSaleRepository>();

@@ -7,6 +7,7 @@ using JoiabagurPV.Domain.Common;
 using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Enums;
+using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
 using JoiabagurPV.Domain.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +34,7 @@ public class SalesService : ISalesService
     private readonly IGiftCardRepository _giftCardRepository;
     private readonly IPaymentMethodRepository _paymentMethodRepository;
     private readonly IComponentInventoryService _componentInventoryService;
+    private readonly ICashRegisterRepository _cashRegisterRepository;
 
     public SalesService(
         ISaleRepository saleRepository,
@@ -49,7 +51,8 @@ public class SalesService : ISalesService
         IPosCommissionReportService commissionReportService,
         IGiftCardRepository giftCardRepository,
         IPaymentMethodRepository paymentMethodRepository,
-        IComponentInventoryService componentInventoryService)
+        IComponentInventoryService componentInventoryService,
+        ICashRegisterRepository cashRegisterRepository)
     {
         _saleRepository = saleRepository ?? throw new ArgumentNullException(nameof(saleRepository));
         _salePhotoRepository = salePhotoRepository ?? throw new ArgumentNullException(nameof(salePhotoRepository));
@@ -66,6 +69,7 @@ public class SalesService : ISalesService
         _giftCardRepository = giftCardRepository ?? throw new ArgumentNullException(nameof(giftCardRepository));
         _paymentMethodRepository = paymentMethodRepository ?? throw new ArgumentNullException(nameof(paymentMethodRepository));
         _componentInventoryService = componentInventoryService ?? throw new ArgumentNullException(nameof(componentInventoryService));
+        _cashRegisterRepository = cashRegisterRepository ?? throw new ArgumentNullException(nameof(cashRegisterRepository));
     }
 
     /// <inheritdoc/>
@@ -155,6 +159,15 @@ public class SalesService : ISalesService
                     Success = false,
                     ErrorMessage = saleEligibilityError
                 };
+            }
+
+            try
+            {
+                await CashRegisterGate.EnsureOpenIfEnabledAsync(pointOfSale, _cashRegisterRepository);
+            }
+            catch (DomainException ex)
+            {
+                return new CreateSaleResult { Success = false, ErrorMessage = ex.Message };
             }
 
             // Reject manual price when POS disallows overrides
@@ -510,6 +523,15 @@ public class SalesService : ISalesService
             if (bulkEligibilityError != null)
             {
                 return new CreateBulkSalesResult { Success = false, ErrorMessage = bulkEligibilityError };
+            }
+
+            try
+            {
+                await CashRegisterGate.EnsureOpenIfEnabledAsync(pointOfSale, _cashRegisterRepository);
+            }
+            catch (DomainException ex)
+            {
+                return new CreateBulkSalesResult { Success = false, ErrorMessage = ex.Message };
             }
 
             try

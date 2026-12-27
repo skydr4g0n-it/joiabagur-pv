@@ -37,6 +37,7 @@ const mockPointOfSale = {
   allowManualPriceEdit: false,
   allowAdminSale: true,
   allowComponentSelection: true,
+  allowCashRegister: true,
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
@@ -111,6 +112,32 @@ describe('Point of sale form pages', () => {
     });
     expect(screen.getByRole('link', { name: /volver a puntos de venta/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /actualizar/i })).not.toBeInTheDocument();
+  });
+
+  it('should show the cash register copy when the edit page opens', async () => {
+    renderEditPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Gestión de caja')).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText(
+        /Hay que abrir la caja para vender, emitir o canjear tarjetas y registrar devoluciones/i
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('should default cash register management to off when creating a point of sale', async () => {
+    render(
+      <MemoryRouter initialEntries={[ROUTES.POINTS_OF_SALE.NEW]}>
+        <Routes>
+          <Route path={ROUTES.POINTS_OF_SALE.NEW} element={<PointOfSaleCreatePage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const toggle = await screen.findByRole('switch', { name: /gestión de caja/i });
+    expect(toggle).not.toBeChecked();
   });
 
   it('should omit active switch on create page', async () => {

@@ -56,6 +56,11 @@ public class PointOfSaleDto
     public bool AllowComponentSelection { get; set; }
 
     /// <summary>
+    /// Whether cash register sessions are required before cash-affecting operations.
+    /// </summary>
+    public bool AllowCashRegister { get; set; }
+
+    /// <summary>
     /// When the point of sale was created.
     /// </summary>
     public DateTime CreatedAt { get; set; }

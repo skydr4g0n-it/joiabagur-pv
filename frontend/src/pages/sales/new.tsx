@@ -33,6 +33,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 import { useAuth } from '@/providers/auth-provider';
 import { useCart } from '@/providers/cart-provider';
+import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
+import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
 import { filterPointsOfSaleForSaleRegistration } from '@/lib/point-of-sale-sale-filter';
 import { getImageUrl } from '@/lib/image-url';
 import { formatCurrency } from '@/lib/format-currency';
@@ -283,6 +285,10 @@ export function ManualSalesPage() {
   // Check if selected POS allows manual price edit
   const selectedPos = pointsOfSale.find((pos) => pos.id === selectedPosId);
   const allowManualPriceEdit = selectedPos?.allowManualPriceEdit ?? false;
+  const { registerBlocksOperations, showRegisterClosedAlert } = useCashRegisterStatus(
+    selectedPosId,
+    selectedPos?.allowCashRegister === true
+  );
 
   // Reset manual price when POS changes or when manual editing is disabled
   useEffect(() => {
@@ -928,11 +934,19 @@ export function ManualSalesPage() {
               </div>
             </div>
 
+            {showRegisterClosedAlert && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Caja cerrada</AlertTitle>
+                <AlertDescription>{CASH_REGISTER_CLOSED_MESSAGE}</AlertDescription>
+              </Alert>
+            )}
+
             {/* Submit Buttons */}
             <Button 
               className="w-full" 
               size="lg"
-              disabled={!isFormValid}
+              disabled={!isFormValid || registerBlocksOperations}
               onClick={() => setConfirmDialogOpen(true)}
             >
               <ShoppingCart className="mr-2 h-5 w-5" />
@@ -943,7 +957,7 @@ export function ManualSalesPage() {
               className="w-full"
               size="lg"
               variant="outline"
-              disabled={!isFormValid}
+              disabled={!isFormValid || registerBlocksOperations}
               onClick={handleAddToCart}
             >
               <Plus className="mr-2 h-5 w-5" />

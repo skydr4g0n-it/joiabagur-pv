@@ -1,5 +1,8 @@
 using FluentAssertions;
+using JoiabagurPV.Application.DTOs.CashRegister;
+using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Tests.TestHelpers;
+using JoiabagurPV.Tests.TestHelpers.Mothers;
 using JoiabagurPV.Application.DTOs.Auth;
 using JoiabagurPV.Application.DTOs.PaymentMethods;
 using JoiabagurPV.Application.DTOs.PointOfSales;
@@ -924,6 +927,68 @@ public class PointOfSalesControllerTests : IAsyncLifetime
         var pointOfSale = await response.Content.ReadFromJsonAsync<PointOfSaleDto>();
         pointOfSale.Should().NotBeNull();
         pointOfSale!.AllowManualPriceEdit.Should().BeTrue();
+    }
+
+    #endregion
+
+    #region AllowCashRegister Tests
+
+    [Fact]
+    public async Task Create_WithoutAllowCashRegister_DefaultsFalse()
+    {
+        var request = new CreatePointOfSaleRequest
+        {
+            Name = "Default CR Store",
+            Code = "DCR-001"
+        };
+
+        var response = await _adminClient!.PostAsJsonAsync("/api/point-of-sales", request);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var pointOfSale = await response.Content.ReadFromJsonAsync<PointOfSaleDto>();
+        pointOfSale!.AllowCashRegister.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Update_OperatorSetsAllowCashRegister_Forbidden()
+    {
+        var createResponse = await _adminClient!.PostAsJsonAsync("/api/point-of-sales", new CreatePointOfSaleRequest
+        {
+            Name = "CR Operator Store",
+            Code = "CROP-001",
+            AllowCashRegister = true
+        });
+        var createdPos = await createResponse.Content.ReadFromJsonAsync<PointOfSaleDto>();
+        _operatorClient = await CreateAuthenticatedClientAsync("testoperator", "Operator123!");
+
+        var updateRequest = new UpdatePointOfSaleRequest
+        {
+            Name = "CR Operator Store",
+            IsActive = true,
+            AllowCashRegister = false
+        };
+
+        var response = await _operatorClient.PutAsJsonAsync($"/api/point-of-sales/{createdPos!.Id}", updateRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Update_DisableAllowCashRegisterWhileOpen_BadRequest()
+    {
+        using var scope = _factory.Services.CreateScope();
+        using var mother = new TestDataMother(scope.ServiceProvider);
+        var pos = await mother.PointOfSale().WithCode("CR-OPEN-1").WithAllowCashRegister(true).CreateAsync();
+        var op = await mother.User().WithUsername("cropen").AsOperator().AssignedTo(pos.Id).CreateAsync();
+        var cashRegister = scope.ServiceProvider.GetRequiredService<ICashRegisterService>();
+        await cashRegister.OpenAsync(pos.Id, new CashCountRequest { CountedAmount = 10m }, op.Id, false);
+
+        var updateRequest = new UpdatePointOfSaleRequest
+        {
+            Name = pos.Name,
+            IsActive = true,
+            AllowCashRegister = false
+        };
+        var response = await _adminClient!.PutAsJsonAsync($"/api/point-of-sales/{pos.Id}", updateRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     #endregion

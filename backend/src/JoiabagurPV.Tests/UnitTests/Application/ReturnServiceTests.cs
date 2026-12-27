@@ -29,6 +29,8 @@ public class ReturnServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IDashboardService> _dashboardServiceMock;
     private readonly Mock<IGiftCardRepository> _giftCardRepositoryMock;
+    private readonly Mock<IPointOfSaleRepository> _pointOfSaleRepositoryMock;
+    private readonly Mock<ICashRegisterRepository> _cashRegisterRepositoryMock;
     private readonly ReturnService _sut;
 
     public ReturnServiceTests()
@@ -46,6 +48,14 @@ public class ReturnServiceTests
         _giftCardRepositoryMock = new Mock<IGiftCardRepository>();
         _giftCardRepositoryMock.Setup(x => x.IsIssuanceSaleAsync(It.IsAny<Guid>())).ReturnsAsync(false);
         _giftCardRepositoryMock.Setup(x => x.SaleHasGiftCardCoverageAsync(It.IsAny<Guid>())).ReturnsAsync(false);
+        _pointOfSaleRepositoryMock = new Mock<IPointOfSaleRepository>();
+        _cashRegisterRepositoryMock = new Mock<ICashRegisterRepository>();
+        _pointOfSaleRepositoryMock
+            .Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
+            .ReturnsAsync(new PointOfSale { Name = "POS", Code = "T1", AllowCashRegister = false });
+        _cashRegisterRepositoryMock
+            .Setup(x => x.IsSessionOpenAsync(It.IsAny<Guid>()))
+            .ReturnsAsync(false);
 
         _sut = new ReturnService(
             _returnRepositoryMock.Object,
@@ -59,7 +69,9 @@ public class ReturnServiceTests
             _unitOfWorkMock.Object,
             _dashboardServiceMock.Object,
             _giftCardRepositoryMock.Object,
-            Mock.Of<IComponentInventoryService>());
+            Mock.Of<IComponentInventoryService>(),
+            _pointOfSaleRepositoryMock.Object,
+            _cashRegisterRepositoryMock.Object);
     }
 
     #region CreateReturn Validation Tests

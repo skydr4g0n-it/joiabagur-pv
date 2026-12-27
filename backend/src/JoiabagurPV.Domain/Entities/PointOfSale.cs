@@ -55,6 +55,12 @@ public class PointOfSale : BaseEntity
     public bool AllowComponentSelection { get; set; }
 
     /// <summary>
+    /// Whether cash register open/close sessions are required before cash-affecting operations.
+    /// Only configurable by administrators. Defaults to false.
+    /// </summary>
+    public bool AllowCashRegister { get; set; }
+
+    /// <summary>
     /// Navigation property for operator assignments.
     /// </summary>
     public ICollection<UserPointOfSale> OperatorAssignments { get; set; } = new List<UserPointOfSale>();

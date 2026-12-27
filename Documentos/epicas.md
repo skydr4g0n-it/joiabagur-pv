@@ -242,7 +242,8 @@ Permite crear, editar y gestionar los puntos de venta del sistema, incluyendo as
 - Configuración de disponibilidad para venta del administrador (`AllowAdminSale`)
 
 **Entidades del modelo de datos relacionadas:**
-- `PointOfSale` (información del punto de venta, incluye `AllowManualPriceEdit` y `AllowAdminSale`)
+- `PointOfSale` (información del punto de venta, incluye `AllowManualPriceEdit`, `AllowAdminSale`, `AllowCashRegister`)
+- `CashMovement`, `CashDiscrepancy` (caja por punto de venta y sesión)
 - `UserPointOfSale` (asignación de operadores)
 - `PointOfSalePaymentMethod` (asignación de métodos de pago)
 
@@ -254,6 +255,10 @@ Permite crear, editar y gestionar los puntos de venta del sistema, incluyendo as
 - [HU-EP8-005: Configurar edición manual de precio por punto de venta](Historias/HU-EP8-005.md)
 - [HU-EP8-006: Configurar disponibilidad de punto de venta para venta del administrador](Historias/HU-EP8-006.md)
 - [HU-EP8-007: Activar la selección de componente en el punto de venta](Historias/HU-EP8-007.md)
+- [HU-EP8-008: Activar la gestión de caja en el punto de venta](Historias/HU-EP8-008.md)
+- [HU-EP8-009: Abrir, ajustar y cerrar la caja](Historias/HU-EP8-009.md)
+- [HU-EP8-010: Revisar discrepancias de caja](Historias/HU-EP8-010.md)
+- [HU-EP8-011: Bloquear operaciones con la caja cerrada](Historias/HU-EP8-011.md)
 
 ---
 

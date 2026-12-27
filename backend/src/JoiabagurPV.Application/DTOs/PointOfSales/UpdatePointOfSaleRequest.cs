@@ -44,4 +44,6 @@ public class UpdatePointOfSaleRequest
     /// Whether the sale screen offers a finding choice. Independent of manual price edit.
     /// </summary>
     public bool AllowComponentSelection { get; set; }
+
+    public bool AllowCashRegister { get; set; }
 }

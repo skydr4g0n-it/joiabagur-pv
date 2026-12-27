@@ -20,6 +20,7 @@ public class PointOfSaleServiceTests
     private readonly Mock<IUserPointOfSaleRepository> _userPointOfSaleRepositoryMock;
     private readonly Mock<IPaymentMethodRepository> _paymentMethodRepositoryMock;
     private readonly Mock<IPaymentMethodService> _paymentMethodServiceMock;
+    private readonly Mock<ICashRegisterRepository> _cashRegisterRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<ILogger<PointOfSaleService>> _loggerMock;
     private readonly PointOfSaleService _sut;
@@ -30,6 +31,7 @@ public class PointOfSaleServiceTests
         _userPointOfSaleRepositoryMock = new Mock<IUserPointOfSaleRepository>();
         _paymentMethodRepositoryMock = new Mock<IPaymentMethodRepository>();
         _paymentMethodServiceMock = new Mock<IPaymentMethodService>();
+        _cashRegisterRepositoryMock = new Mock<ICashRegisterRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _loggerMock = new Mock<ILogger<PointOfSaleService>>();
 
@@ -38,6 +40,7 @@ public class PointOfSaleServiceTests
             _userPointOfSaleRepositoryMock.Object,
             _paymentMethodRepositoryMock.Object,
             _paymentMethodServiceMock.Object,
+            _cashRegisterRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _loggerMock.Object);
     }

@@ -3,7 +3,9 @@
 ## Purpose
 
 Process customer returns against prior sales within policy rules, restore inventory, and record categorized refund transactions.
+
 ## Requirements
+
 ### Requirement: Return Registration with Sale Association
 
 The system SHALL allow administrators and operators to register product returns by associating them with one or more original sales from the same point of sale within a 30-day window. Returns automatically increment stock and create inventory movement records. A jewelry sale with gift-card coverage SHALL NOT be accepted by this classic return flow. The gift card issuance sale SHALL NOT be accepted by this classic return flow.
@@ -336,3 +338,18 @@ When a return includes a sale that stored a component, the system SHALL increase
 - **WHEN** a user returns that sale
 - **THEN** that Cadena's stock increases by the returned quantity
 
+### Requirement: Classic returns require an open cash register when enabled
+When a point of sale has `AllowCashRegister = true` and no open cash session, the system SHALL reject classic return registration. The message SHALL be "Hay que abrir la caja antes de continuar." A successful classic return SHALL NOT change expected cash until a later change records the refund method.
+
+#### Scenario: Return rejected while the register is closed
+- **GIVEN** an assigned operator and POS A with AllowCashRegister true and no open session
+- **WHEN** the operator registers a classic return at POS A
+- **THEN** the system returns 400 Bad Request
+- **AND** the message is "Hay que abrir la caja antes de continuar."
+- **AND** no return is stored
+
+#### Scenario: Return succeeds while the register is open and does not change cash
+- **GIVEN** POS A with AllowCashRegister true, an open session, and expected cash 40.00 EUR
+- **WHEN** an assigned operator registers a valid classic return at POS A
+- **THEN** the system creates the return
+- **AND** expected cash stays 40.00 EUR

@@ -1,0 +1,33 @@
+# Guía: gestión de caja en el punto de venta
+
+## ¿Cuándo aplica?
+
+Un administrador activa **Gestión de caja** en el punto de venta. Mientras esté activa, hay que **abrir la caja** al empezar y **cerrarla** al terminar, contando el efectivo real.
+
+## Abrir la caja
+
+1. Menú **Caja** → elige el punto de venta.
+2. Pulsa **Abrir caja** e introduce el efectivo que hay en el cajón.
+3. Si el importe no coincide con el último cierre, el sistema avisará: corrige el número o confirma la diferencia con un **comentario obligatorio**.
+
+## Durante la jornada
+
+- El **efectivo actual** en pantalla es el esperado según ventas en efectivo, tarjetas regalo pagadas en efectivo, cambios con `CashDue` y los ajustes de la sesión.
+- Puedes registrar **entradas** (importe positivo) o **salidas** (importe negativo) con un motivo.
+
+## Cerrar la caja
+
+1. Pulsa **Cerrar caja** e introduce lo contado.
+2. Si no coincide con lo esperado, confirma con comentario (queda registrada una discrepancia informativa; no cambia el importe de cierre que has introducido).
+
+## Si la caja está cerrada
+
+Nadie puede registrar ventas, emisiones, cambios ni devoluciones clásicas en ese POS hasta abrir la caja. Los **operadores** verán un aviso con enlace a **Caja**; los **administradores** no ven el banner global, pero el botón de envío sigue bloqueado hasta que abran en **Caja**.
+
+## Discrepancias
+
+En el **historial** de Caja, las filas con discrepancia se resaltan y muestran el comentario del usuario.
+
+## Devoluciones y efectivo (próximo cambio)
+
+Hoy las devoluciones clásicas **no modifican** el efectivo esperado. Cuando las devoluciones registren reembolso en efectivo, ese importe deberá **restarse** del efectivo esperado en la sesión abierta.

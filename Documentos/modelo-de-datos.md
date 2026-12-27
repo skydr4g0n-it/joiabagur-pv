@@ -80,6 +80,31 @@ erDiagram
         bool AllowManualPriceEdit "default false"
         bool AllowAdminSale "default true"
         bool AllowComponentSelection "default false"
+        bool AllowCashRegister "default false"
+        datetime CreatedAt
+        datetime UpdatedAt
+    }
+
+    CashMovement {
+        uuid Id PK
+        uuid PointOfSaleId FK
+        uuid UserId FK
+        uuid SessionId
+        int MovementType "Opening, CashIn, CashOut, Closing"
+        decimal Amount
+        string? Reason
+        datetime MovementDate
+        datetime CreatedAt
+        datetime UpdatedAt
+    }
+
+    CashDiscrepancy {
+        uuid Id PK
+        uuid CashMovementId FK UK
+        decimal ExpectedAmount
+        decimal CountedAmount
+        decimal Difference
+        string Comment
         datetime CreatedAt
         datetime UpdatedAt
     }

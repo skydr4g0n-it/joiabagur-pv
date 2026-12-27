@@ -1,3 +1,4 @@
+using JoiabagurPV.Application.Configuration;
 using JoiabagurPV.Application.Extensions;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Application.Services;
@@ -28,6 +29,7 @@ public static class AiGatewayTestHost
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
+                [$"{CatalogClassificationOptions.SectionName}:Enabled"] = "false",
                 ["AiGateway:Enabled"] = "true",
                 ["AiGateway:BaseUrl"] = "http://localhost:8001",
                 ["AiGateway:JwtSecret"] = Secret,

@@ -22,6 +22,100 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CashDiscrepancy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CashMovementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal>("CountedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<decimal>("Difference")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("ExpectedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashMovementId")
+                        .IsUnique();
+
+                    b.ToTable("CashDiscrepancies", (string)null);
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CashMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime>("MovementDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MovementType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PointOfSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PointOfSaleId", "MovementDate");
+
+                    b.ToTable("CashMovements", (string)null);
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularySynonym", b =>
                 {
                     b.Property<Guid>("Id")
@@ -437,7 +531,6 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("IdempotencyKey")
-                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
@@ -445,6 +538,12 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("PaymentMethodId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PointOfSaleId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("ReturnIdsCsv")
                         .IsRequired()
@@ -458,8 +557,13 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PaymentMethodId");
+
+                    b.HasIndex("PointOfSaleId");
+
                     b.HasIndex("GiftCardId", "IdempotencyKey")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IdempotencyKey\" IS NOT NULL");
 
                     b.ToTable("GiftCardExchangeOperations", (string)null);
                 });
@@ -881,6 +985,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
+
+                    b.Property<bool>("AllowCashRegister")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("AllowComponentSelection")
                         .ValueGeneratedOnAdd()
@@ -1882,6 +1991,36 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.ToTable("UserPointOfSales", (string)null);
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CashDiscrepancy", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.CashMovement", "CashMovement")
+                        .WithOne("Discrepancy")
+                        .HasForeignKey("JoiabagurPV.Domain.Entities.CashDiscrepancy", "CashMovementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CashMovement");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CashMovement", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.PointOfSale", "PointOfSale")
+                        .WithMany()
+                        .HasForeignKey("PointOfSaleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PointOfSale");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularySynonym", b =>
                 {
                     b.HasOne("JoiabagurPV.Domain.Entities.CatalogVocabularyTerm", "Term")
@@ -2014,7 +2153,23 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "PaymentMethod")
+                        .WithMany()
+                        .HasForeignKey("PaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.PointOfSale", "PointOfSale")
+                        .WithMany()
+                        .HasForeignKey("PointOfSaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("GiftCard");
+
+                    b.Navigation("PaymentMethod");
+
+                    b.Navigation("PointOfSale");
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.GiftCardReassignment", b =>
@@ -2389,6 +2544,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Navigation("PointOfSale");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.CashMovement", b =>
+                {
+                    b.Navigation("Discrepancy");
                 });
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.CatalogVocabularyTerm", b =>
