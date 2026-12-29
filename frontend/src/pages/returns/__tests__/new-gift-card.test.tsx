@@ -27,6 +27,6 @@ describe('NewReturnPage gift card guard', () => {
     expect(
       screen.getByText(/ventas cubiertas por tarjeta regalo/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/un solo uso por tarjeta/i)).toBeInTheDocument();
+    expect(screen.getByText(/enlace de cambio de producto/i)).toBeInTheDocument();
   });
 });

@@ -47,6 +47,11 @@ public interface IInventoryRepository : IRepository<Inventory>
     Task<HashSet<Guid>> GetProductIdsWithInventoryAtPointsOfSaleAsync(IEnumerable<Guid> pointOfSaleIds);
 
     /// <summary>
+    /// Product IDs with active inventory and quantity &gt; 0 at a single point of sale.
+    /// </summary>
+    Task<HashSet<Guid>> GetProductIdsWithPositiveStockAtPointOfSaleAsync(Guid pointOfSaleId);
+
+    /// <summary>
     /// Gets a page of active inventory at a point of sale with quantity greater than zero, ordered by SKU.
     /// </summary>
     Task<(List<Inventory> Items, int TotalCount)> GetActivePositiveStockPageAsync(

@@ -83,6 +83,18 @@ public class InventoryRepository : Repository<Inventory>, IInventoryRepository
     }
 
     /// <inheritdoc/>
+    public async Task<HashSet<Guid>> GetProductIdsWithPositiveStockAtPointOfSaleAsync(Guid pointOfSaleId)
+    {
+        var productIds = await _dbSet
+            .Where(i => i.PointOfSaleId == pointOfSaleId && i.IsActive && i.Quantity > 0)
+            .Select(i => i.ProductId)
+            .Distinct()
+            .ToListAsync();
+
+        return productIds.ToHashSet();
+    }
+
+    /// <inheritdoc/>
     public async Task<(List<Inventory> Items, int TotalCount)> GetActivePositiveStockPageAsync(
         Guid pointOfSaleId,
         int page,

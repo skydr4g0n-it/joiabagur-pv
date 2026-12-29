@@ -38,9 +38,14 @@ public class GiftCard : BaseEntity
     public DateOnly ExpiryDate { get; set; }
 
     /// <summary>
-    /// Sale of the system product at issuance.
+    /// Sale of the system product at issuance; null for return-origin cards.
     /// </summary>
-    public Guid IssuanceSaleId { get; set; }
+    public Guid? IssuanceSaleId { get; set; }
+
+    /// <summary>
+    /// Whether the card was purchased at issuance or created from a return settlement.
+    /// </summary>
+    public GiftCardOrigin Origin { get; set; } = GiftCardOrigin.Purchase;
 
     /// <summary>
     /// Operator or admin who issued the card.
@@ -53,7 +58,7 @@ public class GiftCard : BaseEntity
     public string? IssuanceIdempotencyKey { get; set; }
 
     public virtual PointOfSale PointOfSale { get; set; } = null!;
-    public virtual Sale IssuanceSale { get; set; } = null!;
+    public virtual Sale? IssuanceSale { get; set; }
     public virtual User IssuedByUser { get; set; } = null!;
     public virtual ICollection<GiftCardCoverageEntry> CoverageEntries { get; set; } = new List<GiftCardCoverageEntry>();
     public virtual ICollection<GiftCardReassignment> Reassignments { get; set; } = new List<GiftCardReassignment>();

@@ -69,7 +69,7 @@ public class GiftCardDetailDto
     public decimal SpendableBalance { get; set; }
     public decimal AccountedRemainder { get; set; }
     public DateOnly ExpiryDate { get; set; }
-    public Guid IssuanceSaleId { get; set; }
+    public Guid? IssuanceSaleId { get; set; }
     public DateTime IssuanceSaleDate { get; set; }
     public List<GiftCardCoverageLinkDto> LinkedProducts { get; set; } = new();
     public List<GiftCardOperationDto> Operations { get; set; } = new();
@@ -117,7 +117,11 @@ public class ExchangeGiftCardRequest
     public Guid PointOfSaleId { get; set; }
     public Domain.Enums.ReturnCategory ReturnCategory { get; set; }
     public string? Reason { get; set; }
-    public Guid PaymentMethodId { get; set; }
+
+    /// <summary>
+    /// Required only when cash due is greater than zero; otherwise ignored and GIFT_CARD is used on replacement sales.
+    /// </summary>
+    public Guid? PaymentMethodId { get; set; }
     public List<GiftCardExchangeLineRequest> ReturnLines { get; set; } = new();
     public List<GiftCardExchangeNewProductRequest> NewProducts { get; set; } = new();
 }

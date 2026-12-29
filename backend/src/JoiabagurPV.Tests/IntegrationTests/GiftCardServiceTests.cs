@@ -67,7 +67,7 @@ public class GiftCardServiceTests : IAsyncLifetime
 
         var stockAfter = await ctx.Inventories.SumAsync(i => i.Quantity);
         stockAfter.Should().Be(stockBefore);
-        (await ctx.Sales.CountAsync(s => s.Id == result.Card.IssuanceSaleId)).Should().Be(1);
+        (await ctx.Sales.CountAsync(s => s.Id == result.Card.IssuanceSaleId!.Value)).Should().Be(1);
     }
 
     [Fact]
@@ -143,12 +143,12 @@ public class GiftCardServiceTests : IAsyncLifetime
         var sut = scope.ServiceProvider.GetRequiredService<IGiftCardService>();
         var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var issued = await IssueAsync(sut, _pos.Id, _operator.Id);
-        var issuancePosBefore = await ctx.Sales.Where(s => s.Id == issued.IssuanceSaleId).Select(s => s.PointOfSaleId).FirstAsync();
+        var issuancePosBefore = await ctx.Sales.Where(s => s.Id == issued.IssuanceSaleId!.Value).Select(s => s.PointOfSaleId).FirstAsync();
 
         var result = await sut.ReassignAsync(issued.Id, new ReassignGiftCardRequest { ToPointOfSaleId = _otherPos.Id }, _adminId, true);
         result.Success.Should().BeTrue();
         result.Card!.PointOfSaleId.Should().Be(_otherPos.Id);
-        (await ctx.Sales.Where(s => s.Id == issued.IssuanceSaleId).Select(s => s.PointOfSaleId).FirstAsync()).Should().Be(issuancePosBefore);
+        (await ctx.Sales.Where(s => s.Id == issued.IssuanceSaleId!.Value).Select(s => s.PointOfSaleId).FirstAsync()).Should().Be(issuancePosBefore);
         (await ctx.GiftCardReassignments.CountAsync(r => r.GiftCardId == issued.Id)).Should().Be(1);
     }
 

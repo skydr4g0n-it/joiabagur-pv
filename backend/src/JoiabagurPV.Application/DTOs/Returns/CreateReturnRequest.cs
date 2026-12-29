@@ -50,6 +50,60 @@ public class CreateReturnRequest
     /// Original file name for the photo.
     /// </summary>
     public string? PhotoFileName { get; set; }
+
+    /// <summary>
+    /// Required settlement for classic returns (money refund, gift card, or exchange).
+    /// </summary>
+    public ReturnSettlementType SettlementType { get; set; }
+
+    /// <summary>
+    /// Payment method for a money refund (must be active on the POS and not GIFT_CARD).
+    /// </summary>
+    public Guid? RefundPaymentMethodId { get; set; }
+
+    /// <summary>
+    /// Gift-card settlement details when <see cref="SettlementType"/> is GiftCard.
+    /// </summary>
+    public ReturnGiftCardSettlementRequest? GiftCardSettlement { get; set; }
+
+    /// <summary>
+    /// Classic exchange details when <see cref="SettlementType"/> is Exchange.
+    /// </summary>
+    public ClassicExchangeSettlementRequest? Exchange { get; set; }
+}
+
+/// <summary>
+/// Gift-card settlement parameters on a return.
+/// </summary>
+public class ReturnGiftCardSettlementRequest
+{
+    public DateOnly ExpiryDate { get; set; }
+
+    public string? HolderName { get; set; }
+}
+
+/// <summary>
+/// Classic exchange settlement on a return.
+/// </summary>
+public class ClassicExchangeSettlementRequest
+{
+    public Guid PaymentMethodId { get; set; }
+
+    public List<ClassicExchangeReplacementRequest> NewProducts { get; set; } = new();
+}
+
+/// <summary>
+/// A replacement product line for classic exchange.
+/// </summary>
+public class ClassicExchangeReplacementRequest
+{
+    public Guid ProductId { get; set; }
+
+    public int Quantity { get; set; }
+
+    public Guid? ComponentId { get; set; }
+
+    public bool DeclinedFinding { get; set; }
 }
 
 /// <summary>

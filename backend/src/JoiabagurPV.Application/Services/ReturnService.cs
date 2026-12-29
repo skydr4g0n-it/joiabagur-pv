@@ -1,6 +1,8 @@
 using JoiabagurPV.Application.DTOs.Returns;
+using JoiabagurPV.Application.GiftCards;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Common;
+using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
 using JoiabagurPV.Domain.Exceptions;
 using JoiabagurPV.Domain.Interfaces.Repositories;
@@ -12,7 +14,7 @@ namespace JoiabagurPV.Application.Services;
 /// <summary>
 /// Service for returns management operations.
 /// </summary>
-public class ReturnService : IReturnService
+public partial class ReturnService : IReturnService
 {
     private readonly IReturnRepository _returnRepository;
     private readonly IReturnSaleRepository _returnSaleRepository;
@@ -28,6 +30,10 @@ public class ReturnService : IReturnService
     private readonly IComponentInventoryService _componentInventoryService;
     private readonly IPointOfSaleRepository _pointOfSaleRepository;
     private readonly ICashRegisterRepository _cashRegisterRepository;
+    private readonly IPaymentMethodValidationService _paymentMethodValidationService;
+    private readonly IStockValidationService _stockValidationService;
+    private readonly GiftCardCodeGenerator _giftCardCodeGenerator;
+    private readonly IPaymentMethodRepository _paymentMethodRepository;
 
     private const int ReturnWindowDays = 30;
 
@@ -45,7 +51,11 @@ public class ReturnService : IReturnService
         IGiftCardRepository giftCardRepository,
         IComponentInventoryService componentInventoryService,
         IPointOfSaleRepository pointOfSaleRepository,
-        ICashRegisterRepository cashRegisterRepository)
+        ICashRegisterRepository cashRegisterRepository,
+        IPaymentMethodValidationService paymentMethodValidationService,
+        IStockValidationService stockValidationService,
+        GiftCardCodeGenerator giftCardCodeGenerator,
+        IPaymentMethodRepository paymentMethodRepository)
     {
         _returnRepository = returnRepository ?? throw new ArgumentNullException(nameof(returnRepository));
         _returnSaleRepository = returnSaleRepository ?? throw new ArgumentNullException(nameof(returnSaleRepository));
@@ -61,6 +71,10 @@ public class ReturnService : IReturnService
         _componentInventoryService = componentInventoryService ?? throw new ArgumentNullException(nameof(componentInventoryService));
         _pointOfSaleRepository = pointOfSaleRepository ?? throw new ArgumentNullException(nameof(pointOfSaleRepository));
         _cashRegisterRepository = cashRegisterRepository ?? throw new ArgumentNullException(nameof(cashRegisterRepository));
+        _paymentMethodValidationService = paymentMethodValidationService ?? throw new ArgumentNullException(nameof(paymentMethodValidationService));
+        _stockValidationService = stockValidationService ?? throw new ArgumentNullException(nameof(stockValidationService));
+        _giftCardCodeGenerator = giftCardCodeGenerator ?? throw new ArgumentNullException(nameof(giftCardCodeGenerator));
+        _paymentMethodRepository = paymentMethodRepository ?? throw new ArgumentNullException(nameof(paymentMethodRepository));
     }
 
     /// <inheritdoc/>
@@ -237,6 +251,13 @@ public class ReturnService : IReturnService
                 saleAssociationsToCreate.Add((sale, association.Quantity));
             }
 
+            var settlementValidation = await ValidateSettlementBeforeTransactionAsync(
+                request, saleAssociationsToCreate, returnPos);
+            if (settlementValidation != null)
+            {
+                return settlementValidation;
+            }
+
             // Begin transaction
             await _unitOfWork.BeginTransactionAsync();
 
@@ -253,6 +274,8 @@ public class ReturnService : IReturnService
                     Reason = request.Reason,
                     ReturnDate = DateTime.UtcNow
                 };
+
+                ApplySettlementFieldsOnReturn(returnEntity, request);
 
                 returnEntity = await _returnRepository.AddAsync(returnEntity);
                 await _unitOfWork.SaveChangesAsync();
@@ -343,6 +366,20 @@ public class ReturnService : IReturnService
                         userId);
                 }
 
+                var settlementApplyError = await ApplySettlementAfterInventoryAsync(
+                    request,
+                    returnEntity,
+                    saleAssociationsToCreate,
+                    returnPos,
+                    userId);
+                if (settlementApplyError != null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return settlementApplyError;
+                }
+
+                var (settlementGiftCardId, exchangeCashDue) = ConsumePendingSettlementResult();
+
                 // Commit transaction
                 await _unitOfWork.CommitTransactionAsync();
 
@@ -355,7 +392,9 @@ public class ReturnService : IReturnService
                 {
                     Success = true,
                     Return = MapToDto(returnWithDetails!),
-                    NewStockQuantity = movementResult.QuantityAfter
+                    NewStockQuantity = movementResult.QuantityAfter,
+                    SettlementGiftCardId = settlementGiftCardId,
+                    ExchangeCashDue = exchangeCashDue
                 };
             }
             catch (Exception)
@@ -503,41 +542,61 @@ public class ReturnService : IReturnService
             productId: productId,
             take: 50); // Max 50 eligible sales
 
-        var eligibleSales = new List<EligibleSaleDto>();
-
+        var candidateSales = new List<(Sale Sale, int AlreadyReturned, int Available)>();
         foreach (var sale in sales)
         {
             var alreadyReturned = await _returnSaleRepository.GetReturnedQuantityForSaleAsync(sale.Id);
             var availableForReturn = sale.Quantity - alreadyReturned;
 
-            if (availableForReturn > 0)
-            {
-                if (await _giftCardRepository.IsIssuanceSaleAsync(sale.Id))
-                    continue;
+            if (availableForReturn <= 0)
+                continue;
 
-                if (await _giftCardRepository.SaleHasGiftCardCoverageAsync(sale.Id))
-                    continue;
+            if (await _giftCardRepository.IsIssuanceSaleAsync(sale.Id))
+                continue;
 
-                var daysRemaining = (int)(sale.SaleDate.AddDays(ReturnWindowDays) - DateTime.UtcNow).TotalDays;
-
-                eligibleSales.Add(new EligibleSaleDto
-                {
-                    SaleId = sale.Id,
-                    SaleDate = sale.SaleDate,
-                    OriginalQuantity = sale.Quantity,
-                    ReturnedQuantity = alreadyReturned,
-                    AvailableForReturn = availableForReturn,
-                    UnitPrice = sale.Price,
-                    PaymentMethodName = sale.PaymentMethod?.Name ?? string.Empty,
-                    DaysRemaining = Math.Max(0, daysRemaining)
-                });
-            }
+            candidateSales.Add((sale, alreadyReturned, availableForReturn));
         }
+
+        var coverageInfo = await _giftCardRepository.GetApplyGiftCardInfoBySaleIdsAsync(
+            candidateSales.Select(c => c.Sale.Id));
+
+        var eligibleSales = new List<EligibleSaleDto>();
+        foreach (var (sale, alreadyReturned, availableForReturn) in candidateSales)
+        {
+            Guid? giftCardId = null;
+            string? giftCardCode = null;
+            if (coverageInfo.TryGetValue(sale.Id, out var cardInfo))
+            {
+                giftCardId = cardInfo.GiftCardId;
+                giftCardCode = cardInfo.Code;
+            }
+
+            var daysRemaining = (int)(sale.SaleDate.AddDays(ReturnWindowDays) - DateTime.UtcNow).TotalDays;
+
+            eligibleSales.Add(new EligibleSaleDto
+            {
+                SaleId = sale.Id,
+                SaleDate = sale.SaleDate,
+                OriginalQuantity = sale.Quantity,
+                ReturnedQuantity = alreadyReturned,
+                AvailableForReturn = availableForReturn,
+                UnitPrice = sale.Price,
+                PaymentMethodId = sale.PaymentMethodId,
+                PaymentMethodName = sale.PaymentMethod?.Name ?? string.Empty,
+                DaysRemaining = Math.Max(0, daysRemaining),
+                GiftCardId = giftCardId,
+                GiftCardCode = giftCardCode
+            });
+        }
+
+        var ordered = eligibleSales.OrderBy(s => s.SaleDate).ToList();
+        var defaultRefund = ordered.FirstOrDefault(s => s.GiftCardId == null)?.PaymentMethodId;
 
         return new EligibleSalesResponse
         {
-            EligibleSales = eligibleSales.OrderBy(s => s.SaleDate).ToList(),
-            TotalAvailableForReturn = eligibleSales.Sum(s => s.AvailableForReturn)
+            EligibleSales = ordered,
+            TotalAvailableForReturn = ordered.Sum(s => s.AvailableForReturn),
+            DefaultRefundPaymentMethodId = defaultRefund == Guid.Empty ? null : defaultRefund
         };
     }
 
@@ -592,6 +651,11 @@ public class ReturnService : IReturnService
             HasPhoto = returnEntity.Photo != null,
             ReturnDate = returnEntity.ReturnDate,
             CreatedAt = returnEntity.CreatedAt,
+            SettlementType = returnEntity.SettlementType,
+            RefundPaymentMethodId = returnEntity.RefundPaymentMethodId,
+            RefundPaymentMethodName = returnEntity.RefundPaymentMethod?.Name,
+            SettlementGiftCardId = returnEntity.SettlementGiftCardId,
+            ExchangeCashDue = returnEntity.ClassicExchangeOperation?.CashDue,
             AssociatedSales = returnEntity.ReturnSales?.Select(rs => new ReturnSaleDto
             {
                 SaleId = rs.SaleId,

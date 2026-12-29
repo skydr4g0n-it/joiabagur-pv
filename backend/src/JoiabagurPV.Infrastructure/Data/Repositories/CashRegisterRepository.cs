@@ -127,6 +127,7 @@ public class CashRegisterRepository : ICashRegisterRepository
             .FirstAsync();
 
         var exchangeSaleIds = await GetExchangeCreatedSaleIdsAsync(pointOfSaleId, openingTimestamp, windowEnd);
+        exchangeSaleIds.UnionWith(await GetClassicExchangeCreatedSaleIdsAsync(pointOfSaleId, openingTimestamp, windowEnd));
 
         var sales = await _context.Sales
             .Include(s => s.Product)
@@ -164,7 +165,47 @@ public class CashRegisterRepository : ICashRegisterRepository
                 && o.CreatedAt < windowEnd)
             .SumAsync(o => o.CashDue);
 
-        return opening.Amount + productCash + issuanceCash + exchangeCash + cashIn - cashOut;
+        var classicExchangeCash = await _context.ClassicExchangeOperations
+            .Where(o => o.PointOfSaleId == pointOfSaleId
+                && o.PaymentMethodId == cashMethodId
+                && o.CreatedAt >= openingTimestamp
+                && o.CreatedAt < windowEnd)
+            .SumAsync(o => o.CashDue);
+
+        var cashRefundReturns = await _context.Returns
+            .Include(r => r.ReturnSales)
+            .Where(r => r.PointOfSaleId == pointOfSaleId
+                && r.SettlementType == ReturnSettlementType.MoneyRefund
+                && r.RefundPaymentMethodId == cashMethodId
+                && r.ReturnDate >= openingTimestamp
+                && r.ReturnDate < windowEnd)
+            .ToListAsync();
+        var cashRefunds = cashRefundReturns.Sum(r => r.ReturnSales.Sum(rs => rs.Quantity * rs.UnitPrice));
+
+        var exchangeReturns = await _context.Returns
+            .Include(r => r.ReturnSales)
+            .Where(r => r.PointOfSaleId == pointOfSaleId
+                && r.SettlementType == ReturnSettlementType.Exchange
+                && r.ReturnDate >= openingTimestamp
+                && r.ReturnDate < windowEnd)
+            .ToListAsync();
+        var exchangeReturnSaleIds = exchangeReturns
+            .SelectMany(r => r.ReturnSales)
+            .Select(rs => rs.SaleId)
+            .Distinct()
+            .ToList();
+        var cashOriginalSaleIds = exchangeReturnSaleIds.Count == 0
+            ? new HashSet<Guid>()
+            : await _context.Sales
+                .Where(s => exchangeReturnSaleIds.Contains(s.Id) && s.PaymentMethodId == cashMethodId)
+                .Select(s => s.Id)
+                .ToHashSetAsync();
+        var exchangeCashReturned = exchangeReturns.Sum(r => r.ReturnSales
+            .Where(rs => cashOriginalSaleIds.Contains(rs.SaleId))
+            .Sum(rs => rs.Quantity * rs.UnitPrice));
+
+        return opening.Amount + productCash + issuanceCash + exchangeCash + classicExchangeCash
+            + cashIn - cashOut - cashRefunds - exchangeCashReturned;
     }
 
     private async Task<HashSet<Guid>> GetExchangeCreatedSaleIdsAsync(
@@ -173,6 +214,29 @@ public class CashRegisterRepository : ICashRegisterRepository
         DateTime to)
     {
         var csvRows = await _context.GiftCardExchangeOperations
+            .Where(o => o.PointOfSaleId == pointOfSaleId && o.CreatedAt >= from && o.CreatedAt < to)
+            .Select(o => o.NewSaleIdsCsv)
+            .ToListAsync();
+
+        var ids = new HashSet<Guid>();
+        foreach (var csv in csvRows)
+        {
+            foreach (var part in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (Guid.TryParse(part, out var id))
+                    ids.Add(id);
+            }
+        }
+
+        return ids;
+    }
+
+    private async Task<HashSet<Guid>> GetClassicExchangeCreatedSaleIdsAsync(
+        Guid pointOfSaleId,
+        DateTime from,
+        DateTime to)
+    {
+        var csvRows = await _context.ClassicExchangeOperations
             .Where(o => o.PointOfSaleId == pointOfSaleId && o.CreatedAt >= from && o.CreatedAt < to)
             .Select(o => o.NewSaleIdsCsv)
             .ToListAsync();

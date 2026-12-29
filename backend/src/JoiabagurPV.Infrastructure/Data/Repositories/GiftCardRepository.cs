@@ -162,8 +162,8 @@ public class GiftCardRepository : Repository<GiftCard>, IGiftCardRepository
             return new HashSet<Guid>();
 
         var issuanceIds = await _context.GiftCards
-            .Where(g => ids.Contains(g.IssuanceSaleId))
-            .Select(g => g.IssuanceSaleId)
+            .Where(g => g.IssuanceSaleId != null && ids.Contains(g.IssuanceSaleId.Value))
+            .Select(g => g.IssuanceSaleId!.Value)
             .ToListAsync();
 
         return issuanceIds.ToHashSet();
@@ -176,6 +176,31 @@ public class GiftCardRepository : Repository<GiftCard>, IGiftCardRepository
         await _context.GiftCardCoverageEntries.AnyAsync(e =>
             e.SaleId == saleId && e.EntryType == GiftCardCoverageEntryType.Apply);
 
+    public async Task<Dictionary<Guid, (Guid GiftCardId, string Code)>> GetApplyGiftCardInfoBySaleIdsAsync(
+        IEnumerable<Guid> saleIds)
+    {
+        var ids = saleIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<Guid, (Guid GiftCardId, string Code)>();
+
+        var rows = await _context.GiftCardCoverageEntries
+            .Where(e => ids.Contains(e.SaleId) && e.EntryType == GiftCardCoverageEntryType.Apply)
+            .Join(
+                _context.GiftCards,
+                e => e.GiftCardId,
+                g => g.Id,
+                (e, g) => new { e.SaleId, g.Id, g.Code })
+            .ToListAsync();
+
+        return rows
+            .GroupBy(r => r.SaleId)
+            .ToDictionary(g => g.Key, g =>
+            {
+                var first = g.First();
+                return (first.Id, first.Code);
+            });
+    }
+
     public async Task<decimal> GetCoverageNetInWindowAsync(
         IEnumerable<Guid>? pointOfSaleIds,
         DateTime? startDate,
@@ -184,6 +209,8 @@ public class GiftCardRepository : Repository<GiftCard>, IGiftCardRepository
     {
         var query = _context.GiftCardCoverageEntries
             .Include(e => e.Sale)
+            .Include(e => e.GiftCard)
+            .Where(e => e.GiftCard.Origin == GiftCardOrigin.Purchase)
             .AsQueryable();
 
         if (pointOfSaleId.HasValue)
@@ -245,5 +272,136 @@ public class GiftCardRepository : Repository<GiftCard>, IGiftCardRepository
     public async Task AddExchangeOperationAsync(GiftCardExchangeOperation operation)
     {
         await _context.GiftCardExchangeOperations.AddAsync(operation);
+    }
+
+    public async Task AddClassicExchangeOperationAsync(ClassicExchangeOperation operation)
+    {
+        await _context.ClassicExchangeOperations.AddAsync(operation);
+    }
+
+    public async Task<Dictionary<Guid, decimal>> GetSubtractableNetCoverageBySaleIdsAsync(IEnumerable<Guid> saleIds)
+    {
+        var ids = saleIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<Guid, decimal>();
+
+        var rows = await _context.GiftCardCoverageEntries
+            .Where(e => ids.Contains(e.SaleId))
+            .Join(
+                _context.GiftCards,
+                e => e.GiftCardId,
+                g => g.Id,
+                (e, g) => new { e.SaleId, e.EntryType, e.Amount, g.Origin })
+            .Where(x => x.Origin == GiftCardOrigin.Purchase)
+            .GroupBy(x => x.SaleId)
+            .Select(g => new
+            {
+                SaleId = g.Key,
+                Apply = g.Where(x => x.EntryType == GiftCardCoverageEntryType.Apply).Sum(x => x.Amount),
+                Release = g.Where(x => x.EntryType == GiftCardCoverageEntryType.Release).Sum(x => x.Amount)
+            })
+            .ToListAsync();
+
+        return rows.ToDictionary(r => r.SaleId, r => r.Apply - r.Release);
+    }
+
+    public async Task<HashSet<Guid>> GetGiftCardExchangeReplacementSaleIdsAsync(IEnumerable<Guid> saleIds)
+    {
+        var ids = saleIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new HashSet<Guid>();
+
+        var csvRows = await _context.GiftCardExchangeOperations
+            .Select(o => o.NewSaleIdsCsv)
+            .ToListAsync();
+
+        return ParseSaleIdsFromCsv(csvRows, ids);
+    }
+
+    public async Task<HashSet<Guid>> GetClassicExchangeReplacementSaleIdsAsync(IEnumerable<Guid> saleIds)
+    {
+        var ids = saleIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new HashSet<Guid>();
+
+        var csvRows = await _context.ClassicExchangeOperations
+            .Select(o => o.NewSaleIdsCsv)
+            .ToListAsync();
+
+        return ParseSaleIdsFromCsv(csvRows, ids);
+    }
+
+    public async Task<decimal> GetGiftCardExchangeCashDueInWindowAsync(
+        IEnumerable<Guid>? pointOfSaleIds,
+        DateTime startInclusive,
+        DateTime endInclusive,
+        Guid? pointOfSaleId = null)
+    {
+        var query = _context.GiftCardExchangeOperations.AsQueryable();
+        query = ApplyPosFilter(query, pointOfSaleIds, pointOfSaleId);
+        return await query
+            .Where(o => o.CreatedAt >= startInclusive && o.CreatedAt <= endInclusive)
+            .SumAsync(o => o.CashDue);
+    }
+
+    public async Task<decimal> GetClassicExchangeCashDueInWindowAsync(
+        IEnumerable<Guid>? pointOfSaleIds,
+        DateTime startInclusive,
+        DateTime endInclusive,
+        Guid? pointOfSaleId = null)
+    {
+        var query = _context.ClassicExchangeOperations.AsQueryable();
+        query = ApplyPosFilter(query, pointOfSaleIds, pointOfSaleId);
+        return await query
+            .Where(o => o.CreatedAt >= startInclusive && o.CreatedAt <= endInclusive)
+            .SumAsync(o => o.CashDue);
+    }
+
+    private static HashSet<Guid> ParseSaleIdsFromCsv(List<string> csvRows, List<Guid> filterSaleIds)
+    {
+        var filter = filterSaleIds.ToHashSet();
+        var result = new HashSet<Guid>();
+        foreach (var csv in csvRows)
+        {
+            foreach (var part in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (Guid.TryParse(part, out var id) && filter.Contains(id))
+                    result.Add(id);
+            }
+        }
+
+        return result;
+    }
+
+    private static IQueryable<GiftCardExchangeOperation> ApplyPosFilter(
+        IQueryable<GiftCardExchangeOperation> query,
+        IEnumerable<Guid>? pointOfSaleIds,
+        Guid? pointOfSaleId)
+    {
+        if (pointOfSaleId.HasValue)
+            return query.Where(o => o.PointOfSaleId == pointOfSaleId.Value);
+        if (pointOfSaleIds != null)
+        {
+            var ids = pointOfSaleIds.ToList();
+            return query.Where(o => ids.Contains(o.PointOfSaleId));
+        }
+
+        return query;
+    }
+
+    private static IQueryable<ClassicExchangeOperation> ApplyPosFilter(
+        IQueryable<ClassicExchangeOperation> query,
+        IEnumerable<Guid>? pointOfSaleIds,
+        Guid? pointOfSaleId)
+    {
+        if (pointOfSaleId.HasValue)
+            return query.Where(o => o.PointOfSaleId == pointOfSaleId.Value);
+        if (pointOfSaleIds != null)
+        {
+            var ids = pointOfSaleIds.ToList();
+            return query.Where(o => ids.Contains(o.PointOfSaleId));
+        }
+
+        return query;
     }
 }

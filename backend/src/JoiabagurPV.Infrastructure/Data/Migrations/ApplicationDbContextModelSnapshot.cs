@@ -190,6 +190,51 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.ToTable("CatalogVocabularyTerms", (string)null);
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ClassicExchangeOperation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("CashDue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("NewSaleIdsCsv")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("PaymentMethodId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PointOfSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReturnIdsCsv")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentMethodId");
+
+                    b.HasIndex("PointOfSaleId");
+
+                    b.ToTable("ClassicExchangeOperations", (string)null);
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Collection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -431,7 +476,7 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
-                    b.Property<Guid>("IssuanceSaleId")
+                    b.Property<Guid?>("IssuanceSaleId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("IssuedByUserId")
@@ -440,6 +485,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Property<decimal>("NominalAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Origin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
 
                     b.Property<Guid>("PointOfSaleId")
                         .HasColumnType("uuid");
@@ -1633,6 +1683,9 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("ClassicExchangeOperationId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -1651,8 +1704,17 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<Guid?>("RefundPaymentMethodId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("ReturnDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("SettlementGiftCardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("SettlementType")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAddOrUpdate()
@@ -1663,6 +1725,12 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassicExchangeOperationId");
+
+                    b.HasIndex("RefundPaymentMethodId");
+
+                    b.HasIndex("SettlementGiftCardId");
 
                     b.HasIndex("UserId");
 
@@ -2032,6 +2100,25 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.Navigation("Term");
                 });
 
+            modelBuilder.Entity("JoiabagurPV.Domain.Entities.ClassicExchangeOperation", b =>
+                {
+                    b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "PaymentMethod")
+                        .WithMany()
+                        .HasForeignKey("PaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.PointOfSale", "PointOfSale")
+                        .WithMany()
+                        .HasForeignKey("PointOfSaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PaymentMethod");
+
+                    b.Navigation("PointOfSale");
+                });
+
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ComponentInventory", b =>
                 {
                     b.HasOne("JoiabagurPV.Domain.Entities.ProductComponent", "Component")
@@ -2104,8 +2191,7 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                     b.HasOne("JoiabagurPV.Domain.Entities.Sale", "IssuanceSale")
                         .WithMany()
                         .HasForeignKey("IssuanceSaleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("JoiabagurPV.Domain.Entities.User", "IssuedByUser")
                         .WithMany()
@@ -2419,6 +2505,11 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.Return", b =>
                 {
+                    b.HasOne("JoiabagurPV.Domain.Entities.ClassicExchangeOperation", "ClassicExchangeOperation")
+                        .WithMany()
+                        .HasForeignKey("ClassicExchangeOperationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JoiabagurPV.Domain.Entities.PointOfSale", "PointOfSale")
                         .WithMany()
                         .HasForeignKey("PointOfSaleId")
@@ -2431,15 +2522,31 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "RefundPaymentMethod")
+                        .WithMany()
+                        .HasForeignKey("RefundPaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.GiftCard", "SettlementGiftCard")
+                        .WithMany()
+                        .HasForeignKey("SettlementGiftCardId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JoiabagurPV.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("ClassicExchangeOperation");
+
                     b.Navigation("PointOfSale");
 
                     b.Navigation("Product");
+
+                    b.Navigation("RefundPaymentMethod");
+
+                    b.Navigation("SettlementGiftCard");
 
                     b.Navigation("User");
                 });

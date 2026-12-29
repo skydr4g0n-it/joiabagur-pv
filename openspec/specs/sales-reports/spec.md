@@ -6,7 +6,7 @@ Expose filtered sales reporting with global totals and Excel export so administr
 ## Requirements
 ### Requirement: Sales Report API with Extended Filters and Global Aggregates
 
-The system SHALL provide a REST API endpoint at `GET /api/reports/sales` that returns paginated sales data with extended filtering and global aggregate totals computed over the entire filtered result set (not just the current page). Aggregates SHALL include `totalAmount` (filtered gross sale amounts minus return amounts in the filter window and scope, minus gift-card coverage dated in that same window and scope; amounts stay VAT-inclusive), `totalCommission` (sum of per-sale commissions from `pos-commission-tiers`, including VAT applied to the net commission), and `totalAmountNet` (`totalAmount` minus that commission). Tier selection uses calendar-year UTC return-adjusted economic YTD from `pos-commission-tiers`. When the filtered set includes more than one point of sale, the response SHALL include per-POS aggregate breakdown with the same three amounts per POS. Only authenticated users can access this endpoint; administrators see all POS, operators see only assigned POS.
+The system SHALL provide a REST API endpoint at `GET /api/reports/sales` that returns paginated sales data with extended filtering and global aggregate totals computed over the entire filtered result set (not just the current page). Aggregates SHALL include `totalAmount` (filtered gross sale amounts minus return amounts in the filter window and scope, minus gift-card coverage dated in that same window and scope, counting classic-exchange replacements only by the charged difference, counting gift-card exchanges by cash due, and excluding return-origin gift cards; amounts stay VAT-inclusive), `totalCommission` (sum of per-sale commissions from `pos-commission-tiers`, including VAT applied to the net commission), and `totalAmountNet` (`totalAmount` minus that commission). Tier selection uses calendar-year UTC return-adjusted economic YTD from `pos-commission-tiers`. When the filtered set includes more than one point of sale, the response SHALL include per-POS aggregate breakdown with the same three amounts per POS. Only authenticated users can access this endpoint; administrators see all POS, operators see only assigned POS.
 
 #### Scenario: Administrator retrieves sales report with default filters
 
@@ -88,6 +88,12 @@ The system SHALL provide a REST API endpoint at `GET /api/reports/sales` that re
 - **AND** a 150.00 EUR product sale on 15 March at POS A with 100.00 EUR coverage dated 15 March
 - **WHEN** an administrator requests the sales report for 15 March through 15 March at POS A
 - **THEN** `totalAmount` equals 50.00 EUR
+
+#### Scenario: Classic exchange contributes only the difference
+
+- **GIVEN** a classic exchange on 15 March from 80.00 EUR to 120.00 EUR at POS A
+- **WHEN** an administrator requests the sales report for 15 March through 15 March at POS A
+- **THEN** that exchange contributes 40.00 EUR to `totalAmount`
 
 ### Requirement: Sales Report Item Data Shape
 

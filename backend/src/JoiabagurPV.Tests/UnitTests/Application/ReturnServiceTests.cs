@@ -1,5 +1,6 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.Returns;
+using JoiabagurPV.Application.GiftCards;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Application.Services;
 using JoiabagurPV.Domain.Entities;
@@ -71,7 +72,11 @@ public class ReturnServiceTests
             _giftCardRepositoryMock.Object,
             Mock.Of<IComponentInventoryService>(),
             _pointOfSaleRepositoryMock.Object,
-            _cashRegisterRepositoryMock.Object);
+            _cashRegisterRepositoryMock.Object,
+            Mock.Of<IPaymentMethodValidationService>(),
+            Mock.Of<IStockValidationService>(),
+            new GiftCardCodeGenerator(),
+            Mock.Of<IPaymentMethodRepository>());
     }
 
     #region CreateReturn Validation Tests

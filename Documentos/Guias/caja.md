@@ -28,6 +28,9 @@ Nadie puede registrar ventas, emisiones, cambios ni devoluciones clásicas en es
 
 En el **historial** de Caja, las filas con discrepancia se resaltan y muestran el comentario del usuario.
 
-## Devoluciones y efectivo (próximo cambio)
+## Devoluciones clásicas y efectivo
 
-Hoy las devoluciones clásicas **no modifican** el efectivo esperado. Cuando las devoluciones registren reembolso en efectivo, ese importe deberá **restarse** del efectivo esperado en la sesión abierta.
+- Un **reembolso en efectivo** en una devolución clásica **resta** del efectivo esperado de la sesión abierta.
+- Un **cambio clásico** en el que el cliente paga la diferencia en efectivo **suma** ese importe al efectivo esperado.
+- Las liquidaciones con **tarjeta regalo nueva** o reembolso por **método distinto de efectivo** no cambian el efectivo esperado.
+- Si el reembolso en efectivo supera el efectivo esperado, el sistema rechaza la operación con el mensaje: *No hay suficiente efectivo en caja para realizar el reembolso.*

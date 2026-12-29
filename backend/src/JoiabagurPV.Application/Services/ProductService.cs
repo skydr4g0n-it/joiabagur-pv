@@ -361,7 +361,8 @@ public class ProductService : IProductService
         string query,
         Guid? userId = null,
         bool isAdmin = true,
-        int maxResults = 50)
+        int maxResults = 50,
+        Guid? pointOfSaleId = null)
     {
         if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
         {
@@ -372,12 +373,32 @@ public class ProductService : IProductService
         maxResults = Math.Clamp(maxResults, 1, 100);
 
         _logger.LogDebug(
-            "Searching products: Query='{Query}', IsAdmin={IsAdmin}, UserId={UserId}",
-            normalizedQuery, isAdmin, userId);
+            "Searching products: Query='{Query}', IsAdmin={IsAdmin}, UserId={UserId}, PointOfSaleId={PointOfSaleId}",
+            normalizedQuery, isAdmin, userId, pointOfSaleId);
 
         // Get product IDs that the user can access
         HashSet<Guid>? allowedProductIds = null;
-        if (!isAdmin && userId.HasValue)
+        Guid? stockAtPointOfSaleId = null;
+        if (pointOfSaleId.HasValue)
+        {
+            if (!isAdmin && userId.HasValue)
+            {
+                var assignedPosIds = await _userPointOfSaleService.GetAssignedPointOfSaleIdsAsync(userId.Value);
+                if (!assignedPosIds.Contains(pointOfSaleId.Value))
+                {
+                    return new List<ProductListDto>();
+                }
+            }
+
+            allowedProductIds =
+                await _inventoryRepository.GetProductIdsWithPositiveStockAtPointOfSaleAsync(pointOfSaleId.Value);
+            stockAtPointOfSaleId = pointOfSaleId.Value;
+            if (allowedProductIds.Count == 0)
+            {
+                return new List<ProductListDto>();
+            }
+        }
+        else if (!isAdmin && userId.HasValue)
         {
             var assignedPosIds = await _userPointOfSaleService.GetAssignedPointOfSaleIdsAsync(userId.Value);
             if (assignedPosIds.Count == 0)
@@ -427,13 +448,22 @@ public class ProductService : IProductService
 
         // Get inventory quantities
         var productIds = results.Select(p => p.Id).ToList();
-        var inventoryQuantities = await GetInventoryQuantitiesAsync(productIds, allowedProductIds != null ? userId : null, isAdmin);
+        var inventoryQuantities = await GetInventoryQuantitiesAsync(
+            productIds,
+            allowedProductIds != null ? userId : null,
+            isAdmin,
+            stockAtPointOfSaleId);
         var aiReviewStatuses = await GetAiProfileReviewStatusesAsync(productIds);
         var catalogClassificationStatuses = await GetCatalogClassificationReviewStatusesAsync(productIds);
 
         var listItems = new List<ProductListDto>();
         foreach (var product in results)
         {
+            if (stockAtPointOfSaleId.HasValue && inventoryQuantities.GetValueOrDefault(product.Id) <= 0)
+            {
+                continue;
+            }
+
             listItems.Add(await MapToListDtoAsync(
                 product,
                 inventoryQuantities,
@@ -540,9 +570,10 @@ public class ProductService : IProductService
     }
 
     private async Task<Dictionary<Guid, int>> GetInventoryQuantitiesAsync(
-        List<Guid> productIds, 
+        List<Guid> productIds,
         Guid? userId,
-        bool isAdmin)
+        bool isAdmin,
+        Guid? atPointOfSaleId = null)
     {
         var quantities = new Dictionary<Guid, int>();
 
@@ -553,7 +584,11 @@ public class ProductService : IProductService
 
         // For admin, sum all inventory; for operator, sum only from assigned POS
         List<Guid>? pointOfSaleIds = null;
-        if (!isAdmin && userId.HasValue)
+        if (atPointOfSaleId.HasValue)
+        {
+            pointOfSaleIds = [atPointOfSaleId.Value];
+        }
+        else if (!isAdmin && userId.HasValue)
         {
             pointOfSaleIds = await _userPointOfSaleService.GetAssignedPointOfSaleIdsAsync(userId.Value);
         }
@@ -561,7 +596,7 @@ public class ProductService : IProductService
         foreach (var productId in productIds)
         {
             var inventories = await _inventoryRepository.FindByProductAsync(productId, activeOnly: true);
-            
+
             if (pointOfSaleIds != null)
             {
                 inventories = inventories.Where(i => pointOfSaleIds.Contains(i.PointOfSaleId)).ToList();

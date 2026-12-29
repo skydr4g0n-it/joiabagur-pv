@@ -31,6 +31,11 @@ public class GiftCardConfiguration : IEntityTypeConfiguration<GiftCard>
         builder.Property(g => g.ExpiryDate)
             .IsRequired();
 
+        builder.Property(g => g.Origin)
+            .IsRequired()
+            .HasConversion<int>()
+            .HasDefaultValue(Domain.Enums.GiftCardOrigin.Purchase);
+
         builder.Property(g => g.IssuanceIdempotencyKey)
             .HasMaxLength(128);
 
@@ -48,6 +53,7 @@ public class GiftCardConfiguration : IEntityTypeConfiguration<GiftCard>
         builder.HasOne(g => g.IssuanceSale)
             .WithMany()
             .HasForeignKey(g => g.IssuanceSaleId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(g => g.IssuedByUser)

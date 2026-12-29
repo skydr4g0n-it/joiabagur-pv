@@ -5,7 +5,7 @@ Define how annual POS sales commission tiers are applied to sales and returns fo
 ## Requirements
 ### Requirement: Calendar-Year Commission Per Sale From Pre-Sale YTD
 
-The system SHALL calculate POS commission using the commission tier that applies to return-adjusted year-to-date (YTD) sales **immediately before** each sale. The calendar year is UTC (1 January–31 December). YTD resets at the start of each UTC calendar year. For jewelry sales with no gift-card coverage, YTD and tier bounds SHALL use gross amounts (`Price × Quantity`, VAT included, including manual price overrides), and returns SHALL subtract gross `ReturnSale.Quantity × ReturnSale.UnitPrice`. For a gift-card issuance sale, the economic amount SHALL be the nominal. For a product sale with gift-card coverage, the economic amount SHALL be `Price × Quantity` minus coverage on that sale. A return of that sale SHALL subtract the economic amount that was added for the returned quantity, not the full catalog gross. Gift-card coverage changes on an exchange SHALL adjust YTD by the same delta as revenue. Each sale SHALL use a single tier rate on its full economic amount (no marginal/progressive split).
+The system SHALL calculate POS commission using the commission tier that applies to return-adjusted year-to-date (YTD) sales **immediately before** each sale. The calendar year is UTC (1 January–31 December). YTD resets at the start of each UTC calendar year. For jewelry sales with no gift-card coverage, YTD and tier bounds SHALL use gross amounts (`Price × Quantity`, VAT included, including manual price overrides), and returns SHALL subtract gross `ReturnSale.Quantity × ReturnSale.UnitPrice`. For a gift-card issuance sale, the economic amount SHALL be the nominal. For a product sale with gift-card coverage, the economic amount SHALL be `Price × Quantity` minus coverage on that sale. A return of that sale SHALL subtract the economic amount that was added for the returned quantity, not the full catalog gross. Gift-card coverage changes on an exchange SHALL adjust YTD by the same delta as revenue. A classic exchange replacement SHALL add only the charged difference. A return-origin gift card SHALL add 0.00 EUR. Redemption of a return-origin card SHALL add the jewelry sale amount in full. Each sale SHALL use a single tier rate on its full economic amount (no marginal/progressive split).
 
 The commission amount SHALL NOT be `gross × CommissionPercent`. Using the shared domain VAT rate constant of 21% (`VatRate = 0.21`), the system SHALL compute, rounding each step to 2 decimal places with midpoint away from zero:
 
@@ -99,4 +99,18 @@ There is no per-line VAT rate. Tiers are the currently configured tiers for the 
 - **WHEN** a 100.00 EUR gift card is issued
 - **THEN** the economic amount added to YTD is 100.00 EUR
 - **AND** the three-step formula uses 100.00 EUR
+
+#### Scenario: Classic exchange commissions only the difference
+
+- **GIVEN** a POS whose applicable tier rate is 10%
+- **AND** a classic exchange from 80.00 EUR to 120.00 EUR
+- **WHEN** commission is calculated for that exchange
+- **THEN** the economic amount added to YTD is 40.00 EUR
+
+#### Scenario: Return-origin card adds nothing until redeemed
+
+- **GIVEN** a POS whose applicable tier rate is 10%
+- **WHEN** a classic return creates a 75.00 EUR gift card
+- **THEN** YTD does not increase by 75.00 EUR
+- **AND** a later 75.00 EUR redemption of that card adds 75.00 EUR to YTD
 

@@ -175,6 +175,9 @@ Permite registrar devoluciones de productos vendidos, asociándolas a una o más
 - [HU-EP5-003: Consultar historial de devoluciones](Historias/HU-EP5-003.md)
 - [HU-EP5-004: Cambio de producto con tarjeta regalo](Historias/HU-EP5-004.md) *(flujo de cambio en lugar de devolución clásica; ventana 30 días, mismo POS)*
 - [HU-EP5-005: Devolver el hilo, la cadena o los aros de la venta](Historias/HU-EP5-005.md)
+- [HU-EP5-006: Liquidar devolución con reembolso en dinero](Historias/HU-EP5-006.md)
+- [HU-EP5-007: Liquidar devolución emitiendo tarjeta regalo](Historias/HU-EP5-007.md)
+- [HU-EP5-008: Cambio clásico en la devolución](Historias/HU-EP5-008.md)
 
 ---
 

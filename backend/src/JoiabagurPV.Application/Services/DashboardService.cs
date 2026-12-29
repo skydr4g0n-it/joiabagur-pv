@@ -1,6 +1,7 @@
 using JoiabagurPV.Application.DTOs.Dashboard;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Interfaces.Repositories;
+using JoiabagurPV.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -60,18 +61,12 @@ public class DashboardService : IDashboardService
         var salesQuery = _saleRepository.GetAll();
         var returnsQuery = _returnRepository.GetAll();
 
-        var todaySalesRows = await salesQuery
-            .Where(s => s.SaleDate >= todayStart && !s.ReturnSales.Any())
-            .Select(s => new { s.Id, Gross = s.Price * s.Quantity })
-            .ToListAsync();
-        var todayCoverage = await _giftCardRepository.GetNetCoverageBySaleIdsAsync(todaySalesRows.Select(s => s.Id));
-        var todaySales = todaySalesRows.Count == 0
-            ? null
-            : new
-            {
-                Count = todaySalesRows.Count,
-                Total = todaySalesRows.Sum(s => s.Gross - todayCoverage.GetValueOrDefault(s.Id, 0m))
-            };
+        var todayEnd = todayStart.AddDays(1).AddTicks(-1);
+        var (todayCount, todayTotal) = await ComputeEconomicSalesTotalAsync(
+            salesQuery.Where(s => s.SaleDate >= todayStart && !s.ReturnSales.Any()),
+            null,
+            todayStart,
+            todayEnd);
 
         var monthlySalesGross = await salesQuery
             .Where(s => s.SaleDate >= monthStart && s.SaleDate <= monthEnd)
@@ -115,8 +110,8 @@ public class DashboardService : IDashboardService
 
         return new DashboardStatsDto
         {
-            SalesTodayCount = todaySales?.Count ?? 0,
-            SalesTodayTotal = todaySales?.Total ?? 0m,
+            SalesTodayCount = todayCount,
+            SalesTodayTotal = todayTotal,
             MonthlyRevenue = monthlyRevenue,
             MonthlyRevenueNet = monthlyRevenue - monthlyCommission,
             PreviousYearMonthlyRevenue = previousYearRevenue,
@@ -147,25 +142,19 @@ public class DashboardService : IDashboardService
         var salesQuery = _saleRepository.GetAll().Where(s => s.PointOfSaleId == posId);
         var returnsQuery = _returnRepository.GetAll().Where(r => r.PointOfSaleId == posId);
 
-        var todaySalesRows = await salesQuery
-            .Where(s => s.SaleDate >= todayStart && !s.ReturnSales.Any())
-            .Select(s => new { s.Id, Gross = s.Price * s.Quantity })
-            .ToListAsync();
-        var todayCoverage = await _giftCardRepository.GetNetCoverageBySaleIdsAsync(todaySalesRows.Select(s => s.Id));
-        var todaySales = todaySalesRows.Count == 0
-            ? null
-            : new
-            {
-                Count = todaySalesRows.Count,
-                Total = todaySalesRows.Sum(s => s.Gross - todayCoverage.GetValueOrDefault(s.Id, 0m))
-            };
+        var todayEnd = todayStart.AddDays(1).AddTicks(-1);
+        var (todayCount, todayTotal) = await ComputeEconomicSalesTotalAsync(
+            salesQuery.Where(s => s.SaleDate >= todayStart && !s.ReturnSales.Any()),
+            new[] { posId },
+            todayStart,
+            todayEnd);
 
-        var weeklyRows = await salesQuery
-            .Where(s => s.SaleDate >= weekStart && !s.ReturnSales.Any())
-            .Select(s => new { s.Id, Gross = s.Price * s.Quantity })
-            .ToListAsync();
-        var weeklyCoverage = await _giftCardRepository.GetNetCoverageBySaleIdsAsync(weeklyRows.Select(s => s.Id));
-        var weeklyRevenue = weeklyRows.Sum(s => s.Gross - weeklyCoverage.GetValueOrDefault(s.Id, 0m));
+        var weekEnd = todayEnd;
+        var (_, weeklyRevenue) = await ComputeEconomicSalesTotalAsync(
+            salesQuery.Where(s => s.SaleDate >= weekStart && !s.ReturnSales.Any()),
+            new[] { posId },
+            weekStart,
+            weekEnd);
 
         var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var monthEnd = new DateTime(now.Year, now.Month,
@@ -199,13 +188,42 @@ public class DashboardService : IDashboardService
 
         return new DashboardStatsDto
         {
-            SalesTodayCount = todaySales?.Count ?? 0,
-            SalesTodayTotal = todaySales?.Total ?? 0m,
+            SalesTodayCount = todayCount,
+            SalesTodayTotal = todayTotal,
             WeeklyRevenue = weeklyRevenue,
             MonthlyRevenue = monthlyRevenue,
             MonthlyRevenueNet = monthlyRevenue - monthlyCommission,
             ReturnsTodayCount = returnsTodayCount
         };
+    }
+
+    private async Task<(int Count, decimal Total)> ComputeEconomicSalesTotalAsync(
+        IQueryable<Domain.Entities.Sale> salesQuery,
+        IEnumerable<Guid>? pointOfSaleIds,
+        DateTime windowStart,
+        DateTime windowEnd)
+    {
+        var rows = await salesQuery
+            .Select(s => new { s.Id, Gross = s.Price * s.Quantity })
+            .ToListAsync();
+        var saleIds = rows.Select(r => r.Id).ToList();
+        var subtractable = await _giftCardRepository.GetSubtractableNetCoverageBySaleIdsAsync(saleIds);
+        var issuance = await _giftCardRepository.GetIssuanceSaleIdsAsync(saleIds);
+        var exchangeReplacements = await _giftCardRepository.GetGiftCardExchangeReplacementSaleIdsAsync(saleIds);
+        exchangeReplacements.UnionWith(await _giftCardRepository.GetClassicExchangeReplacementSaleIdsAsync(saleIds));
+
+        var saleTotal = rows.Sum(r => SaleEconomicAmounts.GetSaleEconomicAmount(
+            r.Gross,
+            subtractable.GetValueOrDefault(r.Id, 0m),
+            issuance.Contains(r.Id),
+            exchangeReplacements.Contains(r.Id)));
+
+        var giftExchangeCash = await _giftCardRepository.GetGiftCardExchangeCashDueInWindowAsync(
+            pointOfSaleIds, windowStart, windowEnd);
+        var classicExchangeCash = await _giftCardRepository.GetClassicExchangeCashDueInWindowAsync(
+            pointOfSaleIds, windowStart, windowEnd);
+
+        return (rows.Count, saleTotal + giftExchangeCash + classicExchangeCash);
     }
 
     public void InvalidateDashboardCache()

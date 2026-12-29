@@ -117,6 +117,46 @@ public class GiftCardExchangeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Exchange_RemainderCoversUpgrade_PaymentMethodNotRequired()
+    {
+        var card = await IssueAndRedeemAsync(50m, 50m);
+        var replacement = await CreateProductAsync(80m, 5, "EX-80-NOPM");
+        using var scope = _factory.Services.CreateScope();
+        var sut = scope.ServiceProvider.GetRequiredService<IGiftCardService>();
+        var result = await sut.ExchangeAsync(card.Id, new ExchangeGiftCardRequest
+        {
+            PointOfSaleId = _pos.Id,
+            ReturnCategory = ReturnCategory.Defectuoso,
+            ReturnLines = [new GiftCardExchangeLineRequest { SaleId = card.LinkedProducts[0].SaleId, Quantity = 1 }],
+            NewProducts = [new GiftCardExchangeNewProductRequest { ProductId = replacement.Id, Quantity = 1 }]
+        }, _operator.Id, false, null);
+        result.Success.Should().BeTrue();
+        result.CashDue.Should().Be(0m);
+        var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var newSale = await ctx.Sales.Include(s => s.PaymentMethod)
+            .FirstAsync(s => s.Id == result.NewSaleIds[0]);
+        newSale.PaymentMethod!.Code.Should().Be(GiftCardConstants.GiftCardPaymentMethodCode);
+    }
+
+    [Fact]
+    public async Task Exchange_CashDuePositive_PaymentMethodRequired()
+    {
+        var card = await IssueAndRedeemAsync(150m, 100m);
+        var replacement = await CreateProductAsync(180m, 5, "EX-PM-REQ");
+        using var scope = _factory.Services.CreateScope();
+        var sut = scope.ServiceProvider.GetRequiredService<IGiftCardService>();
+        var result = await sut.ExchangeAsync(card.Id, new ExchangeGiftCardRequest
+        {
+            PointOfSaleId = _pos.Id,
+            ReturnCategory = ReturnCategory.Defectuoso,
+            ReturnLines = [new GiftCardExchangeLineRequest { SaleId = card.LinkedProducts[0].SaleId, Quantity = 1 }],
+            NewProducts = [new GiftCardExchangeNewProductRequest { ProductId = replacement.Id, Quantity = 1 }]
+        }, _operator.Id, false, null);
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("método de pago");
+    }
+
+    [Fact]
     public async Task Exchange_SameIdempotencyKey_DoesNotDuplicate()
     {
         var card = await IssueAndRedeemAsync(50m, 50m);

@@ -174,6 +174,8 @@ public class SaleComponentSelectionFlowTests : IAsyncLifetime
         {
             ProductId = world.Product.Id,
             PointOfSaleId = world.Pos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _cash.Id,
             Quantity = 2,
             Category = ReturnCategory.Defectuoso,
             SaleAssociations = [new() { SaleId = sale.Sale!.Id, Quantity = 2 }]
@@ -200,6 +202,8 @@ public class SaleComponentSelectionFlowTests : IAsyncLifetime
         {
             ProductId = world.Product.Id,
             PointOfSaleId = world.Pos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _cash.Id,
             Quantity = 2,
             Category = ReturnCategory.Defectuoso,
             SaleAssociations =

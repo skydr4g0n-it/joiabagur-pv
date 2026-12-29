@@ -1,6 +1,7 @@
 using FluentAssertions;
 using JoiabagurPV.Application.DTOs.GiftCards;
 using JoiabagurPV.Application.DTOs.Sales;
+using JoiabagurPV.Application.DTOs.Returns;
 using JoiabagurPV.Application.Interfaces;
 using JoiabagurPV.Domain.Constants;
 using JoiabagurPV.Domain.Entities;
@@ -98,5 +99,124 @@ public class DashboardGiftCardTests : IAsyncLifetime
             && s.SaleDate >= monthStart
             && !s.ReturnSales.Any());
         inPaymentMix.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Dashboard_ClassicSamePriceExchange_AddsZero()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var dashboard = scope.ServiceProvider.GetRequiredService<IDashboardService>();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        using var mother = new TestDataMother(_factory.Services);
+        var product = await mother.Product().WithSku("DASH-40").WithName("Dash 40").WithPrice(40m).CreateAsync();
+        await mother.Inventory().WithProduct(product.Id).WithPointOfSale(_pos.Id).WithQuantity(5).CreateAsync();
+        var replacement = await mother.Product().WithSku("DASH-40B").WithName("Dash 40B").WithPrice(40m).CreateAsync();
+        await mother.Inventory().WithProduct(replacement.Id).WithPointOfSale(_pos.Id).WithQuantity(5).CreateAsync();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = product.Id,
+            PointOfSaleId = _pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 1
+        }, _operator.Id, false);
+        await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = product.Id,
+            PointOfSaleId = _pos.Id,
+            Quantity = 1,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = replacement.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 1 }]
+        }, _operator.Id, false);
+        dashboard.InvalidateDashboardCache();
+        var after = await dashboard.GetPosStatsAsync(_pos.Id, _operator.Id, false);
+        after.SalesTodayTotal.Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task Dashboard_ReturnOriginCard_AddsZero()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var dashboard = scope.ServiceProvider.GetRequiredService<IDashboardService>();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        using var mother = new TestDataMother(_factory.Services);
+        var product = await mother.Product().WithSku("DASH-75").WithName("Dash 75").WithPrice(75m).CreateAsync();
+        await mother.Inventory().WithProduct(product.Id).WithPointOfSale(_pos.Id).WithQuantity(5).CreateAsync();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = product.Id,
+            PointOfSaleId = _pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 1
+        }, _operator.Id, false);
+        await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = product.Id,
+            PointOfSaleId = _pos.Id,
+            Quantity = 1,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.GiftCard,
+            GiftCardSettlement = new ReturnGiftCardSettlementRequest
+            {
+                ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5))
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 1 }]
+        }, _operator.Id, false);
+        dashboard.InvalidateDashboardCache();
+        var after = await dashboard.GetPosStatsAsync(_pos.Id, _operator.Id, false);
+        after.SalesTodayTotal.Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task Dashboard_GiftCardExchangeLaterDay_AddsCashDueOnly()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var giftCards = scope.ServiceProvider.GetRequiredService<IGiftCardService>();
+        var dashboard = scope.ServiceProvider.GetRequiredService<IDashboardService>();
+        var issued = await giftCards.IssueAsync(new IssueGiftCardRequest
+        {
+            PointOfSaleId = _pos.Id,
+            NominalAmount = 100m,
+            ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),
+            PaymentMethodId = _cash.Id
+        }, _operator.Id, false, null);
+        using var mother = new TestDataMother(_factory.Services);
+        var product = await mother.Product().WithSku("DASH-150").WithName("Dash 150").WithPrice(150m).CreateAsync();
+        var replacement = await mother.Product().WithSku("DASH-180").WithName("Dash 180").WithPrice(180m).CreateAsync();
+        await mother.Inventory().WithProduct(product.Id).WithPointOfSale(_pos.Id).WithQuantity(5).CreateAsync();
+        await mother.Inventory().WithProduct(replacement.Id).WithPointOfSale(_pos.Id).WithQuantity(5).CreateAsync();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var bulk = await sales.CreateBulkSalesAsync(new CreateBulkSalesRequest
+        {
+            PointOfSaleId = _pos.Id,
+            PaymentMethodId = _cash.Id,
+            GiftCardCodes = [issued.Card!.Code],
+            Lines = [new BulkSaleLineRequest { ProductId = product.Id, Quantity = 1 }]
+        }, _operator.Id, false);
+        var saleId = bulk.Sales![0].Id;
+        var yesterday = DateTime.UtcNow.AddDays(-1);
+        (await ctx.Sales.FirstAsync(s => s.Id == saleId)).SaleDate = yesterday;
+        (await ctx.Sales.FirstAsync(s => s.Id == issued.Card!.IssuanceSaleId!.Value)).SaleDate = yesterday;
+        await ctx.SaveChangesAsync();
+        var detail = await giftCards.GetDetailAsync(issued.Card!.Id, _operator.Id, false);
+        await giftCards.ExchangeAsync(issued.Card!.Id, new ExchangeGiftCardRequest
+        {
+            PointOfSaleId = _pos.Id,
+            PaymentMethodId = _cash.Id,
+            ReturnCategory = ReturnCategory.Defectuoso,
+            ReturnLines = [new GiftCardExchangeLineRequest { SaleId = saleId, Quantity = 1 }],
+            NewProducts = [new GiftCardExchangeNewProductRequest { ProductId = replacement.Id, Quantity = 1 }]
+        }, _operator.Id, false, null);
+        dashboard.InvalidateDashboardCache();
+        var stats = await dashboard.GetPosStatsAsync(_pos.Id, _operator.Id, false);
+        stats.SalesTodayTotal.Should().Be(30m);
     }
 }

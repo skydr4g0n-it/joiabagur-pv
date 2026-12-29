@@ -111,7 +111,7 @@ public class ProductsController : ControllerBase
     [ProducesResponseType(typeof(List<ProductListDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Search([FromQuery] string query)
+    public async Task<IActionResult> Search([FromQuery] string query, [FromQuery] Guid? pointOfSaleId = null)
     {
         if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
         {
@@ -121,7 +121,9 @@ public class ProductsController : ControllerBase
         var results = await _productService.SearchProductsAsync(
             query,
             _currentUserService.UserId,
-            _currentUserService.IsAdmin);
+            _currentUserService.IsAdmin,
+            maxResults: 50,
+            pointOfSaleId: pointOfSaleId);
 
         return Ok(results);
     }

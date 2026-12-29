@@ -231,6 +231,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 2,
             Category = ReturnCategory.Defectuoso,
             Reason = "Product had defects",
@@ -293,6 +295,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 10, // More than the 5 sold
             Category = ReturnCategory.Defectuoso,
             SaleAssociations = new List<SaleAssociationRequest>
@@ -316,6 +320,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 2,
             Category = ReturnCategory.TamañoIncorrecto,
             SaleAssociations = new List<SaleAssociationRequest>
@@ -348,6 +354,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 1,
             Category = ReturnCategory.Defectuoso,
             SaleAssociations = new List<SaleAssociationRequest>
@@ -375,6 +383,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 1,
             Category = ReturnCategory.NoSatisfecho,
             Reason = "Customer not satisfied",
@@ -405,6 +415,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 1,
             Category = ReturnCategory.Defectuoso,
             SaleAssociations = new List<SaleAssociationRequest> { new() { SaleId = _testSale.Id, Quantity = 1 } }
@@ -431,6 +443,8 @@ public class ReturnsControllerTests : IAsyncLifetime
         {
             ProductId = _testProduct.Id,
             PointOfSaleId = _testPos.Id,
+            SettlementType = ReturnSettlementType.MoneyRefund,
+            RefundPaymentMethodId = _testPaymentMethod.Id,
             Quantity = 2,
             Category = ReturnCategory.Defectuoso,
             Reason = "Test return for details",

@@ -47,6 +47,26 @@ public class Return : BaseEntity
     /// </summary>
     public DateTime ReturnDate { get; set; }
 
+    /// <summary>
+    /// How the return was settled. Null for legacy returns registered before settlement support.
+    /// </summary>
+    public ReturnSettlementType? SettlementType { get; set; }
+
+    /// <summary>
+    /// Payment method used for a money refund settlement.
+    /// </summary>
+    public Guid? RefundPaymentMethodId { get; set; }
+
+    /// <summary>
+    /// Gift card created for a gift-card settlement.
+    /// </summary>
+    public Guid? SettlementGiftCardId { get; set; }
+
+    /// <summary>
+    /// Classic exchange operation when settlement is exchange.
+    /// </summary>
+    public Guid? ClassicExchangeOperationId { get; set; }
+
     // Navigation properties
 
     /// <summary>
@@ -78,6 +98,12 @@ public class Return : BaseEntity
     /// Navigation property for the corresponding inventory movement.
     /// </summary>
     public virtual InventoryMovement? InventoryMovement { get; set; }
+
+    public virtual PaymentMethod? RefundPaymentMethod { get; set; }
+
+    public virtual GiftCard? SettlementGiftCard { get; set; }
+
+    public virtual ClassicExchangeOperation? ClassicExchangeOperation { get; set; }
 
     /// <summary>
     /// Calculates the total return value based on associated sales' prices.

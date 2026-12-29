@@ -17,4 +17,7 @@ public static class CashRegisterConstants
     public const string NoAccessMessage = "No tiene acceso a este punto de venta";
 
     public const string DiscrepancyCommentRequiredMessage = "Debe indicar un comentario para confirmar la discrepancia.";
+
+    public const string InsufficientCashForRefundMessage =
+        "No hay suficiente efectivo en caja para realizar el reembolso.";
 }

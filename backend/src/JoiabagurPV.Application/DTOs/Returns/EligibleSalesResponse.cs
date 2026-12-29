@@ -14,6 +14,11 @@ public class EligibleSalesResponse
     /// Total quantity available for return across all eligible sales.
     /// </summary>
     public int TotalAvailableForReturn { get; set; }
+
+    /// <summary>
+    /// Default refund payment method from the first eligible uncovered sale in the list.
+    /// </summary>
+    public Guid? DefaultRefundPaymentMethodId { get; set; }
 }
 
 /// <summary>
@@ -56,8 +61,20 @@ public class EligibleSaleDto
     /// </summary>
     public string PaymentMethodName { get; set; } = string.Empty;
 
+    public Guid PaymentMethodId { get; set; }
+
     /// <summary>
     /// Days remaining until this sale is no longer eligible (30-day window).
     /// </summary>
     public int DaysRemaining { get; set; }
+
+    /// <summary>
+    /// When the sale was paid with gift-card coverage, the covering card code (e.g. GC-…).
+    /// </summary>
+    public string? GiftCardCode { get; set; }
+
+    /// <summary>
+    /// Identifier of the covering gift card when <see cref="GiftCardCode"/> is set.
+    /// </summary>
+    public Guid? GiftCardId { get; set; }
 }

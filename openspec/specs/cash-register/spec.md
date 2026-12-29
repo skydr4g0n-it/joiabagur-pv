@@ -110,7 +110,7 @@ While a session is open, an assigned operator or an administrator SHALL add or r
 - **AND** expected cash stays 10.00 EUR
 
 ### Requirement: Expected cash uses the current session
-Expected cash SHALL be the last opening amount, plus cash collected after that opening and before the close, plus cash-in adjustments of that session, minus cash-out adjustments of that session. The calculation SHALL NOT use the calendar day. Classic returns SHALL NOT change expected cash in this capability.
+Expected cash SHALL be the last opening amount, plus cash collected after that opening and before the close, plus cash-in adjustments of that session, minus cash-out adjustments of that session, minus cash refunds of classic returns in that session, plus cash differences charged on classic exchanges in that session. The calculation SHALL NOT use the calendar day. Gift-card exchange cash due SHALL stay included. Classic gift-card settlements and non-cash refunds SHALL NOT change expected cash. Replacement sales of a classic exchange SHALL NOT add their full price.
 
 #### Scenario: Two sessions on the same day keep separate cash
 - **GIVEN** POS A opened at 50.00 EUR, took a 20.00 EUR cash sale, and closed at 70.00 EUR
@@ -141,10 +141,21 @@ Expected cash SHALL be the last opening amount, plus cash collected after that o
 - **WHEN** a 30.00 EUR product sale is paid with a non-cash method
 - **THEN** expected cash stays 40.00 EUR
 
+#### Scenario: Classic cash refund reduces expected cash
+- **GIVEN** an open session on POS A with expected cash 40.00 EUR
+- **WHEN** a classic money refund of 15.00 EUR is paid in cash at POS A
+- **THEN** expected cash is 25.00 EUR
+
 #### Scenario: Classic return does not change expected cash
 - **GIVEN** an open session on POS A with expected cash 40.00 EUR
-- **WHEN** a classic return is registered at POS A
+- **WHEN** a classic gift-card settlement is registered at POS A
 - **THEN** expected cash stays 40.00 EUR
+
+#### Scenario: Classic exchange cash difference adds only the difference
+- **GIVEN** an open session on POS A with opening 0.00 EUR
+- **AND** a classic exchange from 80.00 EUR to 120.00 EUR with the 40.00 EUR difference paid in cash
+- **WHEN** expected cash is calculated
+- **THEN** expected cash is 40.00 EUR
 
 ### Requirement: Closing stores the physical count
 The system SHALL close an open session by storing the counted cash and the user who closed it. Expected cash SHALL be computed for that session. If counted and expected differ, the system SHALL warn and let the user correct the count or confirm it. Confirming a difference SHALL require a non-empty comment and SHALL store a discrepancy linked to the close. The discrepancy SHALL NOT change the stored close amount. After close, current cash SHALL be the counted close amount.

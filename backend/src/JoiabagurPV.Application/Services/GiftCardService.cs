@@ -31,6 +31,7 @@ public class GiftCardService : IGiftCardService
     private readonly GiftCardCodeGenerator _codeGenerator;
     private readonly IComponentInventoryService _componentInventoryService;
     private readonly ICashRegisterRepository _cashRegisterRepository;
+    private readonly IPaymentMethodRepository _paymentMethodRepository;
 
     private const int ExchangeWindowDays = 30;
 
@@ -49,7 +50,8 @@ public class GiftCardService : IGiftCardService
         IDashboardService dashboardService,
         GiftCardCodeGenerator codeGenerator,
         IComponentInventoryService componentInventoryService,
-        ICashRegisterRepository cashRegisterRepository)
+        ICashRegisterRepository cashRegisterRepository,
+        IPaymentMethodRepository paymentMethodRepository)
     {
         _giftCardRepository = giftCardRepository;
         _saleRepository = saleRepository;
@@ -66,6 +68,7 @@ public class GiftCardService : IGiftCardService
         _codeGenerator = codeGenerator;
         _componentInventoryService = componentInventoryService;
         _cashRegisterRepository = cashRegisterRepository;
+        _paymentMethodRepository = paymentMethodRepository;
     }
 
     public async Task<IssueGiftCardResult> IssueAsync(
@@ -327,15 +330,6 @@ public class GiftCardService : IGiftCardService
         if (card.PointOfSaleId != request.PointOfSaleId)
             return new ExchangeGiftCardResult { Success = false, ErrorMessage = "La tarjeta regalo no es válida en este punto de venta." };
 
-        try
-        {
-            await _paymentMethodValidationService.ValidatePaymentMethodAsync(request.PaymentMethodId, request.PointOfSaleId);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return new ExchangeGiftCardResult { Success = false, ErrorMessage = ex.Message };
-        }
-
         var cutoff = DateTime.UtcNow.AddDays(-ExchangeWindowDays);
         var returnSales = new List<(Sale Sale, int Quantity)>();
         foreach (var line in request.ReturnLines)
@@ -407,6 +401,55 @@ public class GiftCardService : IGiftCardService
 
         var returnedTotal = returnSales.Sum(r => r.Sale.Price * r.Quantity);
         var newTotal = newProducts.Sum(p => p.Plan.Price * p.Quantity);
+        var previewRemainder = await _giftCardRepository.GetAccountedRemainderAsync(card.Id);
+        var previewLineStates = newProducts
+            .Select((p, i) => new GiftCardAllocationLineState(i, p.Plan.Price * p.Quantity, p.Plan.Price * p.Quantity))
+            .ToList();
+        var (previewApplies, _) = GiftCardAllocation.Allocate(
+            previewLineStates,
+            new[] { ("__card__", previewRemainder) });
+        var previewApplied = previewApplies.Sum(a => a.Amount);
+        var previewCashDue = Math.Max(0m, newTotal - returnedTotal - previewApplied);
+
+        Guid paymentMethodId;
+        if (previewCashDue <= 0)
+        {
+            var giftCardMethod = await _paymentMethodRepository.GetByCodeAsync(GiftCardConstants.GiftCardPaymentMethodCode);
+            if (giftCardMethod == null)
+            {
+                return new ExchangeGiftCardResult
+                {
+                    Success = false,
+                    ErrorMessage = "El método de pago de tarjeta regalo no está configurado."
+                };
+            }
+
+            paymentMethodId = giftCardMethod.Id;
+        }
+        else
+        {
+            if (!request.PaymentMethodId.HasValue || request.PaymentMethodId == Guid.Empty)
+            {
+                return new ExchangeGiftCardResult
+                {
+                    Success = false,
+                    ErrorMessage = "Debe seleccionar un método de pago para el importe a cobrar."
+                };
+            }
+
+            try
+            {
+                await _paymentMethodValidationService.ValidatePaymentMethodAsync(
+                    request.PaymentMethodId.Value, request.PointOfSaleId);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return new ExchangeGiftCardResult { Success = false, ErrorMessage = ex.Message };
+            }
+
+            paymentMethodId = request.PaymentMethodId.Value;
+        }
+
         var now = DateTime.UtcNow;
         var bulkId = Guid.NewGuid();
         var newSaleIds = new List<Guid>();
@@ -508,7 +551,7 @@ public class GiftCardService : IGiftCardService
                     ProductId = product.Id,
                     PointOfSaleId = request.PointOfSaleId,
                     UserId = userId,
-                    PaymentMethodId = request.PaymentMethodId,
+                    PaymentMethodId = paymentMethodId,
                     Price = plan.Price,
                     Quantity = qty,
                     ComponentId = plan.ComponentId,
@@ -562,7 +605,7 @@ public class GiftCardService : IGiftCardService
             {
                 GiftCardId = card.Id,
                 PointOfSaleId = request.PointOfSaleId,
-                PaymentMethodId = request.PaymentMethodId,
+                PaymentMethodId = paymentMethodId,
                 IdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey,
                 CashDue = cashDue,
                 NewSaleIdsCsv = string.Join(',', newSaleIds),

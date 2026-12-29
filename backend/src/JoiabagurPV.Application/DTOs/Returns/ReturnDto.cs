@@ -91,6 +91,16 @@ public class ReturnDto
     /// Associated sales with their quantities.
     /// </summary>
     public List<ReturnSaleDto> AssociatedSales { get; set; } = new();
+
+    public ReturnSettlementType? SettlementType { get; set; }
+
+    public Guid? RefundPaymentMethodId { get; set; }
+
+    public string? RefundPaymentMethodName { get; set; }
+
+    public Guid? SettlementGiftCardId { get; set; }
+
+    public decimal? ExchangeCashDue { get; set; }
 }
 
 /// <summary>

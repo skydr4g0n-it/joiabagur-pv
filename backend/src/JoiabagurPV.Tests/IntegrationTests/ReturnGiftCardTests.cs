@@ -95,26 +95,32 @@ public class ReturnGiftCardTests : IAsyncLifetime
             Category = ReturnCategory.Defectuoso,
             SaleAssociations = new List<SaleAssociationRequest>
             {
-                new() { SaleId = issued.Card!.IssuanceSaleId, Quantity = 1 }
+                new() { SaleId = issued.Card!.IssuanceSaleId!.Value, Quantity = 1 }
             }
         }, _operator.Id, false);
         result.Success.Should().BeFalse();
     }
 
     [Fact]
-    public async Task GetEligible_CoveredSale_IsOmitted()
+    public async Task GetEligibleSales_CoveredSale_IncludesGiftCardCode()
     {
         var saleId = await RedeemProductSaleIdAsync();
         using var scope = _factory.Services.CreateScope();
         var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var productId = await ctx.Sales.Where(s => s.Id == saleId).Select(s => s.ProductId).FirstAsync();
+        var cardCode = await ctx.GiftCardCoverageEntries
+            .Where(e => e.SaleId == saleId && e.EntryType == GiftCardCoverageEntryType.Apply)
+            .Join(ctx.GiftCards, e => e.GiftCardId, g => g.Id, (_, g) => g.Code)
+            .FirstAsync();
         var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
         var eligible = await returns.GetEligibleSalesAsync(productId, _pos.Id, _operator.Id, false);
-        eligible!.EligibleSales.Should().NotContain(s => s.SaleId == saleId);
+        var row = eligible!.EligibleSales.Should().ContainSingle(s => s.SaleId == saleId).Subject;
+        row.GiftCardCode.Should().Be(cardCode);
+        row.GiftCardId.Should().NotBeNull();
     }
 
     [Fact]
-    public async Task GetEligible_IssuanceSale_IsOmitted()
+    public async Task GetEligibleSales_IssuanceSale_Excluded()
     {
         using var scope = _factory.Services.CreateScope();
         var giftCards = scope.ServiceProvider.GetRequiredService<IGiftCardService>();
@@ -130,7 +136,7 @@ public class ReturnGiftCardTests : IAsyncLifetime
             .Select(p => p.Id).FirstAsync();
         var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
         var eligible = await returns.GetEligibleSalesAsync(sysProductId, _pos.Id, _operator.Id, false);
-        eligible!.EligibleSales.Should().NotContain(s => s.SaleId == issued.Card!.IssuanceSaleId);
+        eligible!.EligibleSales.Should().NotContain(s => s.SaleId == issued.Card!.IssuanceSaleId!.Value);
     }
 
     private async Task<Guid> RedeemProductSaleIdAsync()

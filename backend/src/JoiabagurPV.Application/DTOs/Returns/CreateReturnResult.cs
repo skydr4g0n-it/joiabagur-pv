@@ -24,4 +24,8 @@ public class CreateReturnResult
     /// Updated stock quantity after the return.
     /// </summary>
     public int? NewStockQuantity { get; set; }
+
+    public Guid? SettlementGiftCardId { get; set; }
+
+    public decimal? ExchangeCashDue { get; set; }
 }

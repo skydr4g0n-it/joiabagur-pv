@@ -46,12 +46,19 @@ public class PosCommissionReportService : IPosCommissionReportService
         var returnsTotal = await _returnRepository.GetReturnAmountTotalInWindowAsync(
             authorizedPosIds, startDate, endDate, pointOfSaleId);
 
+        var windowStart = startDate ?? DateTime.MinValue;
+        var windowEnd = endDate ?? DateTime.UtcNow;
+        var exchangeCash = await _giftCardRepository.GetGiftCardExchangeCashDueInWindowAsync(
+                authorizedPosIds, windowStart, windowEnd, pointOfSaleId)
+            + await _giftCardRepository.GetClassicExchangeCashDueInWindowAsync(
+                authorizedPosIds, windowStart, windowEnd, pointOfSaleId);
+
         var commissionBySale = await BuildCommissionMapForSalesAsync(saleLines);
         var totalCommission = saleLines.Sum(l => commissionBySale.GetValueOrDefault(l.SaleId, 0m));
 
         var result = new SalesReportCommissionResult
         {
-            ReturnAdjustedGross = salesGross - returnsTotal,
+            ReturnAdjustedGross = salesGross - returnsTotal + exchangeCash,
             TotalCommission = totalCommission
         };
 
@@ -60,20 +67,28 @@ public class PosCommissionReportService : IPosCommissionReportService
         {
             var returnsByPos = await GetReturnTotalsByPosAsync(authorizedPosIds, startDate, endDate, pointOfSaleId, posIds);
 
-            result.AggregatesByPointOfSale = posIds.Select(posId =>
+            var aggregates = new List<SalesReportPosAggregateDto>();
+            foreach (var posId in posIds)
             {
                 var posSales = saleLines.Where(l => l.PointOfSaleId == posId).ToList();
                 var posGross = posSales.Sum(l => l.Amount);
                 var posReturns = returnsByPos.GetValueOrDefault(posId, 0m);
+                var posExchangeCash = await _giftCardRepository.GetGiftCardExchangeCashDueInWindowAsync(
+                        new[] { posId }, windowStart, windowEnd, posId)
+                    + await _giftCardRepository.GetClassicExchangeCashDueInWindowAsync(
+                        new[] { posId }, windowStart, windowEnd, posId);
                 var posCommission = posSales.Sum(l => commissionBySale.GetValueOrDefault(l.SaleId, 0m));
-                return new SalesReportPosAggregateDto
+                var posTotal = posGross - posReturns + posExchangeCash;
+                aggregates.Add(new SalesReportPosAggregateDto
                 {
                     PointOfSaleId = posId,
-                    TotalAmount = posGross - posReturns,
+                    TotalAmount = posTotal,
                     TotalCommission = posCommission,
-                    TotalAmountNet = posGross - posReturns - posCommission
-                };
-            }).ToList();
+                    TotalAmountNet = posTotal - posCommission
+                });
+            }
+
+            result.AggregatesByPointOfSale = aggregates;
         }
 
         return result;

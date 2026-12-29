@@ -1,4 +1,5 @@
 using JoiabagurPV.Domain.GiftCards;
+using JoiabagurPV.Domain.Sales;
 using JoiabagurPV.Domain.Commission;
 using JoiabagurPV.Domain.Common;
 using JoiabagurPV.Domain.Entities;
@@ -366,34 +367,55 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
             return new List<SaleReportLine>();
 
         var saleIds = sales.Select(s => s.SaleId).ToList();
-        var coverageRows = await _context.GiftCardCoverageEntries
+        var subtractableCoverageRows = await _context.GiftCardCoverageEntries
             .Where(e => saleIds.Contains(e.SaleId))
-            .GroupBy(e => e.SaleId)
+            .Join(_context.GiftCards, e => e.GiftCardId, g => g.Id, (e, g) => new { e.SaleId, e.EntryType, e.Amount, g.Origin })
+            .Where(x => x.Origin == GiftCardOrigin.Purchase)
+            .GroupBy(x => x.SaleId)
             .Select(g => new
             {
                 SaleId = g.Key,
-                Apply = g.Where(e => e.EntryType == GiftCardCoverageEntryType.Apply).Sum(e => e.Amount),
-                Release = g.Where(e => e.EntryType == GiftCardCoverageEntryType.Release).Sum(e => e.Amount)
+                Apply = g.Where(x => x.EntryType == GiftCardCoverageEntryType.Apply).Sum(x => x.Amount),
+                Release = g.Where(x => x.EntryType == GiftCardCoverageEntryType.Release).Sum(x => x.Amount)
             })
             .ToListAsync();
-        var coverageMap = coverageRows.ToDictionary(
-            r => r.SaleId,
-            r => r.Apply - r.Release);
+        var subtractableCoverage = subtractableCoverageRows.ToDictionary(r => r.SaleId, r => r.Apply - r.Release);
 
         var issuanceIds = await _context.GiftCards
-            .Where(g => saleIds.Contains(g.IssuanceSaleId))
-            .Select(g => g.IssuanceSaleId)
+            .Where(g => g.IssuanceSaleId != null && saleIds.Contains(g.IssuanceSaleId.Value))
+            .Select(g => g.IssuanceSaleId!.Value)
             .ToListAsync();
         var issuanceSet = issuanceIds.ToHashSet();
 
+        var exchangeReplacements = await GetExchangeReplacementSaleIdsAsync(saleIds);
+
         return sales.Select(s =>
         {
-            var netCoverage = coverageMap.GetValueOrDefault(s.SaleId, 0m);
-            var amount = GiftCardEconomics.GetEconomicSaleAmount(
+            var netCoverage = subtractableCoverage.GetValueOrDefault(s.SaleId, 0m);
+            var amount = SaleEconomicAmounts.GetSaleEconomicAmount(
                 s.Gross,
                 netCoverage,
-                issuanceSet.Contains(s.SaleId));
+                issuanceSet.Contains(s.SaleId),
+                exchangeReplacements.Contains(s.SaleId));
             return new SaleReportLine(s.SaleId, s.PointOfSaleId, s.SaleDate, amount);
         }).ToList();
+    }
+
+    private async Task<HashSet<Guid>> GetExchangeReplacementSaleIdsAsync(List<Guid> saleIds)
+    {
+        var filter = saleIds.ToHashSet();
+        var result = new HashSet<Guid>();
+        var giftCsv = await _context.GiftCardExchangeOperations.Select(o => o.NewSaleIdsCsv).ToListAsync();
+        var classicCsv = await _context.ClassicExchangeOperations.Select(o => o.NewSaleIdsCsv).ToListAsync();
+        foreach (var csv in giftCsv.Concat(classicCsv))
+        {
+            foreach (var part in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (Guid.TryParse(part, out var id) && filter.Contains(id))
+                    result.Add(id);
+            }
+        }
+
+        return result;
     }
 }

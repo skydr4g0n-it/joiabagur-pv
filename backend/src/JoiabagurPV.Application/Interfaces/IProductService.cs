@@ -42,7 +42,8 @@ public interface IProductService
         string query,
         Guid? userId = null,
         bool isAdmin = true,
-        int maxResults = 50);
+        int maxResults = 50,
+        Guid? pointOfSaleId = null);
 
     /// <summary>
     /// Gets a product by ID.

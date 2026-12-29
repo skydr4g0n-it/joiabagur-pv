@@ -63,7 +63,6 @@ export function GiftCardExchangePage() {
   const [category, setCategory] = useState<ReturnCategory>(ReturnCategory.Defectuoso);
   const [paymentMethodId, setPaymentMethodId] = useState('');
   const [paymentMethods, setPaymentMethods] = useState<{ id: string; name: string }[]>([]);
-  const [cashDuePreview, setCashDuePreview] = useState<number | null>(null);
   const [selectionEnabled, setSelectionEnabled] = useState(false);
   const [findingOptions, setFindingOptions] = useState<FindingOption[]>([]);
   const [defaultFindingId, setDefaultFindingId] = useState<string | null>(null);
@@ -152,9 +151,6 @@ export function GiftCardExchangePage() {
     setReplacementProduct(product);
     setProductSearch(product.sku);
     setSearchResults([]);
-    if (selectedLink) {
-      setCashDuePreview(Math.max(0, product.price - selectedLink.coverageAmount));
-    }
   };
 
   useEffect(() => {
@@ -205,9 +201,17 @@ export function GiftCardExchangePage() {
       })
     : 0;
 
+  const previewCashDue = replacementProduct
+    ? Math.max(0, exchangePrice - (card?.accountedRemainder ?? 0))
+    : null;
+
   const handleSubmit = async () => {
-    if (!id || !card || !selectedSaleId || !replacementProduct || !paymentMethodId) {
+    if (!id || !card || !selectedSaleId || !replacementProduct) {
       toast.error('Completa todos los campos');
+      return;
+    }
+    if ((previewCashDue ?? 0) > 0 && !paymentMethodId) {
+      toast.error('Seleccione un método de pago para el importe a cobrar');
       return;
     }
     setSubmitting(true);
@@ -216,7 +220,7 @@ export function GiftCardExchangePage() {
         id,
         {
           pointOfSaleId: card.pointOfSaleId,
-          paymentMethodId,
+          paymentMethodId: (previewCashDue ?? 0) > 0 ? paymentMethodId : undefined,
           returnCategory: category,
           returnLines: [{ saleId: selectedSaleId, quantity: 1 }],
           newProducts: [
@@ -326,7 +330,6 @@ export function GiftCardExchangePage() {
               onChange={(e) => {
                 setProductSearch(e.target.value);
                 setReplacementProduct(null);
-                setCashDuePreview(null);
               }}
             />
             {searchLoading && (
@@ -380,27 +383,28 @@ export function GiftCardExchangePage() {
               />
             </div>
           )}
-          {replacementProduct && selectedLink && (
-            <p className="text-sm font-medium text-primary">
-              Importe en efectivo estimado:{' '}
-              {formatCurrency(Math.max(0, exchangePrice - selectedLink.coverageAmount))}
+          {replacementProduct && previewCashDue != null && (
+            <p className="text-sm font-medium text-primary" data-testid="exchange-cash-due-preview">
+              Importe en efectivo estimado: {formatCurrency(previewCashDue)}
             </p>
           )}
-          <div className="space-y-2">
-            <Label>Método de pago (exceso en efectivo)</Label>
-            <Select value={paymentMethodId} onValueChange={setPaymentMethodId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Seleccionar" />
-              </SelectTrigger>
-              <SelectContent>
-                {paymentMethods.map((pm) => (
-                  <SelectItem key={pm.id} value={pm.id}>
-                    {pm.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {(previewCashDue ?? 0) > 0 && (
+            <div className="space-y-2" data-testid="exchange-payment-method-field">
+              <Label>Método de pago (exceso en efectivo)</Label>
+              <Select value={paymentMethodId} onValueChange={setPaymentMethodId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar" />
+                </SelectTrigger>
+                <SelectContent>
+                  {paymentMethods.map((pm) => (
+                    <SelectItem key={pm.id} value={pm.id}>
+                      {pm.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {showRegisterClosedAlert && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />

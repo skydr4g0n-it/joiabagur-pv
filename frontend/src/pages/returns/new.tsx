@@ -4,7 +4,18 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, RotateCcw, Camera, X, AlertCircle, AlertTriangle, CheckCircle2, Package } from 'lucide-react';
+import {
+  ArrowLeft,
+  Search,
+  RotateCcw,
+  Camera,
+  X,
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Package,
+  ExternalLink,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -27,14 +38,33 @@ import { useCashRegisterStatus } from '@/hooks/use-cash-register-status';
 import { CASH_REGISTER_CLOSED_MESSAGE } from '@/types/cash-register.types';
 
 import { useAuth } from '@/providers/auth-provider';
+import { readApiErrorMessage } from '@/lib/api-error-message';
 import { returnsService } from '@/services/returns.service';
 import { productService } from '@/services/product.service';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
+import { paymentMethodService } from '@/services/payment-method.service';
+import {
+  CoveredSaleExchangeHint,
+  ReturnSettlementStep,
+  newExchangeLine,
+  type ClassicExchangeLineState,
+} from './return-settlement-step';
+import {
+  findingSelectorVisible,
+  resolveFindingPrice,
+  saleComponentPayload,
+  checkoutBlockedByFinding,
+} from '@/lib/finding-price';
 import { ROUTES } from '@/routing/routes';
 import type { Product } from '@/types/product.types';
 import type { PointOfSale } from '@/types/point-of-sale.types';
-import type { EligibleSale, CreateReturnRequest, SaleAssociationRequest } from '@/types/returns.types';
-import { ReturnCategory, ReturnCategoryLabels } from '@/types/returns.types';
+import type { EligibleSale, CreateReturnRequest } from '@/types/returns.types';
+import {
+  ReturnCategory,
+  ReturnCategoryLabels,
+  ReturnSettlementType,
+  INSUFFICIENT_CASH_FOR_REFUND_MESSAGE,
+} from '@/types/returns.types';
 
 interface SaleSelection {
   saleId: string;
@@ -59,7 +89,19 @@ export function NewReturnPage() {
   const [pointsOfSale, setPointsOfSale] = useState<PointOfSale[]>([]);
   const [selectedPosId, setSelectedPosId] = useState<string>('');
   const [eligibleSales, setEligibleSales] = useState<EligibleSale[]>([]);
+  const [defaultRefundPaymentMethodId, setDefaultRefundPaymentMethodId] = useState<string | null>(null);
   const [loadingEligibleSales, setLoadingEligibleSales] = useState(false);
+  const [paymentMethods, setPaymentMethods] = useState<{ id: string; name: string }[]>([]);
+  const [settlementType, setSettlementType] = useState<ReturnSettlementType>(
+    ReturnSettlementType.MoneyRefund,
+  );
+  const [refundPaymentMethodId, setRefundPaymentMethodId] = useState('');
+  const [giftCardExpiry, setGiftCardExpiry] = useState('');
+  const [giftCardHolder, setGiftCardHolder] = useState('');
+  const [exchangePaymentMethodId, setExchangePaymentMethodId] = useState('');
+  const [exchangeLines, setExchangeLines] = useState<ClassicExchangeLineState[]>([newExchangeLine()]);
+  const [cashRefundError, setCashRefundError] = useState<string | null>(null);
+  const [lastCreatedGiftCardId, setLastCreatedGiftCardId] = useState<string | null>(null);
   const [saleSelections, setSaleSelections] = useState<SaleSelection[]>([]);
   const [category, setCategory] = useState<ReturnCategory>(ReturnCategory.Defectuoso);
   const [reason, setReason] = useState('');
@@ -90,6 +132,26 @@ export function NewReturnPage() {
     };
     loadPOS();
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (!selectedPosId) {
+      setPaymentMethods([]);
+      return;
+    }
+    paymentMethodService
+      .getPointOfSalePaymentMethods(selectedPosId, true)
+      .then((rows) =>
+        setPaymentMethods(
+          rows
+            .filter((r) => r.isActive && r.paymentMethod?.code !== 'GIFT_CARD')
+            .map((r) => ({
+              id: r.paymentMethodId,
+              name: r.paymentMethod?.name ?? '',
+            })),
+        ),
+      )
+      .catch(() => setPaymentMethods([]));
+  }, [selectedPosId]);
 
   // Search products with debounce
   const handleSearch = useCallback(async (query: string) => {
@@ -138,6 +200,7 @@ export function NewReturnPage() {
       try {
         const response = await returnsService.getEligibleSales(selectedProduct.id, selectedPosId);
         setEligibleSales(response.eligibleSales);
+        setDefaultRefundPaymentMethodId(response.defaultRefundPaymentMethodId ?? null);
         // Initialize selections
         setSaleSelections(response.eligibleSales.map(sale => ({
           saleId: sale.saleId,
@@ -168,19 +231,38 @@ export function NewReturnPage() {
     setSearchResults([]);
   };
 
+  const saleById = (saleId: string) => eligibleSales.find((s) => s.saleId === saleId);
+
   // Handle sale selection toggle
   const handleToggleSale = (saleId: string) => {
-    setSaleSelections(prev => prev.map(s => {
-      if (s.saleId === saleId) {
-        const newSelected = !s.selected;
-        return {
-          ...s,
-          selected: newSelected,
-          quantity: newSelected ? Math.min(1, s.maxQuantity) : 0,
-        };
-      }
-      return s;
-    }));
+    const meta = saleById(saleId);
+    if (meta?.giftCardCode) {
+      return;
+    }
+    const togglingCovered = Boolean(meta?.giftCardCode);
+    setSaleSelections(prev => {
+      const currentlySelected = prev.find((s) => s.saleId === saleId);
+      const newSelected = !currentlySelected?.selected;
+
+      return prev.map(s => {
+        if (s.saleId === saleId) {
+          return {
+            ...s,
+            selected: newSelected,
+            quantity: newSelected ? Math.min(1, s.maxQuantity) : 0,
+          };
+        }
+        if (!newSelected) {
+          return s;
+        }
+        const otherMeta = saleById(s.saleId);
+        const otherCovered = Boolean(otherMeta?.giftCardCode);
+        if (togglingCovered !== otherCovered && s.selected) {
+          return { ...s, selected: false, quantity: 0 };
+        }
+        return s;
+      });
+    });
   };
 
   // Handle quantity change for a sale
@@ -222,9 +304,24 @@ export function NewReturnPage() {
     reader.readAsDataURL(file);
   };
 
-  // Calculate totals
+  const selectedSalesWithMeta = saleSelections
+    .filter((s) => s.selected && s.quantity > 0)
+    .map((s) => ({ selection: s, meta: saleById(s.saleId) }))
+    .filter((row): row is { selection: SaleSelection; meta: EligibleSale } => Boolean(row.meta));
+
   const totalQuantity = saleSelections.reduce((sum, s) => sum + (s.selected ? s.quantity : 0), 0);
   const totalValue = saleSelections.reduce((sum, s) => sum + (s.selected ? s.quantity * s.unitPrice : 0), 0);
+
+  const uncoveredSelected = selectedSalesWithMeta.filter((r) => !r.meta.giftCardCode);
+  const coveredOnlySelected =
+    selectedSalesWithMeta.length > 0 && selectedSalesWithMeta.every((r) => Boolean(r.meta.giftCardCode));
+  const classicFlowReady = uncoveredSelected.length > 0 && totalQuantity > 0;
+
+  const allowComponentSelection = selectedPos?.allowComponentSelection === true;
+  const uncoveredReturnTotal = uncoveredSelected.reduce(
+    (sum, r) => sum + r.selection.quantity * r.selection.unitPrice,
+    0,
+  );
 
   // Format currency
   const formatCurrency = (amount: number) => {
@@ -243,17 +340,97 @@ export function NewReturnPage() {
     });
   };
 
+  const buildExchangePayload = () => {
+    const validLines = exchangeLines.filter((l) => l.product);
+    if (validLines.length === 0) return null;
+
+    const exchangeNewTotal = validLines.reduce((sum, line) => {
+      const product = line.product!;
+      const selectorVisible = findingSelectorVisible(allowComponentSelection, line.findingOptions);
+      const selectedFinding = line.findingOptions.find((o) => o.id === line.findingChoice?.componentId);
+      const defaultFinding = line.findingOptions.find((o) => o.id === line.defaultFindingId);
+      const unit = resolveFindingPrice({
+        officialPrice: product.price,
+        defaultSalePrice: defaultFinding?.salePrice ?? null,
+        selectedSalePrice: line.findingChoice?.declinedFinding
+          ? null
+          : selectedFinding?.salePrice ?? null,
+        declinedFinding: line.findingChoice?.declinedFinding ?? false,
+        selectionEnabled: selectorVisible,
+      });
+      return sum + unit * line.quantity;
+    }, 0);
+
+    const cashDue = Math.max(0, exchangeNewTotal - uncoveredReturnTotal);
+    const paymentMethodId =
+      cashDue > 0 ? exchangePaymentMethodId : refundPaymentMethodId || paymentMethods[0]?.id;
+
+    if (!paymentMethodId) {
+      return null;
+    }
+
+    return {
+      paymentMethodId,
+      newProducts: validLines.map((line) => {
+        const selectorVisible = findingSelectorVisible(allowComponentSelection, line.findingOptions);
+        return {
+          productId: line.product!.id,
+          quantity: line.quantity,
+          ...saleComponentPayload(allowComponentSelection, selectorVisible, line.findingChoice),
+        };
+      }),
+    };
+  };
+
+  const exchangeBlocked = () => {
+    if (settlementType !== ReturnSettlementType.Exchange) return false;
+    return exchangeLines.some((line) => {
+      if (!line.product) return true;
+      return checkoutBlockedByFinding({
+        selectionEnabled: allowComponentSelection,
+        options: line.findingOptions,
+        defaultId: line.defaultFindingId,
+        choice: line.findingChoice,
+        requested: line.quantity,
+      });
+    });
+  };
+
   // Submit return
   const handleSubmit = async () => {
-    if (!selectedProduct || !selectedPosId || totalQuantity === 0) {
+    if (!selectedProduct || !selectedPosId || !classicFlowReady) {
       toast.error('Complete todos los campos requeridos');
       return;
     }
 
-    const selectedSales = saleSelections.filter(s => s.selected && s.quantity > 0);
-    if (selectedSales.length === 0) {
-      toast.error('Seleccione al menos una venta');
+    if (uncoveredSelected.length === 0) {
+      toast.error('Las ventas con tarjeta regalo deben cambiarse desde el detalle de la tarjeta');
       return;
+    }
+
+    setCashRefundError(null);
+
+    const selectedSales = uncoveredSelected.map((r) => r.selection);
+    const quantity = selectedSales.reduce((sum, s) => sum + s.quantity, 0);
+
+    if (settlementType === ReturnSettlementType.MoneyRefund && !refundPaymentMethodId) {
+      toast.error('Seleccione un método de reembolso');
+      return;
+    }
+    if (settlementType === ReturnSettlementType.GiftCard && !giftCardExpiry) {
+      toast.error('Indique la fecha de caducidad de la tarjeta');
+      return;
+    }
+    if (settlementType === ReturnSettlementType.Exchange) {
+      const exchange = buildExchangePayload();
+      if (!exchange) {
+        toast.error('Añada al menos un producto de reemplazo y un método de pago si aplica');
+        return;
+      }
+      if (exchangeBlocked()) {
+        toast.error('Revise la selección de piezas complementarias en el cambio');
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -261,23 +438,45 @@ export function NewReturnPage() {
       const request: CreateReturnRequest = {
         productId: selectedProduct.id,
         pointOfSaleId: selectedPosId,
-        quantity: totalQuantity,
+        quantity,
         category,
         reason: reason.trim() || undefined,
-        saleAssociations: selectedSales.map(s => ({
+        saleAssociations: selectedSales.map((s) => ({
           saleId: s.saleId,
           quantity: s.quantity,
         })),
         photoBase64: photoBase64 || undefined,
         photoFileName: photoFileName || undefined,
+        settlementType,
       };
 
+      if (settlementType === ReturnSettlementType.MoneyRefund) {
+        request.refundPaymentMethodId = refundPaymentMethodId;
+      } else if (settlementType === ReturnSettlementType.GiftCard) {
+        request.giftCardSettlement = {
+          expiryDate: giftCardExpiry,
+          holderName: giftCardHolder.trim() || undefined,
+        };
+      } else if (settlementType === ReturnSettlementType.Exchange) {
+        request.exchange = buildExchangePayload()!;
+      }
+
       const result = await returnsService.createReturn(request);
-      toast.success(`Devolución registrada. Nuevo stock: ${result.newStockQuantity}`);
+      const cardId = result.returnData?.settlementGiftCardId;
+      if (settlementType === ReturnSettlementType.GiftCard && cardId) {
+        setLastCreatedGiftCardId(cardId);
+        toast.success(`Tarjeta regalo creada. Nuevo stock: ${result.newStockQuantity ?? ''}`);
+        window.open(ROUTES.GIFT_CARDS.DETAIL(cardId), '_blank', 'noopener,noreferrer');
+      } else {
+        toast.success(`Devolución registrada. Nuevo stock: ${result.newStockQuantity}`);
+      }
       navigate(ROUTES.RETURNS.ROOT);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err?.response?.data?.message || 'Error al crear la devolución');
+      const message = readApiErrorMessage(error, 'Error al crear la devolución');
+      if (message === INSUFFICIENT_CASH_FOR_REFUND_MESSAGE) {
+        setCashRefundError(message);
+      }
+      toast.error(message);
       console.error(error);
     } finally {
       setSubmitting(false);
@@ -304,9 +503,9 @@ export function NewReturnPage() {
       <Alert>
         <AlertCircle className="h-4 w-4" />
         <AlertDescription>
-          Las ventas cubiertas por tarjeta regalo y la emisión de tarjetas no admiten devolución
-          clásica. Usa el cambio de producto desde el detalle de la tarjeta regalo (un solo uso por
-          tarjeta; el valor nominal no se reactiva).
+          Las ventas cubiertas por tarjeta regalo aparecen en la lista con su código; el cambio se hace
+          desde el enlace de cambio de producto (no admite reembolso ni tarjeta nueva). La emisión de
+          tarjetas no es devolvable.
         </AlertDescription>
       </Alert>
 
@@ -451,6 +650,7 @@ export function NewReturnPage() {
                           <div className="flex items-start gap-3">
                             <Checkbox
                               checked={selection?.selected || false}
+                              disabled={Boolean(sale.giftCardCode)}
                               onCheckedChange={() => handleToggleSale(sale.saleId)}
                             />
                             <div className="flex-1">
@@ -472,6 +672,7 @@ export function NewReturnPage() {
                                   Disponible: {sale.availableForReturn}
                                 </span>
                               </div>
+                              <CoveredSaleExchangeHint sale={sale} />
                               {selection?.selected && (
                                 <div className="mt-3 flex items-center gap-2">
                                   <Label className="text-sm">Cantidad a devolver:</Label>
@@ -482,6 +683,7 @@ export function NewReturnPage() {
                                     value={selection.quantity}
                                     onChange={(e) => handleQuantityChange(sale.saleId, parseInt(e.target.value) || 0)}
                                     className="w-20"
+                                    disabled={Boolean(sale.giftCardCode)}
                                   />
                                   <span className="text-sm text-muted-foreground">
                                     / {selection.maxQuantity}
@@ -499,11 +701,50 @@ export function NewReturnPage() {
             </Card>
           )}
 
-          {/* Step 4: Return Details */}
-          {totalQuantity > 0 && (
+          {coveredOnlySelected && (
+            <Alert>
+              <AlertDescription>
+                Para ventas pagadas con tarjeta regalo use el enlace «Cambiar producto» en cada venta.
+                No se puede registrar una devolución clásica para estas líneas.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {classicFlowReady && (
+            <ReturnSettlementStep
+              settlementType={settlementType}
+              onSettlementTypeChange={(value) => {
+                setSettlementType(value);
+                if (value === ReturnSettlementType.Exchange && exchangeLines.length === 0) {
+                  setExchangeLines([newExchangeLine()]);
+                }
+              }}
+              returnedProductId={selectedProduct!.id}
+              returnedTotal={uncoveredReturnTotal}
+              pointOfSaleId={selectedPosId}
+              allowComponentSelection={allowComponentSelection}
+              selectedUncoveredSales={uncoveredSelected.map((r) => r.meta)}
+              defaultRefundPaymentMethodId={defaultRefundPaymentMethodId}
+              refundPaymentMethodId={refundPaymentMethodId}
+              onRefundPaymentMethodIdChange={setRefundPaymentMethodId}
+              paymentMethods={paymentMethods}
+              giftCardExpiry={giftCardExpiry}
+              onGiftCardExpiryChange={setGiftCardExpiry}
+              giftCardHolder={giftCardHolder}
+              onGiftCardHolderChange={setGiftCardHolder}
+              exchangePaymentMethodId={exchangePaymentMethodId}
+              onExchangePaymentMethodIdChange={setExchangePaymentMethodId}
+              exchangeLines={exchangeLines}
+              onExchangeLinesChange={setExchangeLines}
+              cashRefundError={cashRefundError}
+            />
+          )}
+
+          {/* Step 5: Return Details */}
+          {classicFlowReady && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">4. Detalles de la Devolución</CardTitle>
+                <CardTitle className="text-lg">5. Detalles de la Devolución</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -609,18 +850,39 @@ export function NewReturnPage() {
                   <div className="border-t pt-4">
                     <div className="flex justify-between text-sm">
                       <span>Cantidad a devolver</span>
-                      <span className="font-medium">{totalQuantity}</span>
+                      <span className="font-medium">
+                        {classicFlowReady
+                          ? uncoveredSelected.reduce((s, r) => s + r.selection.quantity, 0)
+                          : totalQuantity}
+                      </span>
                     </div>
                     <div className="mt-2 flex justify-between">
-                      <span>Valor total</span>
-                      <span className="text-lg font-bold text-primary">{formatCurrency(totalValue)}</span>
+                      <span>Valor liquidación</span>
+                      <span className="text-lg font-bold text-primary">
+                        {formatCurrency(classicFlowReady ? uncoveredReturnTotal : totalValue)}
+                      </span>
                     </div>
                   </div>
 
-                  {totalQuantity > 0 && (
+                  {classicFlowReady && (
                     <div>
                       <div className="text-sm text-muted-foreground">Categoría</div>
                       <Badge>{ReturnCategoryLabels[category]}</Badge>
+                    </div>
+                  )}
+
+                  {lastCreatedGiftCardId && (
+                    <div className="rounded-md border p-3 text-sm">
+                      <a
+                        href={ROUTES.GIFT_CARDS.DETAIL(lastCreatedGiftCardId)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-primary underline"
+                        data-testid="created-gift-card-link"
+                      >
+                        Ver tarjeta creada
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
                     </div>
                   )}
 
@@ -635,7 +897,7 @@ export function NewReturnPage() {
                   <Button
                     className="w-full"
                     size="lg"
-                    disabled={submitting || totalQuantity === 0 || registerBlocksOperations}
+                    disabled={submitting || !classicFlowReady || registerBlocksOperations || exchangeBlocked()}
                     onClick={handleSubmit}
                   >
                     {submitting ? (

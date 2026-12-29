@@ -32,6 +32,8 @@ public class ReturnRepository : Repository<Return>, IReturnRepository
                 .ThenInclude(rs => rs.Sale)
                     .ThenInclude(s => s.PaymentMethod)
             .Include(r => r.InventoryMovement)
+            .Include(r => r.RefundPaymentMethod)
+            .Include(r => r.ClassicExchangeOperation)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 

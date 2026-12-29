@@ -602,7 +602,8 @@ Tarjeta vendida en emisión; el saldo gastable se consume en un único checkout.
 - `NominalAmount`: Valor nominal inmutable (18,2)
 - `SpendableBalance`: Saldo canjeable; pasa a 0 en el primer apply
 - `ExpiryDate`: Fecha UTC de caducidad (emisión: estrictamente posterior a hoy UTC)
-- `IssuanceSaleId`: Venta del producto de sistema ligada a la tarjeta
+- `IssuanceSaleId`: Venta del producto de sistema ligada a la tarjeta (nullable para tarjetas creadas en liquidación de devolución)
+- `Origin`: `Purchase` (emisión en venta) o `Return` (creada al liquidar una devolución sin venta de emisión)
 - `IssuedByUserId`: Usuario que emitió la tarjeta
 - `IssuanceIdempotencyKey`: Clave opcional única para idempotencia de emisión
 
@@ -635,6 +636,14 @@ Historial cuando un admin mueve la tarjeta a otro POS. La venta de emisión perm
 Registro de un cambio idempotente (`POST /api/gift-cards/{id}/exchanges`).
 
 **Campos Clave:** `GiftCardId`, `IdempotencyKey` (único por tarjeta), `CashDue`, `NewSaleIdsCsv`, `ReturnIdsCsv`
+
+---
+
+### ClassicExchangeOperation (Cambio en devolución clásica)
+
+Registro de un cambio idempotente dentro de una devolución con liquidación `Exchange` (productos de reemplazo y efectivo cobrado).
+
+**Campos Clave:** `PointOfSaleId`, `PaymentMethodId`, `CashDue`, `NewSaleIdsCsv`, `ReturnIdsCsv`
 
 ---
 
@@ -718,6 +727,10 @@ Registro de devoluciones de productos vendidos. Una devolución puede estar asoc
 - `ReturnCategory`: Categoría obligatoria de la devolución (Defectuoso, TamañoIncorrecto, NoSatisfecho, Otro)
 - `Reason`: Motivo de texto libre de la devolución (opcional, máximo 500 caracteres)
 - `ReturnDate`: Fecha y hora de la devolución
+- `SettlementType`: Liquidación clásica (`MoneyRefund`, `GiftCard`, `Exchange`); nullable en devoluciones registradas antes de esta capacidad
+- `RefundPaymentMethodId`: Método de pago del reembolso en efectivo/tarjeta cuando `SettlementType = MoneyRefund`
+- `SettlementGiftCardId`: Tarjeta creada cuando `SettlementType = GiftCard`
+- `ClassicExchangeOperationId`: Operación de cambio cuando `SettlementType = Exchange`
 
 **Reglas de Negocio:**
 - La devolución debe realizarse en el mismo punto de venta donde se realizó la venta original

@@ -62,13 +62,20 @@ export const productService = {
    * Search products by SKU (exact match) or name (partial match)
    * Role-based filtering is applied by the backend
    */
-  searchProducts: async (query: string): Promise<ProductListItem[]> => {
+  searchProducts: async (
+    query: string,
+    options?: { pointOfSaleId?: string },
+  ): Promise<ProductListItem[]> => {
     if (!query || query.length < 2) {
       return [];
     }
+    const params: Record<string, string> = { query };
+    if (options?.pointOfSaleId) {
+      params.pointOfSaleId = options.pointOfSaleId;
+    }
     const response = await apiClient.get<ProductListItem[]>(
       PRODUCT_ENDPOINTS.PRODUCT_SEARCH,
-      { params: { query } }
+      { params },
     );
     return response.data;
   },

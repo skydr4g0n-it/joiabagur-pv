@@ -36,6 +36,11 @@ public interface IGiftCardRepository : IRepository<GiftCard>
 
     Task<bool> SaleHasGiftCardCoverageAsync(Guid saleId);
 
+    /// <summary>
+    /// Gift card id and code for sales that have an Apply coverage entry.
+    /// </summary>
+    Task<Dictionary<Guid, (Guid GiftCardId, string Code)>> GetApplyGiftCardInfoBySaleIdsAsync(IEnumerable<Guid> saleIds);
+
     Task<decimal> GetCoverageNetInWindowAsync(
         IEnumerable<Guid>? pointOfSaleIds,
         DateTime? startDate,
@@ -54,4 +59,27 @@ public interface IGiftCardRepository : IRepository<GiftCard>
     Task<GiftCardExchangeOperation?> GetExchangeByIdempotencyKeyAsync(Guid giftCardId, string idempotencyKey);
 
     Task AddExchangeOperationAsync(GiftCardExchangeOperation operation);
+
+    Task AddClassicExchangeOperationAsync(ClassicExchangeOperation operation);
+
+    /// <summary>
+    /// Net coverage on a sale that reduces economic revenue (purchase-origin cards only).
+    /// </summary>
+    Task<Dictionary<Guid, decimal>> GetSubtractableNetCoverageBySaleIdsAsync(IEnumerable<Guid> saleIds);
+
+  Task<HashSet<Guid>> GetGiftCardExchangeReplacementSaleIdsAsync(IEnumerable<Guid> saleIds);
+
+    Task<HashSet<Guid>> GetClassicExchangeReplacementSaleIdsAsync(IEnumerable<Guid> saleIds);
+
+    Task<decimal> GetGiftCardExchangeCashDueInWindowAsync(
+        IEnumerable<Guid>? pointOfSaleIds,
+        DateTime startInclusive,
+        DateTime endInclusive,
+        Guid? pointOfSaleId = null);
+
+    Task<decimal> GetClassicExchangeCashDueInWindowAsync(
+        IEnumerable<Guid>? pointOfSaleIds,
+        DateTime startInclusive,
+        DateTime endInclusive,
+        Guid? pointOfSaleId = null);
 }

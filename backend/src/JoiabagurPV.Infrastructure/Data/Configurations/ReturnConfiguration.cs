@@ -37,6 +37,9 @@ public class ReturnConfiguration : IEntityTypeConfiguration<Return>
         builder.Property(r => r.ReturnDate)
             .IsRequired();
 
+        builder.Property(r => r.SettlementType)
+            .HasConversion<int>();
+
         builder.Property(r => r.CreatedAt)
             .IsRequired();
 
@@ -71,6 +74,21 @@ public class ReturnConfiguration : IEntityTypeConfiguration<Return>
         builder.HasOne(r => r.InventoryMovement)
             .WithOne()
             .HasForeignKey<InventoryMovement>(m => m.ReturnId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.RefundPaymentMethod)
+            .WithMany()
+            .HasForeignKey(r => r.RefundPaymentMethodId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.SettlementGiftCard)
+            .WithMany()
+            .HasForeignKey(r => r.SettlementGiftCardId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.ClassicExchangeOperation)
+            .WithMany()
+            .HasForeignKey(r => r.ClassicExchangeOperationId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

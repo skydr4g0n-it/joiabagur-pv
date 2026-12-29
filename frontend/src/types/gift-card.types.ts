@@ -87,7 +87,7 @@ export const GIFT_CARD_PRESET_AMOUNTS = [50, 100, 150, 200] as const;
 
 export interface ExchangeGiftCardRequest {
   pointOfSaleId: string;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   returnCategory: number;
   reason?: string;
   returnLines: { saleId: string; quantity: number }[];
