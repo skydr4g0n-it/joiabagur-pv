@@ -30,7 +30,8 @@ En el **historial** de Caja, las filas con discrepancia se resaltan y muestran e
 
 ## Devoluciones clásicas y efectivo
 
-- Un **reembolso en efectivo** en una devolución clásica **resta** del efectivo esperado de la sesión abierta.
-- Un **cambio clásico** en el que el cliente paga la diferencia en efectivo **suma** ese importe al efectivo esperado.
-- Las liquidaciones con **tarjeta regalo nueva** o reembolso por **método distinto de efectivo** no cambian el efectivo esperado.
+- Un **reembolso en efectivo** en una devolución clásica **resta** del efectivo esperado de la sesión abierta (importe total del reembolso o, en un cambio más barato, solo la diferencia reembolsada en efectivo).
+- Un **cambio clásico** en el que el cliente paga la diferencia en efectivo **suma** solo ese importe al efectivo esperado; **no** se resta el efectivo de la venta original devuelta.
+- Un **cambio más barato** sin compensación o compensado con **tarjeta regalo** **no** modifica el efectivo esperado.
+- Las liquidaciones con **tarjeta regalo nueva** (devolución completa) o reembolso por **método distinto de efectivo** no cambian el efectivo esperado.
 - Si el reembolso en efectivo supera el efectivo esperado, el sistema rechaza la operación con el mensaje: *No hay suficiente efectivo en caja para realizar el reembolso.*

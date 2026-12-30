@@ -89,6 +89,11 @@ public class ClassicExchangeSettlementRequest
 {
     public Guid PaymentMethodId { get; set; }
 
+    /// <summary>
+    /// When the replacement total is lower, how to compensate the difference. Omitted means none.
+    /// </summary>
+    public ClassicExchangeDifferenceCompensation? DifferenceCompensation { get; set; }
+
     public List<ClassicExchangeReplacementRequest> NewProducts { get; set; } = new();
 }
 

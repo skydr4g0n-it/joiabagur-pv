@@ -42,6 +42,8 @@ import {
   ReturnSettlementType,
   ReturnSettlementTypeLabels,
   INSUFFICIENT_CASH_FOR_REFUND_MESSAGE,
+  ClassicExchangeDifferenceCompensation,
+  ClassicExchangeDifferenceCompensationLabels,
 } from '@/types/returns.types';
 
 const GIFT_CARD_PAYMENT_CODE = 'GIFT_CARD';
@@ -75,6 +77,8 @@ export interface ReturnSettlementStepProps {
   onExchangePaymentMethodIdChange: (id: string) => void;
   exchangeLines: ClassicExchangeLineState[];
   onExchangeLinesChange: Dispatch<SetStateAction<ClassicExchangeLineState[]>>;
+  exchangeDifferenceCompensation: ClassicExchangeDifferenceCompensation;
+  onExchangeDifferenceCompensationChange: (value: ClassicExchangeDifferenceCompensation) => void;
   cashRefundError?: string | null;
 }
 
@@ -109,6 +113,8 @@ export function ReturnSettlementStep({
   onExchangePaymentMethodIdChange,
   exchangeLines,
   onExchangeLinesChange,
+  exchangeDifferenceCompensation,
+  onExchangeDifferenceCompensationChange,
   cashRefundError,
 }: ReturnSettlementStepProps) {
   const [productSearch, setProductSearch] = useState('');
@@ -233,7 +239,44 @@ export function ReturnSettlementStep({
   }, [exchangeLines, allowComponentSelection]);
 
   const exchangeCashDue = Math.max(0, exchangeNewTotal - returnedTotal);
+  const exchangeDifference = Math.max(0, returnedTotal - exchangeNewTotal);
   const cheaperExchange = exchangeNewTotal > 0 && exchangeNewTotal < returnedTotal;
+
+  useEffect(() => {
+    if (settlementType !== ReturnSettlementType.Exchange || !cheaperExchange) return;
+    if (exchangeDifferenceCompensation !== ClassicExchangeDifferenceCompensation.GiftCard) return;
+    const days = selectedUncoveredSales.map((s) => s.daysRemaining);
+    onGiftCardExpiryChange(computeDefaultReturnGiftCardExpiry(days));
+  }, [
+    settlementType,
+    cheaperExchange,
+    exchangeDifferenceCompensation,
+    selectedUncoveredSales,
+    onGiftCardExpiryChange,
+  ]);
+
+  useEffect(() => {
+    if (settlementType !== ReturnSettlementType.Exchange || !cheaperExchange) return;
+    if (exchangeDifferenceCompensation !== ClassicExchangeDifferenceCompensation.MoneyRefund) return;
+    if (refundPaymentMethodId) return;
+    const fallback =
+      defaultRefundPaymentMethodId ??
+      selectedUncoveredSales[0]?.paymentMethodId ??
+      paymentMethods[0]?.id ??
+      '';
+    if (fallback) {
+      onRefundPaymentMethodIdChange(fallback);
+    }
+  }, [
+    settlementType,
+    cheaperExchange,
+    exchangeDifferenceCompensation,
+    defaultRefundPaymentMethodId,
+    selectedUncoveredSales,
+    paymentMethods,
+    refundPaymentMethodId,
+    onRefundPaymentMethodIdChange,
+  ]);
 
   const clearLineProduct = (lineId: string) => {
     onExchangeLinesChange((prev) =>
@@ -355,12 +398,83 @@ export function ReturnSettlementStep({
         {settlementType === ReturnSettlementType.Exchange && (
           <div className="space-y-4">
             {cheaperExchange && (
-              <Alert data-testid="cheaper-exchange-notice">
-                <AlertDescription>
-                  Si el total del cambio es inferior al de la devolución, no se reembolsará la
-                  diferencia.
-                </AlertDescription>
-              </Alert>
+              <div className="space-y-3 rounded-lg border p-4" data-testid="cheaper-exchange-compensation">
+                <Label className="text-base">
+                  Compensación de la diferencia ({formatCurrency(exchangeDifference)})
+                </Label>
+                <RadioGroup
+                  value={String(exchangeDifferenceCompensation)}
+                  onValueChange={(v) =>
+                    onExchangeDifferenceCompensationChange(
+                      Number(v) as ClassicExchangeDifferenceCompensation,
+                    )
+                  }
+                  className="space-y-2"
+                >
+                  {(
+                    [
+                      ClassicExchangeDifferenceCompensation.None,
+                      ClassicExchangeDifferenceCompensation.GiftCard,
+                      ClassicExchangeDifferenceCompensation.MoneyRefund,
+                    ] as const
+                  ).map((mode) => (
+                    <div key={mode} className="flex items-center space-x-2">
+                      <RadioGroupItem value={String(mode)} id={`exchange-diff-${mode}`} />
+                      <Label htmlFor={`exchange-diff-${mode}`} className="cursor-pointer font-normal">
+                        {ClassicExchangeDifferenceCompensationLabels[mode]}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+
+                {exchangeDifferenceCompensation === ClassicExchangeDifferenceCompensation.GiftCard && (
+                  <div className="space-y-4 pt-2">
+                    <div className="space-y-2">
+                      <Label>Fecha de caducidad</Label>
+                      <Input
+                        type="date"
+                        min={minReturnGiftCardExpiryDateUtc()}
+                        value={giftCardExpiry}
+                        onChange={(e) => onGiftCardExpiryChange(e.target.value)}
+                        data-testid="exchange-gift-card-expiry"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Titular (opcional)</Label>
+                      <Input
+                        value={giftCardHolder}
+                        onChange={(e) => onGiftCardHolderChange(e.target.value)}
+                        maxLength={100}
+                        placeholder="Nombre del titular"
+                        data-testid="exchange-gift-card-holder"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {exchangeDifferenceCompensation === ClassicExchangeDifferenceCompensation.MoneyRefund && (
+                  <div className="space-y-2 pt-2">
+                    <Label>Método de reembolso</Label>
+                    <Select value={refundPaymentMethodId} onValueChange={onRefundPaymentMethodIdChange}>
+                      <SelectTrigger data-testid="exchange-refund-payment-method">
+                        <SelectValue placeholder="Seleccionar método" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {paymentMethods.map((pm) => (
+                          <SelectItem key={pm.id} value={pm.id}>
+                            {pm.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {cashRefundError && (
+                      <Alert variant="destructive">
+                        <AlertDescription>{cashRefundError}</AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             {exchangeLines.map((line, index) => {

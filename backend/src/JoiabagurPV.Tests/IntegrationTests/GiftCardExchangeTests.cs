@@ -82,6 +82,22 @@ public class GiftCardExchangeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Exchange_CoveredDowngrade_RestoresRemainderWithoutNewCard()
+    {
+        var card = await IssueAndRedeemAsync(50m, 50m);
+        using var scope = _factory.Services.CreateScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var cardsBefore = await ctx.GiftCards.CountAsync();
+        var replacement = await CreateProductAsync(30m, 5, "EX-CVD");
+        var result = await ExchangeAsync(card.Id, card.LinkedProducts[0].SaleId, replacement.Id);
+        result.Success.Should().BeTrue();
+        (await ctx.GiftCards.CountAsync()).Should().Be(cardsBefore);
+        var remainder = await scope.ServiceProvider.GetRequiredService<IGiftCardRepository>()
+            .GetAccountedRemainderAsync(card.Id);
+        remainder.Should().Be(70m);
+    }
+
+    [Fact]
     public async Task Exchange_MultipleLines_OneRequest()
     {
         var issued = await Issue100Async();

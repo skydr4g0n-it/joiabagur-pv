@@ -64,6 +64,7 @@ import {
   ReturnCategoryLabels,
   ReturnSettlementType,
   INSUFFICIENT_CASH_FOR_REFUND_MESSAGE,
+  ClassicExchangeDifferenceCompensation,
 } from '@/types/returns.types';
 
 interface SaleSelection {
@@ -100,6 +101,8 @@ export function NewReturnPage() {
   const [giftCardHolder, setGiftCardHolder] = useState('');
   const [exchangePaymentMethodId, setExchangePaymentMethodId] = useState('');
   const [exchangeLines, setExchangeLines] = useState<ClassicExchangeLineState[]>([newExchangeLine()]);
+  const [exchangeDifferenceCompensation, setExchangeDifferenceCompensation] =
+    useState<ClassicExchangeDifferenceCompensation>(ClassicExchangeDifferenceCompensation.None);
   const [cashRefundError, setCashRefundError] = useState<string | null>(null);
   const [lastCreatedGiftCardId, setLastCreatedGiftCardId] = useState<string | null>(null);
   const [saleSelections, setSaleSelections] = useState<SaleSelection[]>([]);
@@ -362,6 +365,7 @@ export function NewReturnPage() {
     }, 0);
 
     const cashDue = Math.max(0, exchangeNewTotal - uncoveredReturnTotal);
+    const cheaper = exchangeNewTotal > 0 && exchangeNewTotal < uncoveredReturnTotal;
     const paymentMethodId =
       cashDue > 0 ? exchangePaymentMethodId : refundPaymentMethodId || paymentMethods[0]?.id;
 
@@ -371,6 +375,7 @@ export function NewReturnPage() {
 
     return {
       paymentMethodId,
+      differenceCompensation: cheaper ? exchangeDifferenceCompensation : undefined,
       newProducts: validLines.map((line) => {
         const selectorVisible = findingSelectorVisible(allowComponentSelection, line.findingOptions);
         return {
@@ -431,9 +436,24 @@ export function NewReturnPage() {
         toast.error('Revise la selección de piezas complementarias en el cambio');
         return;
       }
+      if (
+        exchange.differenceCompensation === ClassicExchangeDifferenceCompensation.GiftCard &&
+        !giftCardExpiry
+      ) {
+        toast.error('Indique la fecha de caducidad de la tarjeta');
+        return;
+      }
+      if (
+        exchange.differenceCompensation === ClassicExchangeDifferenceCompensation.MoneyRefund &&
+        !refundPaymentMethodId
+      ) {
+        toast.error('Seleccione un método de reembolso');
+        return;
+      }
     }
 
     setSubmitting(true);
+    let exchangePayload: ReturnType<typeof buildExchangePayload> = null;
     try {
       const request: CreateReturnRequest = {
         productId: selectedProduct.id,
@@ -458,12 +478,29 @@ export function NewReturnPage() {
           holderName: giftCardHolder.trim() || undefined,
         };
       } else if (settlementType === ReturnSettlementType.Exchange) {
-        request.exchange = buildExchangePayload()!;
+        exchangePayload = buildExchangePayload()!;
+        request.exchange = exchangePayload;
+        if (exchangePayload.differenceCompensation === ClassicExchangeDifferenceCompensation.GiftCard) {
+          request.giftCardSettlement = {
+            expiryDate: giftCardExpiry,
+            holderName: giftCardHolder.trim() || undefined,
+          };
+        } else if (
+          exchangePayload.differenceCompensation === ClassicExchangeDifferenceCompensation.MoneyRefund
+        ) {
+          request.refundPaymentMethodId = refundPaymentMethodId;
+        }
       }
 
       const result = await returnsService.createReturn(request);
       const cardId = result.returnData?.settlementGiftCardId;
-      if (settlementType === ReturnSettlementType.GiftCard && cardId) {
+      const exchangeGiftCard =
+        settlementType === ReturnSettlementType.Exchange &&
+        exchangePayload?.differenceCompensation === ClassicExchangeDifferenceCompensation.GiftCard;
+      if (
+        (settlementType === ReturnSettlementType.GiftCard || exchangeGiftCard) &&
+        cardId
+      ) {
         setLastCreatedGiftCardId(cardId);
         toast.success(`Tarjeta regalo creada. Nuevo stock: ${result.newStockQuantity ?? ''}`);
         window.open(ROUTES.GIFT_CARDS.DETAIL(cardId), '_blank', 'noopener,noreferrer');
@@ -736,6 +773,8 @@ export function NewReturnPage() {
               onExchangePaymentMethodIdChange={setExchangePaymentMethodId}
               exchangeLines={exchangeLines}
               onExchangeLinesChange={setExchangeLines}
+              exchangeDifferenceCompensation={exchangeDifferenceCompensation}
+              onExchangeDifferenceCompensationChange={setExchangeDifferenceCompensation}
               cashRefundError={cashRefundError}
             />
           )}

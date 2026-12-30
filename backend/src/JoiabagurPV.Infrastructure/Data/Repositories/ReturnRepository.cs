@@ -33,7 +33,8 @@ public class ReturnRepository : Repository<Return>, IReturnRepository
                     .ThenInclude(s => s.PaymentMethod)
             .Include(r => r.InventoryMovement)
             .Include(r => r.RefundPaymentMethod)
-            .Include(r => r.ClassicExchangeOperation)
+            .Include(r => r.ClassicExchangeOperation!)
+                .ThenInclude(o => o.DifferenceRefundPaymentMethod)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 
@@ -52,6 +53,9 @@ public class ReturnRepository : Repository<Return>, IReturnRepository
             .Include(r => r.Photo)
             .Include(r => r.ReturnSales)
                 .ThenInclude(rs => rs.Sale)
+                    .ThenInclude(s => s.PaymentMethod)
+            .Include(r => r.RefundPaymentMethod)
+            .Include(r => r.ClassicExchangeOperation)
             .Where(r => r.PointOfSaleId == pointOfSaleId);
 
         query = ApplyFilters(query, startDate, endDate, productId);
@@ -84,6 +88,9 @@ public class ReturnRepository : Repository<Return>, IReturnRepository
             .Include(r => r.Photo)
             .Include(r => r.ReturnSales)
                 .ThenInclude(rs => rs.Sale)
+                    .ThenInclude(s => s.PaymentMethod)
+            .Include(r => r.RefundPaymentMethod)
+            .Include(r => r.ClassicExchangeOperation)
             .AsQueryable();
 
         if (pointOfSaleId.HasValue)
@@ -123,6 +130,9 @@ public class ReturnRepository : Repository<Return>, IReturnRepository
             .Include(r => r.Photo)
             .Include(r => r.ReturnSales)
                 .ThenInclude(rs => rs.Sale)
+                    .ThenInclude(s => s.PaymentMethod)
+            .Include(r => r.RefundPaymentMethod)
+            .Include(r => r.ClassicExchangeOperation)
             .Where(r => posIds.Contains(r.PointOfSaleId));
 
         query = ApplyFilters(query, startDate, endDate, productId);

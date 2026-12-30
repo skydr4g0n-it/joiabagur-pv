@@ -37,6 +37,21 @@ export const ReturnSettlementTypeLabels: Record<ReturnSettlementType, string> = 
 export const INSUFFICIENT_CASH_FOR_REFUND_MESSAGE =
   'No hay suficiente efectivo en caja para realizar el reembolso.';
 
+export enum ClassicExchangeDifferenceCompensation {
+  None = 0,
+  GiftCard = 1,
+  MoneyRefund = 2,
+}
+
+export const ClassicExchangeDifferenceCompensationLabels: Record<
+  ClassicExchangeDifferenceCompensation,
+  string
+> = {
+  [ClassicExchangeDifferenceCompensation.None]: 'Sin compensación',
+  [ClassicExchangeDifferenceCompensation.GiftCard]: 'Tarjeta regalo por la diferencia',
+  [ClassicExchangeDifferenceCompensation.MoneyRefund]: 'Reembolso de la diferencia',
+};
+
 /**
  * Sale association for creating a return.
  */
@@ -59,6 +74,7 @@ export interface ClassicExchangeReplacementRequest {
 
 export interface ClassicExchangeSettlementRequest {
   paymentMethodId: string;
+  differenceCompensation?: ClassicExchangeDifferenceCompensation;
   newProducts: ClassicExchangeReplacementRequest[];
 }
 
@@ -126,6 +142,8 @@ export interface Return {
   refundPaymentMethodName?: string;
   settlementGiftCardId?: string;
   exchangeCashDue?: number;
+  exchangeDifferenceAmount?: number;
+  exchangeDifferenceCompensation?: ClassicExchangeDifferenceCompensation;
 }
 
 /**

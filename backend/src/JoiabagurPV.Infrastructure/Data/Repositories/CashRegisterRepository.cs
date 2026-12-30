@@ -182,30 +182,16 @@ public class CashRegisterRepository : ICashRegisterRepository
             .ToListAsync();
         var cashRefunds = cashRefundReturns.Sum(r => r.ReturnSales.Sum(rs => rs.Quantity * rs.UnitPrice));
 
-        var exchangeReturns = await _context.Returns
-            .Include(r => r.ReturnSales)
-            .Where(r => r.PointOfSaleId == pointOfSaleId
-                && r.SettlementType == ReturnSettlementType.Exchange
-                && r.ReturnDate >= openingTimestamp
-                && r.ReturnDate < windowEnd)
-            .ToListAsync();
-        var exchangeReturnSaleIds = exchangeReturns
-            .SelectMany(r => r.ReturnSales)
-            .Select(rs => rs.SaleId)
-            .Distinct()
-            .ToList();
-        var cashOriginalSaleIds = exchangeReturnSaleIds.Count == 0
-            ? new HashSet<Guid>()
-            : await _context.Sales
-                .Where(s => exchangeReturnSaleIds.Contains(s.Id) && s.PaymentMethodId == cashMethodId)
-                .Select(s => s.Id)
-                .ToHashSetAsync();
-        var exchangeCashReturned = exchangeReturns.Sum(r => r.ReturnSales
-            .Where(rs => cashOriginalSaleIds.Contains(rs.SaleId))
-            .Sum(rs => rs.Quantity * rs.UnitPrice));
+        var cheaperExchangeCashRefunds = await _context.ClassicExchangeOperations
+            .Where(o => o.PointOfSaleId == pointOfSaleId
+                && o.DifferenceCompensation == ClassicExchangeDifferenceCompensation.MoneyRefund
+                && o.DifferenceRefundPaymentMethodId == cashMethodId
+                && o.CreatedAt >= openingTimestamp
+                && o.CreatedAt < windowEnd)
+            .SumAsync(o => o.DifferenceAmount);
 
         return opening.Amount + productCash + issuanceCash + exchangeCash + classicExchangeCash
-            + cashIn - cashOut - cashRefunds - exchangeCashReturned;
+            + cashIn - cashOut - cashRefunds - cheaperExchangeCashRefunds;
     }
 
     private async Task<HashSet<Guid>> GetExchangeCreatedSaleIdsAsync(

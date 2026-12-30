@@ -1,4 +1,5 @@
 using JoiabagurPV.Domain.Entities;
+using JoiabagurPV.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -26,6 +27,23 @@ public class ClassicExchangeOperationConfiguration : IEntityTypeConfiguration<Cl
 
         builder.Property(e => e.CashDue)
             .HasPrecision(18, 2);
+
+        builder.Property(e => e.DifferenceAmount)
+            .HasPrecision(18, 2);
+
+        builder.Property(e => e.DifferenceCompensation)
+            .HasConversion<int>()
+            .HasDefaultValue(ClassicExchangeDifferenceCompensation.None);
+
+        builder.HasOne(e => e.DifferenceRefundPaymentMethod)
+            .WithMany()
+            .HasForeignKey(e => e.DifferenceRefundPaymentMethodId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.DifferenceGiftCard)
+            .WithMany()
+            .HasForeignKey(e => e.DifferenceGiftCardId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => e.PointOfSaleId);
 

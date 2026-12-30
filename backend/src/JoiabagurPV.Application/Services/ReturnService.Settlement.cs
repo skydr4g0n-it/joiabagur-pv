@@ -102,6 +102,15 @@ public partial class ReturnService
             };
         }
 
+        if (request.GiftCardSettlement.HolderName?.Length > 100)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "El nombre del titular no puede exceder 100 caracteres."
+            };
+        }
+
         return null;
     }
 
@@ -190,7 +199,85 @@ public partial class ReturnService
             }
         }
 
+        var returnedTotal = saleAssociations.Sum(x => x.Sale.Price * x.Quantity);
+        var newTotal = await ComputeExchangeReplacementTotalAsync(request, returnPos);
+        var difference = Math.Max(0m, returnedTotal - newTotal);
+        if (returnedTotal <= newTotal
+            && request.Exchange!.DifferenceCompensation is ClassicExchangeDifferenceCompensation.GiftCard
+                or ClassicExchangeDifferenceCompensation.MoneyRefund)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "No se puede compensar una diferencia cuando el cambio no es más barato."
+            };
+        }
+
+        var compensation = ResolveExchangeDifferenceCompensation(request.Exchange!, difference);
+
+        if (difference == 0m && compensation != ClassicExchangeDifferenceCompensation.None)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "No se puede compensar una diferencia cuando el cambio no es más barato."
+            };
+        }
+
+        if (difference > 0m && compensation == ClassicExchangeDifferenceCompensation.GiftCard)
+        {
+            if (request.GiftCardSettlement == null)
+            {
+                return new CreateReturnResult
+                {
+                    Success = false,
+                    ErrorMessage = "Debe indicar los datos de la tarjeta regalo."
+                };
+            }
+
+            var giftValidation = ValidateGiftCardSettlement(request);
+            if (giftValidation != null)
+                return giftValidation;
+        }
+
+        if (difference > 0m && compensation == ClassicExchangeDifferenceCompensation.MoneyRefund)
+        {
+            var refundValidation = await ValidateMoneyRefundAsync(request);
+            if (refundValidation != null)
+                return refundValidation;
+        }
+
         return null;
+    }
+
+    private static ClassicExchangeDifferenceCompensation ResolveExchangeDifferenceCompensation(
+        ClassicExchangeSettlementRequest exchange,
+        decimal difference)
+    {
+        if (difference <= 0m)
+            return ClassicExchangeDifferenceCompensation.None;
+
+        if (!exchange.DifferenceCompensation.HasValue)
+            return ClassicExchangeDifferenceCompensation.None;
+
+        return exchange.DifferenceCompensation.Value;
+    }
+
+    private async Task<decimal> ComputeExchangeReplacementTotalAsync(
+        CreateReturnRequest request,
+        PointOfSale returnPos)
+    {
+        var exchange = request.Exchange!;
+        decimal newTotal = 0m;
+        foreach (var np in exchange.NewProducts)
+        {
+            var product = await _productRepository.GetByIdAsync(np.ProductId);
+            var plan = await _componentInventoryService.PlanSaleAsync(
+                product!, returnPos, np.ComponentId, np.DeclinedFinding, null);
+            newTotal += plan.Price * np.Quantity;
+        }
+
+        return newTotal;
     }
 
     private void ApplySettlementFieldsOnReturn(Return returnEntity, CreateReturnRequest request)
@@ -267,44 +354,18 @@ public partial class ReturnService
         decimal settledAmount,
         Guid userId)
     {
-        var settlement = request.GiftCardSettlement!;
-        GiftCard? card = null;
-        for (var attempt = 0; attempt < 10; attempt++)
-        {
-            var code = _giftCardCodeGenerator.GenerateCode();
-            if (await _giftCardRepository.GetByCodeAsync(code) != null)
-                continue;
+        var cardResult = await CreateReturnOriginGiftCardAsync(
+            request,
+            settledAmount,
+            request.GiftCardSettlement!,
+            userId);
+        if (cardResult.Error != null)
+            return cardResult.Error;
 
-            card = new GiftCard
-            {
-                Code = code,
-                PointOfSaleId = request.PointOfSaleId,
-                HolderName = settlement.HolderName,
-                NominalAmount = settledAmount,
-                SpendableBalance = settledAmount,
-                ExpiryDate = settlement.ExpiryDate,
-                IssuanceSaleId = null,
-                Origin = GiftCardOrigin.Return,
-                IssuedByUserId = userId
-            };
-            card = await _giftCardRepository.AddAsync(card);
-            await _unitOfWork.SaveChangesAsync();
-            break;
-        }
-
-        if (card == null)
-        {
-            return new CreateReturnResult
-            {
-                Success = false,
-                ErrorMessage = "No se pudo generar un código único de tarjeta regalo."
-            };
-        }
-
-        returnEntity.SettlementGiftCardId = card.Id;
+        returnEntity.SettlementGiftCardId = cardResult.CardId;
         await _returnRepository.UpdateAsync(returnEntity);
         await _unitOfWork.SaveChangesAsync();
-        _pendingSettlementGiftCardId = card.Id;
+        _pendingSettlementGiftCardId = cardResult.CardId;
         return null;
     }
 
@@ -328,6 +389,39 @@ public partial class ReturnService
 
         var newTotal = newProducts.Sum(p => p.Plan.Price * p.Quantity);
         var cashDue = Math.Max(0m, newTotal - returnedTotal);
+        var differenceAmount = Math.Max(0m, returnedTotal - newTotal);
+        if (returnedTotal <= newTotal
+            && exchange.DifferenceCompensation is ClassicExchangeDifferenceCompensation.GiftCard
+                or ClassicExchangeDifferenceCompensation.MoneyRefund)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "No se puede compensar una diferencia cuando el cambio no es más barato."
+            };
+        }
+
+        var differenceCompensation = ResolveExchangeDifferenceCompensation(exchange, differenceAmount);
+
+        if (differenceAmount == 0m && differenceCompensation != ClassicExchangeDifferenceCompensation.None)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "No se puede compensar una diferencia cuando el cambio no es más barato."
+            };
+        }
+
+        if (differenceCompensation == ClassicExchangeDifferenceCompensation.MoneyRefund && returnPos.AllowCashRegister)
+        {
+            var cashCheck = await EnsureCashRefundAvailableAsync(
+                returnPos,
+                request.RefundPaymentMethodId!.Value,
+                differenceAmount);
+            if (cashCheck != null)
+                return cashCheck;
+        }
+
         var now = DateTime.UtcNow;
         var bulkId = Guid.NewGuid();
         var newSaleIds = new List<Guid>();
@@ -376,11 +470,35 @@ public partial class ReturnService
             newSaleIds.Add(sale.Id);
         }
 
+        Guid? differenceCardId = null;
+        if (differenceCompensation == ClassicExchangeDifferenceCompensation.GiftCard)
+        {
+            var cardResult = await CreateReturnOriginGiftCardAsync(
+                request,
+                differenceAmount,
+                request.GiftCardSettlement!,
+                userId);
+            if (cardResult.Error != null)
+                return cardResult.Error;
+            differenceCardId = cardResult.CardId;
+            returnEntity.SettlementGiftCardId = differenceCardId;
+        }
+        else if (differenceCompensation == ClassicExchangeDifferenceCompensation.MoneyRefund)
+        {
+            returnEntity.RefundPaymentMethodId = request.RefundPaymentMethodId;
+        }
+
         var operation = new ClassicExchangeOperation
         {
             PointOfSaleId = request.PointOfSaleId,
             PaymentMethodId = exchange.PaymentMethodId,
             CashDue = cashDue,
+            DifferenceAmount = differenceAmount,
+            DifferenceCompensation = differenceCompensation,
+            DifferenceRefundPaymentMethodId = differenceCompensation == ClassicExchangeDifferenceCompensation.MoneyRefund
+                ? request.RefundPaymentMethodId
+                : null,
+            DifferenceGiftCardId = differenceCardId,
             NewSaleIdsCsv = string.Join(',', newSaleIds),
             ReturnIdsCsv = returnEntity.Id.ToString()
         };
@@ -392,7 +510,86 @@ public partial class ReturnService
         await _unitOfWork.SaveChangesAsync();
 
         _pendingExchangeCashDue = cashDue;
+        if (differenceCardId.HasValue)
+            _pendingSettlementGiftCardId = differenceCardId;
         return null;
+    }
+
+    private async Task<CreateReturnResult?> EnsureCashRefundAvailableAsync(
+        PointOfSale returnPos,
+        Guid refundPaymentMethodId,
+        decimal refundAmount)
+    {
+        var cashMethod = await _paymentMethodRepository.GetByCodeAsync(CashRegisterConstants.CashPaymentMethodCode);
+        if (cashMethod == null || refundPaymentMethodId != cashMethod.Id)
+            return null;
+
+        var latest = await _cashRegisterRepository.GetLatestMovementAsync(returnPos.Id);
+        if (latest == null)
+            return null;
+
+        var opening = await _cashRegisterRepository.GetOpeningForSessionAsync(latest.SessionId);
+        if (opening == null)
+            return null;
+
+        var expected = await _cashRegisterRepository.ComputeExpectedCashAsync(
+            returnPos.Id,
+            latest.SessionId,
+            opening.MovementDate,
+            null);
+
+        if (refundAmount > expected)
+        {
+            return new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = CashRegisterConstants.InsufficientCashForRefundMessage
+            };
+        }
+
+        return null;
+    }
+
+    private async Task<(Guid? CardId, CreateReturnResult? Error)> CreateReturnOriginGiftCardAsync(
+        CreateReturnRequest request,
+        decimal amount,
+        ReturnGiftCardSettlementRequest settlement,
+        Guid userId)
+    {
+        GiftCard? card = null;
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            var code = _giftCardCodeGenerator.GenerateCode();
+            if (await _giftCardRepository.GetByCodeAsync(code) != null)
+                continue;
+
+            card = new GiftCard
+            {
+                Code = code,
+                PointOfSaleId = request.PointOfSaleId,
+                HolderName = settlement.HolderName,
+                NominalAmount = amount,
+                SpendableBalance = amount,
+                ExpiryDate = settlement.ExpiryDate,
+                IssuanceSaleId = null,
+                Origin = GiftCardOrigin.Return,
+                IssuedByUserId = userId
+            };
+            card = await _giftCardRepository.AddAsync(card);
+            await _unitOfWork.SaveChangesAsync();
+            break;
+        }
+
+        if (card == null)
+        {
+            return (null, new CreateReturnResult
+            {
+                Success = false,
+                ErrorMessage = "No se pudo generar un código único de tarjeta regalo."
+            });
+        }
+
+        return (card.Id, null);
     }
 
     private Guid? _pendingSettlementGiftCardId;

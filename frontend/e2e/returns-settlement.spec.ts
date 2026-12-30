@@ -269,6 +269,89 @@ test.describe('Return settlement flows', () => {
     expect(exchange?.newProducts?.length).toBeGreaterThan(0);
   });
 
+  test('cheaper classic exchange posts none compensation by default', async ({ page }) => {
+    await setupAuthenticatedSession(page);
+
+    let postedBody: Record<string, unknown> | null = null;
+    await page.route('**/api/returns', async (route) => {
+      if (route.request().method() === 'POST') {
+        postedBody = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({
+          status: 201,
+          json: { returnData: { id: 'ret-cheaper' }, newStockQuantity: 1 },
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.route('**/api/point-of-sales**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: [{ id: 'pos-1', name: 'POS', code: 'P1', isActive: true, allowComponentSelection: false }],
+      });
+    });
+    await page.route('**/api/point-of-sales/pos-1/payment-methods**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: [
+          {
+            id: 'link-1',
+            paymentMethodId: 'pm-cash',
+            isActive: true,
+            paymentMethod: { id: 'pm-cash', code: 'CASH', name: 'Efectivo', isActive: true },
+          },
+        ],
+      });
+    });
+    await page.route('**/api/returns/eligible-sales**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: {
+          eligibleSales: [
+            {
+              saleId: 'sale-1',
+              saleDate: '2026-12-20T00:00:00Z',
+              originalQuantity: 1,
+              returnedQuantity: 0,
+              availableForReturn: 1,
+              unitPrice: 80,
+              paymentMethodName: 'Efectivo',
+              paymentMethodId: 'pm-cash',
+              daysRemaining: 10,
+            },
+          ],
+          totalAvailableForReturn: 1,
+          defaultRefundPaymentMethodId: 'pm-cash',
+        },
+      });
+    });
+    await page.route('**/api/products/search**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: [
+          { id: 'prod-return', sku: 'RET', name: 'Anillo devuelto', price: 80, isActive: true, availableQuantity: 1 },
+          { id: 'prod-cheap', sku: 'CHEAP', name: 'Colgante barato', price: 60, isActive: true, availableQuantity: 1 },
+        ],
+      });
+    });
+
+    await page.goto('/returns/new');
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'POS' }).click();
+    await page.getByPlaceholder(/buscar por sku/i).fill('ret');
+    await page.locator('button').filter({ hasText: 'RET' }).click();
+    await page.getByRole('checkbox').click();
+    await page.getByLabel(/cambio por otro producto/i).click();
+    await page.getByPlaceholder(/buscar producto de reemplazo/i).fill('bar');
+    await page.locator('button').filter({ hasText: 'Colgante barato' }).last().click();
+    await expect(page.getByTestId('cheaper-exchange-compensation')).toBeVisible();
+    await page.getByRole('button', { name: /registrar devolución/i }).click();
+
+    await expect.poll(() => postedBody).not.toBeNull();
+    const exchange = postedBody?.exchange as { differenceCompensation?: number } | undefined;
+    expect(exchange?.differenceCompensation ?? 0).toBe(0);
+  });
+
   test('gift card exchange hides payment method when preview cash due is zero', async ({ page }) => {
     await setupAuthenticatedSession(page);
 

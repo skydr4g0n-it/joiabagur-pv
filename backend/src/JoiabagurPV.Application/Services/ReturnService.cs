@@ -656,6 +656,8 @@ public partial class ReturnService : IReturnService
             RefundPaymentMethodName = returnEntity.RefundPaymentMethod?.Name,
             SettlementGiftCardId = returnEntity.SettlementGiftCardId,
             ExchangeCashDue = returnEntity.ClassicExchangeOperation?.CashDue,
+            ExchangeDifferenceAmount = returnEntity.ClassicExchangeOperation?.DifferenceAmount,
+            ExchangeDifferenceCompensation = returnEntity.ClassicExchangeOperation?.DifferenceCompensation,
             AssociatedSales = returnEntity.ReturnSales?.Select(rs => new ReturnSaleDto
             {
                 SaleId = rs.SaleId,

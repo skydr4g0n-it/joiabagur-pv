@@ -40,8 +40,21 @@ import { returnsService } from '@/services/returns.service';
 import { pointOfSaleService } from '@/services/point-of-sale.service';
 import { ROUTES } from '@/routing/routes';
 import type { Return, ReturnsHistoryFilterRequest, ReturnCategoryLabels } from '@/types/returns.types';
-import { ReturnCategory } from '@/types/returns.types';
+import {
+  ReturnCategory,
+  ReturnSettlementType,
+  ClassicExchangeDifferenceCompensation,
+  ClassicExchangeDifferenceCompensationLabels,
+} from '@/types/returns.types';
 import type { PointOfSale } from '@/types/point-of-sale.types';
+
+function formatExchangeCompensation(ret: Return): string | null {
+  if (ret.settlementType !== ReturnSettlementType.Exchange) return null;
+  if (ret.exchangeDifferenceAmount == null || ret.exchangeDifferenceAmount <= 0) return null;
+  const mode =
+    ret.exchangeDifferenceCompensation ?? ClassicExchangeDifferenceCompensation.None;
+  return ClassicExchangeDifferenceCompensationLabels[mode];
+}
 
 const CategoryLabels: Record<ReturnCategory, string> = {
   [ReturnCategory.Defectuoso]: 'Defectuoso',
@@ -431,6 +444,49 @@ export function ReturnsHistoryPage() {
                   <div className="col-span-2">
                     <span className="text-muted-foreground">Motivo:</span>
                     <p className="font-medium">{selectedReturn.reason}</p>
+                  </div>
+                )}
+                {selectedReturn.settlementType === ReturnSettlementType.Exchange &&
+                  selectedReturn.exchangeDifferenceAmount != null &&
+                  selectedReturn.exchangeDifferenceAmount > 0 && (
+                    <>
+                      <div>
+                        <span className="text-muted-foreground">Compensación (cambio):</span>
+                        <p className="font-medium" data-testid="return-detail-exchange-compensation">
+                          {formatExchangeCompensation(selectedReturn)}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Diferencia:</span>
+                        <p className="font-medium">
+                          {formatCurrency(selectedReturn.exchangeDifferenceAmount)}
+                        </p>
+                      </div>
+                      {selectedReturn.refundPaymentMethodName && (
+                        <div>
+                          <span className="text-muted-foreground">Método reembolso:</span>
+                          <p className="font-medium">{selectedReturn.refundPaymentMethodName}</p>
+                        </div>
+                      )}
+                      {selectedReturn.settlementGiftCardId && (
+                        <div className="col-span-2">
+                          <Button variant="link" className="h-auto p-0" asChild>
+                            <Link
+                              to={ROUTES.GIFT_CARDS.DETAIL(selectedReturn.settlementGiftCardId)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Ver tarjeta regalo creada
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                {(selectedReturn.exchangeCashDue ?? 0) > 0 && (
+                  <div>
+                    <span className="text-muted-foreground">Diferencia cobrada:</span>
+                    <p className="font-medium">{formatCurrency(selectedReturn.exchangeCashDue!)}</p>
                   </div>
                 )}
               </div>

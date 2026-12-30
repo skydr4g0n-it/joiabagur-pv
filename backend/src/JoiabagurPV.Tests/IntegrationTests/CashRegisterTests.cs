@@ -334,7 +334,7 @@ public class CashRegisterTests : IAsyncLifetime
         }, _operator.Id, false);
         ret.Success.Should().BeTrue();
         ret.ExchangeCashDue.Should().Be(40m);
-        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(80m);
     }
 
     [Fact]
@@ -566,6 +566,390 @@ public class CashRegisterTests : IAsyncLifetime
         var result = await giftCards.ReassignAsync(issued.Id, new ReassignGiftCardRequest { ToPointOfSaleId = _otherPos.Id }, _adminId, true);
         result.Success.Should().BeTrue();
         result.Card!.PointOfSaleId.Should().Be(_otherPos.Id);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_SameSessionSamePriceExchange_KeepsOriginalCashSale()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var replacement = await CreateProductAsync(20m, "CR-EX-SAME");
+        await SeedInventoryForProductAsync(pos.Id, replacement.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = replacement.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_SameSessionDearerCashExchange_AddsOnlyCashDue()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var dearer = await CreateProductAsync(60m, "CR-EX-DEAR");
+        await SeedInventoryForProductAsync(pos.Id, dearer.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = dearer.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        ret.ExchangeCashDue.Should().Be(20m);
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(60m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_CheaperExchangeNone_Unchanged()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-CH-N");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.None,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_CheaperExchangeGiftCard_Unchanged()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-CH-GC");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            GiftCardSettlement = new ReturnGiftCardSettlementRequest
+            {
+                ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5))
+            },
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.GiftCard,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_PreviousSessionCheaperExchangeNone_Unchanged()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        await CloseSessionAsync(pos.Id, 40m);
+        await OpenSessionAsync(pos.Id, 40m);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-PREV");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.None,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_CheaperExchangeCashRefund_DecreasesByDifferenceOnly()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(20m, "CR-EX-CRF");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            RefundPaymentMethodId = _cash.Id,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.MoneyRefund,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(20m);
+    }
+
+    [Fact]
+    public async Task CreateReturn_CheaperExchangeCashRefundExceedsExpected_Rejected()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-INSF");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _card.Id,
+            Quantity = 1
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(0m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 1,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            RefundPaymentMethodId = _cash.Id,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.MoneyRefund,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 1 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeFalse();
+        ret.ErrorMessage.Should().Be(CashRegisterConstants.InsufficientCashForRefundMessage);
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task ExpectedCash_CheaperExchangeNonCashRefund_Unchanged()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-NCR");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var cardMethod = await ctx.PaymentMethods.FirstAsync(pm => pm.Code == "CARD_OWN");
+        if (!await ctx.PointOfSalePaymentMethods.AnyAsync(a => a.PointOfSaleId == pos.Id && a.PaymentMethodId == cardMethod.Id))
+        {
+            ctx.PointOfSalePaymentMethods.Add(new PointOfSalePaymentMethod
+            {
+                PointOfSaleId = pos.Id,
+                PaymentMethodId = cardMethod.Id,
+                IsActive = true
+            });
+            await ctx.SaveChangesAsync();
+        }
+
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 2
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 2,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            RefundPaymentMethodId = cardMethod.Id,
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.MoneyRefund,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 2 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeTrue();
+        (await GetStatusAsync(pos.Id)).ExpectedCash.Should().Be(40m);
+    }
+
+    [Fact]
+    public async Task CreateReturn_CheaperExchangeGiftCardClosedRegister_Rejected()
+    {
+        var pos = await CreatePosWithCashRegisterAsync();
+        await OpenSessionAsync(pos.Id, 0m);
+        await SeedInventoryAsync(pos.Id);
+        var cheaper = await CreateProductAsync(10m, "CR-EX-CL-GC");
+        await SeedInventoryForProductAsync(pos.Id, cheaper.Id);
+        using var scope = _factory.Services.CreateScope();
+        var sales = scope.ServiceProvider.GetRequiredService<ISalesService>();
+        var sale = await sales.CreateSaleAsync(new CreateSaleRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            PaymentMethodId = _cash.Id,
+            Quantity = 1
+        }, _operator.Id, false);
+        sale.Success.Should().BeTrue();
+        await CloseSessionAsync(pos.Id, 20m);
+
+        var returns = scope.ServiceProvider.GetRequiredService<IReturnService>();
+        var ret = await returns.CreateReturnAsync(new CreateReturnRequest
+        {
+            ProductId = _product.Id,
+            PointOfSaleId = pos.Id,
+            Quantity = 1,
+            Category = ReturnCategory.Defectuoso,
+            SettlementType = ReturnSettlementType.Exchange,
+            GiftCardSettlement = new ReturnGiftCardSettlementRequest
+            {
+                ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5))
+            },
+            Exchange = new ClassicExchangeSettlementRequest
+            {
+                PaymentMethodId = _cash.Id,
+                DifferenceCompensation = ClassicExchangeDifferenceCompensation.GiftCard,
+                NewProducts = [new ClassicExchangeReplacementRequest { ProductId = cheaper.Id, Quantity = 1 }]
+            },
+            SaleAssociations = [new SaleAssociationRequest { SaleId = sale.Sale!.Id, Quantity = 1 }]
+        }, _operator.Id, false);
+        ret.Success.Should().BeFalse();
+        ret.ErrorMessage.Should().Be(CashRegisterConstants.ClosedGateMessage);
     }
 
     private async Task<PointOfSale> CreatePosWithCashRegisterAsync(string codeSuffix = "A")

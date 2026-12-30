@@ -6,7 +6,10 @@ import { useState } from 'react';
 import { NewReturnPage } from '../new';
 import { ReturnSettlementStep, newExchangeLine } from '../return-settlement-step';
 import { productService } from '@/services/product.service';
-import { ReturnSettlementType } from '@/types/returns.types';
+import {
+  ClassicExchangeDifferenceCompensation,
+  ReturnSettlementType,
+} from '@/types/returns.types';
 import { computeDefaultReturnGiftCardExpiry } from '@/lib/return-gift-card-expiry';
 
 vi.mock('@/hooks/use-cash-register-status', () => ({
@@ -101,6 +104,11 @@ const eligibleUncovered = {
   paymentMethodName: 'Bizum',
   paymentMethodId: 'pm-bizum',
   daysRemaining: 20,
+};
+
+const exchangeStepCompensationProps = {
+  exchangeDifferenceCompensation: ClassicExchangeDifferenceCompensation.None,
+  onExchangeDifferenceCompensationChange: () => undefined,
 };
 
 const openReturnWizardWithSale = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -215,6 +223,7 @@ describe('Return settlement UI', () => {
           onExchangePaymentMethodIdChange={() => undefined}
           exchangeLines={exchangeLines}
           onExchangeLinesChange={setExchangeLines}
+          {...exchangeStepCompensationProps}
         />
       );
     }
@@ -250,6 +259,7 @@ describe('Return settlement UI', () => {
           onExchangePaymentMethodIdChange={() => undefined}
           exchangeLines={exchangeLines}
           onExchangeLinesChange={setExchangeLines}
+          {...exchangeStepCompensationProps}
         />
       );
     }
@@ -263,7 +273,7 @@ describe('Return settlement UI', () => {
     });
   });
 
-  it('should state that a cheaper exchange does not refund the difference when replacement total is lower', () => {
+  it('should default cheaper exchange compensation to none when replacement total is lower', () => {
     render(
       <ReturnSettlementStep
         settlementType={ReturnSettlementType.Exchange}
@@ -299,12 +309,147 @@ describe('Return settlement UI', () => {
           },
         ]}
         onExchangeLinesChange={() => undefined}
+        exchangeDifferenceCompensation={ClassicExchangeDifferenceCompensation.None}
+        onExchangeDifferenceCompensationChange={() => undefined}
       />,
     );
 
-    expect(screen.getByTestId('cheaper-exchange-notice')).toHaveTextContent(
-      /no se reembolsará la diferencia/i,
+    expect(screen.getByTestId('cheaper-exchange-compensation')).toBeInTheDocument();
+    expect(screen.getByLabelText(/sin compensación/i)).toBeChecked();
+  });
+
+  it('should hide difference compensation when replacement total is equal or higher', () => {
+    render(
+      <ReturnSettlementStep
+        settlementType={ReturnSettlementType.Exchange}
+        onSettlementTypeChange={() => undefined}
+        returnedProductId="prod-return"
+        returnedTotal={80}
+        pointOfSaleId="pos-1"
+        allowComponentSelection={false}
+        selectedUncoveredSales={[eligibleUncovered]}
+        refundPaymentMethodId="pm-cash"
+        onRefundPaymentMethodIdChange={() => undefined}
+        paymentMethods={[{ id: 'pm-cash', name: 'Efectivo' }]}
+        giftCardExpiry=""
+        onGiftCardExpiryChange={() => undefined}
+        giftCardHolder=""
+        onGiftCardHolderChange={() => undefined}
+        exchangePaymentMethodId="pm-cash"
+        onExchangePaymentMethodIdChange={() => undefined}
+        exchangeLines={[
+          {
+            lineId: 'l1',
+            product: {
+              id: 'p2',
+              sku: 'SKU2',
+              name: 'Colgante',
+              price: 90,
+              isActive: true,
+            } as never,
+            quantity: 1,
+            findingOptions: [],
+            defaultFindingId: null,
+            findingChoice: null,
+          },
+        ]}
+        onExchangeLinesChange={() => undefined}
+        exchangeDifferenceCompensation={ClassicExchangeDifferenceCompensation.None}
+        onExchangeDifferenceCompensationChange={() => undefined}
+      />,
     );
+
+    expect(screen.queryByTestId('cheaper-exchange-compensation')).not.toBeInTheDocument();
+    expect(screen.getByTestId('exchange-payment-method')).toBeInTheDocument();
+  });
+
+  it('should default cheaper money refund method to the first listed sale when money compensation is selected', async () => {
+    const onRefund = vi.fn();
+    render(
+      <ReturnSettlementStep
+        settlementType={ReturnSettlementType.Exchange}
+        onSettlementTypeChange={() => undefined}
+        returnedProductId="prod-return"
+        returnedTotal={80}
+        pointOfSaleId="pos-1"
+        allowComponentSelection={false}
+        selectedUncoveredSales={[eligibleUncovered]}
+        defaultRefundPaymentMethodId="pm-bizum"
+        refundPaymentMethodId=""
+        onRefundPaymentMethodIdChange={onRefund}
+        paymentMethods={[
+          { id: 'pm-bizum', name: 'Bizum' },
+          { id: 'pm-cash', name: 'Efectivo' },
+        ]}
+        giftCardExpiry=""
+        onGiftCardExpiryChange={() => undefined}
+        giftCardHolder=""
+        onGiftCardHolderChange={() => undefined}
+        exchangePaymentMethodId=""
+        onExchangePaymentMethodIdChange={() => undefined}
+        exchangeLines={[
+          {
+            lineId: 'l1',
+            product: { id: 'p2', sku: 'SKU2', name: 'Colgante', price: 60, isActive: true } as never,
+            quantity: 1,
+            findingOptions: [],
+            defaultFindingId: null,
+            findingChoice: null,
+          },
+        ]}
+        onExchangeLinesChange={() => undefined}
+        exchangeDifferenceCompensation={ClassicExchangeDifferenceCompensation.MoneyRefund}
+        onExchangeDifferenceCompensationChange={() => undefined}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(onRefund).toHaveBeenCalledWith('pm-bizum');
+    });
+  });
+
+  it('should default cheaper gift-card expiry to the smallest remaining window when gift-card compensation is selected', async () => {
+    const onExpiry = vi.fn();
+    render(
+      <ReturnSettlementStep
+        settlementType={ReturnSettlementType.Exchange}
+        onSettlementTypeChange={() => undefined}
+        returnedProductId="prod-return"
+        returnedTotal={80}
+        pointOfSaleId="pos-1"
+        allowComponentSelection={false}
+        selectedUncoveredSales={[
+          { ...eligibleUncovered, daysRemaining: 12 },
+          { ...eligibleUncovered, saleId: 'sale-2', daysRemaining: 5 },
+        ]}
+        refundPaymentMethodId="pm-cash"
+        onRefundPaymentMethodIdChange={() => undefined}
+        paymentMethods={[{ id: 'pm-cash', name: 'Efectivo' }]}
+        giftCardExpiry=""
+        onGiftCardExpiryChange={onExpiry}
+        giftCardHolder=""
+        onGiftCardHolderChange={() => undefined}
+        exchangePaymentMethodId=""
+        onExchangePaymentMethodIdChange={() => undefined}
+        exchangeLines={[
+          {
+            lineId: 'l1',
+            product: { id: 'p2', sku: 'SKU2', name: 'Colgante', price: 60, isActive: true } as never,
+            quantity: 1,
+            findingOptions: [],
+            defaultFindingId: null,
+            findingChoice: null,
+          },
+        ]}
+        onExchangeLinesChange={() => undefined}
+        exchangeDifferenceCompensation={ClassicExchangeDifferenceCompensation.GiftCard}
+        onExchangeDifferenceCompensationChange={() => undefined}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(onExpiry).toHaveBeenCalledWith(computeDefaultReturnGiftCardExpiry([12, 5]));
+    });
   });
 
   it('computeDefaultReturnGiftCardExpiry uses smallest remaining window', () => {

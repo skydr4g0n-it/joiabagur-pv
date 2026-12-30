@@ -205,6 +205,21 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<decimal>("DifferenceAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("DifferenceCompensation")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<Guid?>("DifferenceGiftCardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DifferenceRefundPaymentMethodId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("NewSaleIdsCsv")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -227,6 +242,10 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasDefaultValueSql("NOW()");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DifferenceGiftCardId");
+
+                    b.HasIndex("DifferenceRefundPaymentMethodId");
 
                     b.HasIndex("PaymentMethodId");
 
@@ -2102,6 +2121,16 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("JoiabagurPV.Domain.Entities.ClassicExchangeOperation", b =>
                 {
+                    b.HasOne("JoiabagurPV.Domain.Entities.GiftCard", "DifferenceGiftCard")
+                        .WithMany()
+                        .HasForeignKey("DifferenceGiftCardId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "DifferenceRefundPaymentMethod")
+                        .WithMany()
+                        .HasForeignKey("DifferenceRefundPaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JoiabagurPV.Domain.Entities.PaymentMethod", "PaymentMethod")
                         .WithMany()
                         .HasForeignKey("PaymentMethodId")
@@ -2113,6 +2142,10 @@ namespace JoiabagurPV.Infrastructure.Data.Migrations
                         .HasForeignKey("PointOfSaleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("DifferenceGiftCard");
+
+                    b.Navigation("DifferenceRefundPaymentMethod");
 
                     b.Navigation("PaymentMethod");
 

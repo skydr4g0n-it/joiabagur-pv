@@ -101,6 +101,10 @@ public class ReturnDto
     public Guid? SettlementGiftCardId { get; set; }
 
     public decimal? ExchangeCashDue { get; set; }
+
+    public decimal? ExchangeDifferenceAmount { get; set; }
+
+    public ClassicExchangeDifferenceCompensation? ExchangeDifferenceCompensation { get; set; }
 }
 
 /// <summary>

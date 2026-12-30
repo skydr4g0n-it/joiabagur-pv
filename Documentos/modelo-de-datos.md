@@ -643,7 +643,7 @@ Registro de un cambio idempotente (`POST /api/gift-cards/{id}/exchanges`).
 
 Registro de un cambio idempotente dentro de una devolución con liquidación `Exchange` (productos de reemplazo y efectivo cobrado).
 
-**Campos Clave:** `PointOfSaleId`, `PaymentMethodId`, `CashDue`, `NewSaleIdsCsv`, `ReturnIdsCsv`
+**Campos Clave:** `PointOfSaleId`, `PaymentMethodId`, `CashDue`, `DifferenceAmount`, `DifferenceCompensation` (`None`, `GiftCard`, `MoneyRefund`), `DifferenceRefundPaymentMethodId`, `DifferenceGiftCardId`, `NewSaleIdsCsv`, `ReturnIdsCsv`
 
 ---
 

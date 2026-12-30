@@ -42,6 +42,30 @@ public class DashboardServiceTests
                 It.IsAny<DateTime?>(),
                 It.IsAny<Guid?>()))
             .ReturnsAsync(0m);
+        _giftCardRepoMock
+            .Setup(x => x.GetSubtractableNetCoverageBySaleIdsAsync(It.IsAny<IEnumerable<Guid>>()))
+            .ReturnsAsync(new Dictionary<Guid, decimal>());
+        _giftCardRepoMock
+            .Setup(x => x.GetIssuanceSaleIdsAsync(It.IsAny<IEnumerable<Guid>>()))
+            .ReturnsAsync(new HashSet<Guid>());
+        _giftCardRepoMock
+            .Setup(x => x.GetGiftCardExchangeReplacementSaleIdsAsync(It.IsAny<IEnumerable<Guid>>()))
+            .ReturnsAsync(new HashSet<Guid>());
+        _giftCardRepoMock
+            .Setup(x => x.GetClassicExchangeReplacementSaleIdsAsync(It.IsAny<IEnumerable<Guid>>()))
+            .ReturnsAsync(new HashSet<Guid>());
+        _giftCardRepoMock
+            .Setup(x => x.GetGiftCardExchangeCashDueInWindowAsync(
+                It.IsAny<IEnumerable<Guid>?>(),
+                It.IsAny<DateTime>(),
+                It.IsAny<DateTime>()))
+            .ReturnsAsync(0m);
+        _giftCardRepoMock
+            .Setup(x => x.GetClassicExchangeCashDueInWindowAsync(
+                It.IsAny<IEnumerable<Guid>?>(),
+                It.IsAny<DateTime>(),
+                It.IsAny<DateTime>()))
+            .ReturnsAsync(0m);
 
         _commissionServiceMock
             .Setup(x => x.ComputeCommissionForSalesAsync(It.IsAny<IEnumerable<SaleCommissionLine>>(), default))
